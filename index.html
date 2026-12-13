@@ -152,6 +152,12 @@
             </div>
           </div>
 
+          <div id="heroMacroRibbon" class="hero-macro-ribbon" aria-hidden="true">
+            <div id="ribbonP" style="width:33%; background:var(--protein);"></div>
+            <div id="ribbonC" style="width:34%; background:var(--carbs);"></div>
+            <div id="ribbonF" style="width:33%; background:var(--fat);"></div>
+          </div>
+
           <div class="micro-strip">
             <span>Błonnik: <strong id="fiberVal">0</strong>/<span id="fiberTarget">30</span> g</span>
             <span>Cukry: <strong id="sugarVal">0</strong> g</span>
@@ -206,8 +212,9 @@
             </div>
             <div class="bento-actions">
               <button id="addStepsBtn" class="chip-btn" type="button">+2k</button>
-              <button id="openWorkoutModalBtn" class="chip-btn brand-chip" type="button">+ Trening</button>
+              <button id="openStrengthModalBtn" class="chip-btn brand-chip" type="button">Siłownia</button>
             </div>
+            <button id="openWorkoutModalBtn" class="ghost-link-btn" style="font-size:11px; justify-content:center; padding-top:2px;" type="button">+ Cardio / inny trening</button>
           </div>
         </div>
 
@@ -230,10 +237,16 @@
               <span data-icon="pill" data-icon-size="15" class="accent-brand"></span>
               <span>Suplementacja</span>
             </h3>
-            <button id="manageSuppBtn" class="ghost-link-btn" type="button">
-              <span data-icon="plus" data-icon-size="13"></span>
-              <span>Edytuj</span>
-            </button>
+            <div class="chips-row">
+              <button id="openCombosBtn" class="ghost-link-btn" type="button">
+                <span data-icon="layers" data-icon-size="13"></span>
+                <span>Zestawy</span>
+              </button>
+              <button id="manageSuppBtn" class="ghost-link-btn" type="button">
+                <span data-icon="plus" data-icon-size="13"></span>
+                <span>Edytuj</span>
+              </button>
+            </div>
           </div>
           <div id="supplementsStrip" class="supp-grid"></div>
         </div>
@@ -303,10 +316,16 @@
         <div id="scanResultCard" class="card hidden"></div>
 
         <div class="card">
-          <h3>
-            <span data-icon="clock" data-icon-size="15" class="accent-brand"></span>
-            <span>Historia skanowania</span>
-          </h3>
+          <div class="section-head">
+            <h3>
+              <span data-icon="clock" data-icon-size="15" class="accent-brand"></span>
+              <span>Historia skanowania</span>
+            </h3>
+            <button id="openRawCookedBtn" class="mini-btn" type="button">
+              <span data-icon="refresh" data-icon-size="13"></span>
+              <span>Surowy / Ugotowany</span>
+            </button>
+          </div>
           <div id="scanHistoryList" class="recipe-steps" style="margin-top:8px;"></div>
         </div>
       </section>
@@ -697,6 +716,43 @@
           <div id="caloriesChartContainer" class="chart-box"></div>
           <div id="avgMacrosSummary" class="micro-strip"></div>
         </div>
+
+        <div class="card">
+          <h2>
+            <span data-icon="layers" data-icon-size="17" class="accent-brand"></span>
+            <span>Trend makroskładników (B / W / T)</span>
+          </h2>
+          <p class="muted-small">Niebieski = Białko · Bursztyn = Węgle · Pomarańczowy = Tłuszcze</p>
+          <div id="macrosTrendChartContainer" class="chart-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2>
+                <span data-icon="moon" data-icon-size="17" class="accent-brand"></span>
+                <span>Regeneracja & Check-in Dnia</span>
+              </h2>
+              <p class="muted-small">Zapisz długość snu i poziom energii, aby lepiej kontrolować progres.</p>
+            </div>
+          </div>
+          <form id="checkinForm" class="calc-form">
+            <div class="form-row two-col">
+              <label class="field"><span>Sen (godziny)</span><input id="ciSleep" type="number" step="0.5" min="2" max="15" value="7.5"></label>
+              <label class="field"><span>Energia (1–5)</span>
+                <select id="ciEnergy">
+                  <option value="5">5 — Maksymalna moc</option>
+                  <option value="4" selected>4 — Dobra forma</option>
+                  <option value="3">3 — Przeciętna</option>
+                  <option value="2">2 — Zmęczenie</option>
+                  <option value="1">1 — Brak sił</option>
+                </select>
+              </label>
+            </div>
+            <button class="btn-secondary full" type="submit">Zapisz dzisiejszą regenerację</button>
+          </form>
+          <div id="checkinStatusText" class="muted-small" style="margin-top:8px;"></div>
+        </div>
       </section>
 
     </main>
@@ -743,6 +799,7 @@
   <script src="assets/js/meals_data.js"></script>
   <script src="assets/js/calculator.js"></script>
   <script src="assets/js/planner.js"></script>
+  <script src="assets/js/workouts.js"></script>
   <script src="assets/js/scanner.js"></script>
   <script src="assets/js/charts.js"></script>
   <script src="assets/js/app.js"></script>

@@ -7,6 +7,10 @@
     WATER: 'fb_water_v1',
     WEIGHT: 'fb_weight_v1',
     WORKOUTS: 'fb_workouts_v1',
+    STRENGTH_LOGS: 'fb_strength_v1',
+    PERSONAL_RECORDS: 'fb_prs_v1',
+    CHECKINS: 'fb_checkins_v1',
+    COMBOS: 'fb_combos_v1',
     STEPS: 'fb_steps_v1',
     SUPPLEMENTS: 'fb_supplements_v1',
     SUPP_LIST: 'fb_supp_list_v1',
@@ -123,6 +127,60 @@
       const all = readJson(KEYS.WORKOUTS, {});
       all[date] = list;
       writeJson(KEYS.WORKOUTS, all);
+      return list;
+    },
+    getStrengthByDate(date) {
+      const all = readJson(KEYS.STRENGTH_LOGS, {});
+      return Array.isArray(all[date]) ? all[date] : [];
+    },
+    saveStrengthByDate(date, list) {
+      const all = readJson(KEYS.STRENGTH_LOGS, {});
+      all[date] = list;
+      writeJson(KEYS.STRENGTH_LOGS, all);
+      return list;
+    },
+    getPersonalRecords() {
+      return readJson(KEYS.PERSONAL_RECORDS, {});
+    },
+    updatePersonalRecord(exerciseName, weightKg, reps) {
+      const prs = readJson(KEYS.PERSONAL_RECORDS, {});
+      const est1RM = reps === 1 ? weightKg : Math.round(weightKg * (1 + reps / 30) * 10) / 10;
+      const prev = prs[exerciseName];
+      let isNewPR = false;
+      if (!prev || est1RM > Number(prev.est1RM || 0)) {
+        prs[exerciseName] = {
+          weightKg,
+          reps,
+          est1RM,
+          date: new Date().toISOString().slice(0, 10)
+        };
+        writeJson(KEYS.PERSONAL_RECORDS, prs);
+        isNewPR = true;
+      }
+      return { prs, isNewPR, est1RM };
+    },
+    getCheckinByDate(date) {
+      const all = readJson(KEYS.CHECKINS, {});
+      return all[date] || null;
+    },
+    saveCheckinByDate(date, checkin) {
+      const all = readJson(KEYS.CHECKINS, {});
+      all[date] = checkin;
+      writeJson(KEYS.CHECKINS, all);
+      return checkin;
+    },
+    getCombos() {
+      return readJson(KEYS.COMBOS, []);
+    },
+    saveCombo(combo) {
+      const list = readJson(KEYS.COMBOS, []);
+      list.unshift({ ...combo, id: 'combo-' + Date.now() });
+      writeJson(KEYS.COMBOS, list);
+      return list;
+    },
+    deleteCombo(id) {
+      const list = readJson(KEYS.COMBOS, []).filter((c) => c.id !== id);
+      writeJson(KEYS.COMBOS, list);
       return list;
     },
     getStepsByDate(date) {
@@ -286,6 +344,10 @@
         diary: this.getAllDiary(),
         water: readJson(KEYS.WATER, {}),
         workouts: readJson(KEYS.WORKOUTS, {}),
+        strengthLogs: readJson(KEYS.STRENGTH_LOGS, {}),
+        personalRecords: this.getPersonalRecords(),
+        checkins: readJson(KEYS.CHECKINS, {}),
+        combos: this.getCombos(),
         steps: readJson(KEYS.STEPS, {}),
         supplements: readJson(KEYS.SUPPLEMENTS, {}),
         supplementCatalog: this.getSupplementCatalog(),
@@ -306,6 +368,10 @@
       if (data.diary) writeJson(KEYS.DIARY, data.diary);
       if (data.water) writeJson(KEYS.WATER, data.water);
       if (data.workouts) writeJson(KEYS.WORKOUTS, data.workouts);
+      if (data.strengthLogs) writeJson(KEYS.STRENGTH_LOGS, data.strengthLogs);
+      if (data.personalRecords) writeJson(KEYS.PERSONAL_RECORDS, data.personalRecords);
+      if (data.checkins) writeJson(KEYS.CHECKINS, data.checkins);
+      if (data.combos) writeJson(KEYS.COMBOS, data.combos);
       if (data.steps) writeJson(KEYS.STEPS, data.steps);
       if (data.supplements) writeJson(KEYS.SUPPLEMENTS, data.supplements);
       if (data.supplementCatalog) writeJson(KEYS.SUPP_LIST, data.supplementCatalog);

@@ -117,6 +117,52 @@
     `;
   }
 
+  function renderMacrosTrendChart(container, calories) {
+    if (!container) return;
+    if (!calories || calories.length === 0) {
+      container.innerHTML = '<p class="muted-small">Zapisz posiłki w dzienniku, aby zobaczyć rozkład makroskładników w czasie.</p>';
+      return;
+    }
+
+    const w = 340;
+    const h = 148;
+    const padX = 16;
+    const padTop = 14;
+    const padBottom = 22;
+    const usableW = w - padX * 2;
+    const barW = Math.max(8, Math.min(22, (usableW / calories.length) - 5));
+    const maxG = Math.max(150, ...calories.map((c) => Number(c.protein_g || 0) + Number(c.carbs_g || 0) + Number(c.fat_g || 0)));
+
+    const stacks = calories.map((c, idx) => {
+      const p = Number(c.protein_g || 0);
+      const cb = Number(c.carbs_g || 0);
+      const f = Number(c.fat_g || 0);
+      const scale = (h - padTop - padBottom) / maxG;
+      const pH = p * scale;
+      const cH = cb * scale;
+      const fH = f * scale;
+      const x = padX + idx * (usableW / calories.length) + ((usableW / calories.length) - barW) / 2;
+      const yF = h - padBottom - fH;
+      const yC = yF - cH;
+      const yP = yC - pH;
+      const showLabel = calories.length <= 10 || idx === 0 || idx === calories.length - 1;
+
+      return `
+        <rect x="${x.toFixed(1)}" y="${yF.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1, fH).toFixed(1)}" rx="2" fill="#f97316" opacity="0.9"/>
+        <rect x="${x.toFixed(1)}" y="${yC.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1, cH).toFixed(1)}" rx="2" fill="#f59e0b" opacity="0.9"/>
+        <rect x="${x.toFixed(1)}" y="${yP.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1, pH).toFixed(1)}" rx="3" fill="#38bdf8" opacity="0.95"/>
+        ${showLabel ? `<text x="${(x + barW / 2).toFixed(1)}" y="${h - 5}" text-anchor="middle" fill="#8490a7" font-size="9">${c.entry_date.slice(5)}</text>` : ''}
+      `;
+    }).join('');
+
+    container.innerHTML = `
+      <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:148px;">
+        <line x1="${padX}" y1="${h - padBottom}" x2="${w - padX}" y2="${h - padBottom}" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        ${stacks}
+      </svg>
+    `;
+  }
+
   function renderHeatmap(container, allDiary, targetKcal) {
     if (!container) return;
     const cells = [];
@@ -141,5 +187,5 @@
     container.innerHTML = cells.join('');
   }
 
-  return { renderWeightChart, renderCaloriesChart, renderHeatmap };
+  return { renderWeightChart, renderCaloriesChart, renderMacrosTrendChart, renderHeatmap };
 })();

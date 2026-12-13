@@ -103,8 +103,28 @@
 
   function closeModal() {
     stopKitchenTimer();
+    if (window.FitWorkouts) FitWorkouts.stopRestTimer();
     document.getElementById('modalBackdrop').classList.add('hidden');
     document.getElementById('modalContent').innerHTML = '';
+  }
+
+  function animateNumber(el, targetVal) {
+    if (!el) return;
+    const startVal = Number(el.textContent.replace(/[^0-9.-]/g, '')) || 0;
+    const endVal = Math.round(targetVal);
+    if (startVal === endVal) {
+      el.textContent = endVal;
+      return;
+    }
+    const startTime = performance.now();
+    const duration = 280;
+    function step(now) {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = Math.round(startVal + (endVal - startVal) * eased);
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
   }
 
   function switchTab(tab) {
@@ -883,20 +903,33 @@
     ring.style.strokeDashoffset = (circumference * (1 - pct)).toFixed(2);
     ring.classList.toggle('over', eaten > effectiveBudget);
 
-    document.getElementById('kcalRemaining').textContent = Math.abs(diff);
+    animateNumber(document.getElementById('kcalRemaining'), Math.abs(diff));
     document.getElementById('kcalRemainingLabel').textContent = diff >= 0 ? 'kcal zostało' : 'kcal ponad cel';
     document.getElementById('kcalTargetDisplay').textContent = `${effectiveBudget} kcal`;
     document.getElementById('kcalEatenDisplay').textContent = `${eaten} kcal`;
     document.getElementById('kcalBurnedDisplay').textContent = `${burnedKcal} kcal`;
 
     const macroKcal = totals.protein * 4 + totals.carbs * 4 + totals.fat * 9;
+    const rP = document.getElementById('ribbonP');
+    const rC = document.getElementById('ribbonC');
+    const rF = document.getElementById('ribbonF');
     if (macroKcal > 0) {
       const pPct = Math.round(((totals.protein * 4) / macroKcal) * 100);
       const cPct = Math.round(((totals.carbs * 4) / macroKcal) * 100);
       const fPct = Math.max(0, 100 - pPct - cPct);
       document.getElementById('macroRatioDisplay').textContent = `B ${pPct}% · W ${cPct}% · T ${fPct}%`;
+      if (rP && rC && rF) {
+        rP.style.width = pPct + '%';
+        rC.style.width = cPct + '%';
+        rF.style.width = fPct + '%';
+      }
     } else {
       document.getElementById('macroRatioDisplay').textContent = 'B 0% · W 0% · T 0%';
+      if (rP && rC && rF) {
+        rP.style.width = '33%';
+        rC.style.width = '34%';
+        rF.style.width = '33%';
+      }
     }
 
     setBar('protein', totals.protein, p.target_protein_g);
@@ -1035,40 +1068,157 @@
     const budget = (state.profile.target_kcal || 2200) + (state.profile.eat_back_workouts ? burned : 0);
     const remKcal = Math.max(180, Math.round(budget - eaten));
     const remProt = Math.max(0, Math.round((state.profile.target_protein_g || 150) - eatenP));
+    let mode = 'all';
 
-    const recs = FitPlanner.recommendForRemaining({
-      remainingKcal: remKcal,
-      remainingProtein: remProt,
-      allMeals: getAllMeals()
-    });
+    function renderRecs() {
+      let pool = getAllMeals();
+      if (mode === 'protein') pool = pool.filter((m) => m.protein >= 30);
+      else if (mode === 'light') pool = pool.filter((m) => m.kcal <= 340);
+      else if (mode === 'shake') pool = pool.filter((m) => m.category === 'shake' || m.category === 'snack');
 
-    openModal(`
-      <h2>${FitIcons.svg('sparkles', 18, 'accent-brand')} <span>Co zjeść teraz?</span></h2>
-      <p class="muted-small">Dobrano pod pozostałe <strong>${remKcal} kcal</strong> i <strong>${remProt} g białka</strong>.</p>
-      <div class="recipe-steps" style="margin-top:12px;">
-        ${recs.map((m) => `
-          <article class="meal-card cat-${escapeHtml(m.category)}" data-rec-slug="${escapeHtml(m.slug)}" style="padding:11px 12px;">
-            <div class="meal-card-top">
-              <div class="meal-card-left">
-                <span class="dish-badge">${FitIcons.dishSvg(FitIcons.mealDishIcon(m), 20)}</span>
-                <div>
-                  <div class="meal-title">${escapeHtml(m.title)}</div>
-                  <div class="muted-small">B ${m.protein}g · W ${m.carbs}g · T ${m.fat}g · ${m.prepMinutes} min</div>
-                </div>
-              </div>
-              <span class="badge kcal">${Math.round(m.kcal)} kcal</span>
-            </div>
-          </article>
-        `).join('')}
-      </div>
-    `);
-
-    document.querySelectorAll('[data-rec-slug]').forEach((card) => {
-      card.addEventListener('click', () => {
-        const meal = getAllMeals().find((x) => x.slug === card.dataset.recSlug);
-        if (meal) openMealDetailModal(meal);
+      const recs = FitPlanner.recommendForRemaining({
+        remainingKcal: remKcal,
+        remainingProtein: remProt,
+        allMeals: pool.length ? pool : getAllMeals()
       });
-    });
+
+      openModal(`
+        <h2>${FitIcons.svg('sparkles', 18, 'accent-brand')} <span>Co zjeść teraz?</span></h2>
+        <p class="muted-small">Dobrano pod pozostałe <strong>${remKcal} kcal</strong> i <strong>${remProt} g białka</strong>.</p>
+        <div class="pills-scroll" style="margin:10px 0;">
+          <button class="pill ${mode === 'all' ? 'active' : ''}" data-rec-mode="all" type="button">Najlepsze</button>
+          <button class="pill ${mode === 'protein' ? 'active' : ''}" data-rec-mode="protein" type="button">Białko 30g+</button>
+          <button class="pill ${mode === 'light' ? 'active' : ''}" data-rec-mode="light" type="button">Lekkie (&le;340)</button>
+          <button class="pill ${mode === 'shake' ? 'active' : ''}" data-rec-mode="shake" type="button">Szejki / Przekąski</button>
+        </div>
+        <div class="recipe-steps">
+          ${recs.map((m) => `
+            <article class="meal-card cat-${escapeHtml(m.category)}" data-rec-slug="${escapeHtml(m.slug)}" style="padding:11px 12px;">
+              <div class="meal-card-top">
+                <div class="meal-card-left">
+                  <span class="dish-badge">${FitIcons.dishSvg(FitIcons.mealDishIcon(m), 20)}</span>
+                  <div>
+                    <div class="meal-title">${escapeHtml(m.title)}</div>
+                    <div class="muted-small">B ${m.protein}g · W ${m.carbs}g · T ${m.fat}g · ${m.prepMinutes} min</div>
+                  </div>
+                </div>
+                <span class="badge kcal">${Math.round(m.kcal)} kcal</span>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      `);
+
+      document.querySelectorAll('[data-rec-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mode = btn.dataset.recMode;
+          renderRecs();
+        });
+      });
+
+      document.querySelectorAll('[data-rec-slug]').forEach((card) => {
+        card.addEventListener('click', () => {
+          const meal = getAllMeals().find((x) => x.slug === card.dataset.recSlug);
+          if (meal) openMealDetailModal(meal);
+        });
+      });
+    }
+
+    renderRecs();
+  }
+
+  function openCombosModal() {
+    function renderCombos() {
+      const combos = FitStorage.getCombos();
+      const hasEntriesToday = state.entries.length > 0;
+
+      openModal(`
+        <h2>${FitIcons.svg('layers', 18, 'accent-brand')} <span>Zestawy / Szybkie Combo</span></h2>
+        <p class="muted-small">Zapisz powtarzalny posiłek z dzisiaj jako zestaw, by dodawać go w 1 kliknięcie.</p>
+
+        ${hasEntriesToday ? `
+          <form id="saveSlotComboForm" class="stack-form" style="margin-bottom:14px;">
+            <div class="form-row two-col">
+              <label class="field"><span>Zapisz porę z dzisiaj</span>
+                <select id="comboSlotSelect">
+                  ${SLOTS.map((s) => `<option value="${s.key}">${s.label}</option>`).join('')}
+                </select>
+              </label>
+              <label class="field"><span>Nazwa zestawu</span>
+                <input id="comboNameInput" placeholder="Np. Moje śniadanie stałe" required>
+              </label>
+            </div>
+            <button class="btn-secondary full" type="submit">${FitIcons.svg('plus', 14)} <span>Zapisz jako zestaw</span></button>
+          </form>
+        ` : ''}
+
+        <div class="recipe-steps">
+          ${combos.length === 0
+            ? '<p class="muted-small">Brak zapisanych zestawów. Dodaj najpierw pozycje w Dzienniku i zapisz całą porę jako Combo.</p>'
+            : combos.map((c) => `
+                <div class="meal-card" style="padding:11px 12px;">
+                  <div class="meal-card-top">
+                    <div>
+                      <div class="meal-title">${escapeHtml(c.name)}</div>
+                      <div class="muted-small">${c.items.length} poz. · ${Math.round(c.kcal)} kcal · B ${Math.round(c.protein)}g · W ${Math.round(c.carbs)}g · T ${Math.round(c.fat)}g</div>
+                    </div>
+                    <div class="chips-row">
+                      <button type="button" class="mini-btn primary" data-apply-combo="${escapeHtml(c.id)}">Dodaj</button>
+                      <button type="button" class="icon-mini-btn" data-del-combo="${escapeHtml(c.id)}">${FitIcons.svg('trash', 13)}</button>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+        </div>
+      `);
+
+      document.getElementById('saveSlotComboForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const slotKey = document.getElementById('comboSlotSelect').value;
+        const name = document.getElementById('comboNameInput').value.trim();
+        const items = state.entries.filter((x) => x.meal_slot === slotKey);
+        if (!items.length) {
+          showToast('Wybrany posiłek dzisiaj jest pusty');
+          return;
+        }
+        FitStorage.saveCombo({
+          name,
+          slot: slotKey,
+          kcal: items.reduce((s, x) => s + Number(x.kcal || 0), 0),
+          protein: items.reduce((s, x) => s + Number(x.protein_g || 0), 0),
+          carbs: items.reduce((s, x) => s + Number(x.carbs_g || 0), 0),
+          fat: items.reduce((s, x) => s + Number(x.fat_g || 0), 0),
+          items
+        });
+        renderCombos();
+        showToast('Zapisano zestaw Combo!');
+      });
+
+      document.querySelectorAll('[data-apply-combo]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const combo = FitStorage.getCombos().find((x) => x.id === btn.dataset.applyCombo);
+          if (!combo) return;
+          for (const item of combo.items) {
+            await FitAPI.addDiaryEntry({
+              ...item,
+              entry_date: state.selectedDate
+            });
+          }
+          closeModal();
+          await loadDiary();
+          showToast(`Dodano zestaw: ${combo.name}`);
+        });
+      });
+
+      document.querySelectorAll('[data-del-combo]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          FitStorage.deleteCombo(btn.dataset.delCombo);
+          renderCombos();
+        });
+      });
+    }
+
+    renderCombos();
   }
 
   function openEditEntryModal(entryId) {
@@ -2017,6 +2167,18 @@
       calories,
       state.profile.target_kcal
     );
+    FitCharts.renderMacrosTrendChart(
+      document.getElementById('macrosTrendChartContainer'),
+      calories
+    );
+
+    const checkin = FitStorage.getCheckinByDate(todayIso());
+    const ciStatus = document.getElementById('checkinStatusText');
+    if (checkin && ciStatus) {
+      document.getElementById('ciSleep').value = checkin.sleep;
+      document.getElementById('ciEnergy').value = checkin.energy;
+      ciStatus.textContent = `Dzisiejszy zapis: ${checkin.sleep}h snu · Energia ${checkin.energy}/5`;
+    }
 
     const avgBox = document.getElementById('avgMacrosSummary');
     if (calories.length > 0) {
@@ -2114,6 +2276,30 @@
     });
 
     document.getElementById('openWorkoutModalBtn').addEventListener('click', openWorkoutModal);
+    document.getElementById('openStrengthModalBtn').addEventListener('click', () => {
+      FitWorkouts.openStrengthModal({
+        date: state.selectedDate,
+        weightKg: state.profile.weight_kg,
+        openModal,
+        showToast,
+        onSaved: () => {
+          closeModal();
+          loadDiary();
+        }
+      });
+    });
+    document.getElementById('openCombosBtn').addEventListener('click', openCombosModal);
+    document.getElementById('openRawCookedBtn').addEventListener('click', () => {
+      FitWorkouts.openRawCookedModal(openModal);
+    });
+    document.getElementById('checkinForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const sleep = Number(document.getElementById('ciSleep').value || 7.5);
+      const energy = Number(document.getElementById('ciEnergy').value || 4);
+      FitStorage.saveCheckinByDate(todayIso(), { sleep, energy });
+      refreshProgress();
+      showToast('Zapisano check-in regeneracji!');
+    });
     document.getElementById('addStepsBtn').addEventListener('click', () => {
       state.steps = FitStorage.saveStepsByDate(state.selectedDate, state.steps + 2000);
       renderDiary();
