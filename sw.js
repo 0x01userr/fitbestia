@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'fitbestia-v6';
+﻿const CACHE_NAME = 'fitbestia-v7';
 const STATIC_ASSETS = [
   './',
   './index.html',

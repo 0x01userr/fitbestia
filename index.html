@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="assets/css/app.css">`n  <link rel="stylesheet" href="assets/css/premium.css">
+  <link rel="stylesheet" href="assets/css/app.css">
 
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
@@ -160,26 +160,30 @@
 
                     <div class="cockpit-actions">
             <button id="quickScanFromDiary" class="action-tile primary" type="button">
-              <span class="tile-emoji">📸</span><span>Skanuj</span>
+              <span data-icon="scan" data-icon-size="18"></span>
+              <span>Skanuj</span>
             </button>
             <button id="quickWizardBtn" class="action-tile" type="button">
-              <span class="tile-emoji">🎯</span><span>Plan Kcal</span>
+              <span data-icon="bolt" data-icon-size="18"></span>
+              <span>Plan Kcal</span>
             </button>
             <button id="autoPlanFromDiary" class="action-tile" type="button">
-              <span class="tile-emoji">🗓️</span><span>Jadłospis</span>
+              <span data-icon="target" data-icon-size="18"></span>
+              <span>Jadłospis</span>
             </button>
             <button id="copyYesterdayBtn" class="action-tile" type="button">
-              <span class="tile-emoji">📋</span><span>Kopiuj</span>
+              <span data-icon="copy" data-icon-size="18"></span>
+              <span>Kopiuj</span>
             </button>
           </div>
         </div>
 
-                <div class="bento-two">
-                    <div class="card bento-tile water-tile">
+        <div class="bento-two">
+          <div class="card bento-tile water-tile">
             <div id="diaryWaterFill" class="bento-water-fill"></div>
             <div class="bento-head">
               <span class="ico-badge water" data-icon="droplet" data-icon-size="16"></span>
-              <span class="bento-title">💧 Nawodnienie</span>
+              <span class="bento-title">Nawodnienie</span>
             </div>
             <div class="bento-metric">
               <strong id="diaryWaterCurrent">0</strong>
@@ -191,10 +195,10 @@
             </div>
           </div>
 
-                    <div class="card bento-tile activity-tile">
+          <div class="card bento-tile activity-tile">
             <div class="bento-head">
               <span class="ico-badge brand" data-icon="dumbbell" data-icon-size="16"></span>
-              <span class="bento-title">🏃 Aktywność</span>
+              <span class="bento-title">Aktywność</span>
             </div>
             <div class="bento-metric">
               <strong id="diaryStepsDisplay">0</strong>
@@ -207,24 +211,24 @@
           </div>
         </div>
 
-                <div id="diaryWorkoutsList" class="workouts-compact-wrap"></div>
+        <div id="diaryWorkoutsList" class="workouts-compact-wrap"></div>
 
-                <div id="smartRecommendBtn" class="smart-fit-strip" role="button" tabindex="0">
+        <div id="smartRecommendBtn" class="smart-fit-strip" role="button" tabindex="0">
           <div class="ico-inline">
             <span class="ico-badge brand" data-icon="sparkles" data-icon-size="17"></span>
             <div>
-              <div class="card-title-sm">✨ Co jeszcze zjeść dzisiaj?</div>
+              <div class="card-title-sm">Co jeszcze zjeść dzisiaj?</div>
               <div id="smartRecommendHint" class="muted-small">Dobierz posiłek lub przekąskę pod pozostałe makro</div>
             </div>
           </div>
           <span data-icon="chevRight" data-icon-size="16" class="accent-brand"></span>
         </div>
 
-                <div class="card compact-card">
+        <div class="card compact-card">
           <div class="section-head">
             <h3>
               <span data-icon="pill" data-icon-size="15" class="accent-brand"></span>
-              <span>💊 Suplementacja</span>
+              <span>Suplementacja</span>
             </h3>
             <button id="manageSuppBtn" class="ghost-link-btn" type="button">
               <span data-icon="plus" data-icon-size="13"></span>
@@ -337,7 +341,9 @@
             </div>
           </div>
 
-          <div class="search-wrap"><span class="search-emoji">🔍</span><input id="mealSearchInput" type="search" placeholder="Szukaj dania lub składnika (np. kurczak, skyr, łosoś)…">
+          <div class="search-wrap">
+            <span class="search-icon" data-icon="search" data-icon-size="16"></span>
+            <input id="mealSearchInput" type="search" placeholder="Szukaj dania lub składnika (np. kurczak, skyr, łosoś)…">
           </div>
 
           <div id="mealCategoryPills" class="pills-scroll">
@@ -623,7 +629,9 @@
         <div class="card">
           <h2>
             <span data-icon="droplet" data-icon-size="17" style="color:#38bdf8;"></span>
-            <span>💧 Nawodnienie</span></h2><div class="hydration-visual">
+            <span>Nawodnienie</span>
+          </h2>
+          <div class="hydration-visual">
             <div class="water-meter">
               <div id="waterMeterFill" class="water-meter-fill"></div>
               <div class="water-meter-text">
@@ -693,22 +701,26 @@
 
     </main>
 
-        <nav class="bottom-nav" aria-label="Główna nawigacja">
+    <nav class="bottom-nav" aria-label="Główna nawigacja">
       <button class="nav-item active" data-tab="diary" type="button">
-        <span class="nav-emoji">🔥</span>
+        <span class="nav-icon" data-icon="flame" data-icon-size="19"></span>
         <span class="nav-label">Dziennik</span>
       </button>
       <button class="nav-item" data-tab="scanner" type="button">
-        <span class="nav-emoji">📸</span><span class="nav-label">Skaner</span>
+        <span class="nav-icon" data-icon="scan" data-icon-size="19"></span>
+        <span class="nav-label">Skaner</span>
       </button>
       <button class="nav-item" data-tab="meals" type="button">
-        <span class="nav-emoji">🥗</span><span class="nav-label">Posiłki</span>
+        <span class="nav-icon" data-icon="utensils" data-icon-size="19"></span>
+        <span class="nav-label">Posiłki</span>
       </button>
       <button class="nav-item" data-tab="calculator" type="button">
-        <span class="nav-emoji">🧮</span><span class="nav-label">Plan Kcal</span>
+        <span class="nav-icon" data-icon="bolt" data-icon-size="19"></span>
+        <span class="nav-label">Plan Kcal</span>
       </button>
       <button class="nav-item" data-tab="progress" type="button">
-        <span class="nav-emoji">📈</span><span class="nav-label">Postępy</span>
+        <span class="nav-icon" data-icon="trend" data-icon-size="19"></span>
+        <span class="nav-label">Postępy</span>
       </button>
     </nav>
   </div>
