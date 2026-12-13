@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/app.css">`n  <link rel="stylesheet" href="assets/css/premium.css">
 
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
@@ -131,21 +131,21 @@
                     <div class="macro-grid">
             <div class="macro-box protein-box">
               <div class="macro-head">
-                <span class="macro-name">Białko</span>
+                <span class="macro-name">💪 Białko</span>
                 <span id="proteinVal" class="macro-num">0 / 165 g</span>
               </div>
               <div class="bar-track"><div id="proteinBar" class="bar-fill protein"></div></div>
             </div>
             <div class="macro-box carbs-box">
               <div class="macro-head">
-                <span class="macro-name">Węgle</span>
+                <span class="macro-name">🌾 Węgle</span>
                 <span id="carbsVal" class="macro-num">0 / 225 g</span>
               </div>
               <div class="bar-track"><div id="carbsBar" class="bar-fill carbs"></div></div>
             </div>
             <div class="macro-box fat-box">
               <div class="macro-head">
-                <span class="macro-name">Tłuszcze</span>
+                <span class="macro-name">🥑 Tłuszcze</span>
                 <span id="fatVal" class="macro-num">0 / 72 g</span>
               </div>
               <div class="bar-track"><div id="fatBar" class="bar-fill fat"></div></div>
@@ -153,27 +153,23 @@
           </div>
 
           <div class="micro-strip">
-            <span>Błonnik: <strong id="fiberVal">0</strong>/<span id="fiberTarget">30</span> g</span>
-            <span>Cukry: <strong id="sugarVal">0</strong> g</span>
-            <span>Sól: <strong id="saltVal">0</strong> g</span>
+            <span>🌿 Błonnik: <strong id="fiberVal">0</strong>/<span id="fiberTarget">30</span> g</span>
+            <span>🍬 Cukry: <strong id="sugarVal">0</strong> g</span>
+            <span>🧂 Sól: <strong id="saltVal">0</strong> g</span>
           </div>
 
                     <div class="cockpit-actions">
             <button id="quickScanFromDiary" class="action-tile primary" type="button">
-              <span data-icon="scan" data-icon-size="16"></span>
-              <span>Skanuj</span>
+              <span class="tile-emoji">📷</span><span>Skanuj</span>
             </button>
             <button id="quickWizardBtn" class="action-tile" type="button">
-              <span data-icon="bolt" data-icon-size="16"></span>
-              <span>Plan Kcal</span>
+              <span class="tile-emoji">⚡</span><span>Plan Kcal</span>
             </button>
             <button id="autoPlanFromDiary" class="action-tile" type="button">
-              <span data-icon="target" data-icon-size="16"></span>
-              <span>Jadłospis</span>
+              <span class="tile-emoji">🎯</span><span>Jadłospis</span>
             </button>
             <button id="copyYesterdayBtn" class="action-tile" type="button">
-              <span data-icon="copy" data-icon-size="16"></span>
-              <span>Kopiuj</span>
+              <span class="tile-emoji">📋</span><span>Kopiuj</span>
             </button>
           </div>
         </div>
@@ -183,7 +179,7 @@
             <div id="diaryWaterFill" class="bento-water-fill"></div>
             <div class="bento-head">
               <span class="ico-badge water" data-icon="droplet" data-icon-size="16"></span>
-              <span class="bento-title">Nawodnienie</span>
+              <span class="bento-title">💧 Nawodnienie</span>
             </div>
             <div class="bento-metric">
               <strong id="diaryWaterCurrent">0</strong>
@@ -198,7 +194,7 @@
                     <div class="card bento-tile activity-tile">
             <div class="bento-head">
               <span class="ico-badge brand" data-icon="dumbbell" data-icon-size="16"></span>
-              <span class="bento-title">Aktywność</span>
+              <span class="bento-title">🏃 Aktywność</span>
             </div>
             <div class="bento-metric">
               <strong id="diaryStepsDisplay">0</strong>
@@ -217,7 +213,7 @@
           <div class="ico-inline">
             <span class="ico-badge brand" data-icon="sparkles" data-icon-size="17"></span>
             <div>
-              <div class="card-title-sm">Co jeszcze zjeść dzisiaj?</div>
+              <div class="card-title-sm">✨ Co jeszcze zjeść dzisiaj?</div>
               <div id="smartRecommendHint" class="muted-small">Dobierz posiłek lub przekąskę pod pozostałe makro</div>
             </div>
           </div>
@@ -228,7 +224,7 @@
           <div class="section-head">
             <h3>
               <span data-icon="pill" data-icon-size="15" class="accent-brand"></span>
-              <span>Suplementacja</span>
+              <span>💊 Suplementacja</span>
             </h3>
             <button id="manageSuppBtn" class="ghost-link-btn" type="button">
               <span data-icon="plus" data-icon-size="13"></span>
@@ -247,7 +243,7 @@
             <div>
               <h2>
                 <span data-icon="scan" data-icon-size="19" class="accent-brand"></span>
-                <span>Skaner Kodów & QR</span>
+                <span>📷 Skaner Kodów & QR</span>
               </h2>
               <p class="muted-small">Natychmiastowe odczytywanie etykiet EAN/UPC oraz kodów QR posiłków.</p>
             </div>
@@ -305,7 +301,7 @@
         <div class="card">
           <h3>
             <span data-icon="clock" data-icon-size="15" class="accent-brand"></span>
-            <span>Historia skanowania</span>
+            <span>🕐 Historia skanowania</span>
           </h3>
           <div id="scanHistoryList" class="recipe-steps" style="margin-top:8px;"></div>
         </div>
@@ -326,7 +322,7 @@
         <div id="mealsRecipesPane" style="display:flex; flex-direction:column; gap:12px;">
           <div class="meals-header">
             <div>
-              <h2>Księga Posiłków</h2>
+              <h2>🍽️ Księga Posiłków</h2>
               <p class="muted-small">Makro, skalowanie porcji, timer i instrukcje krok po kroku.</p>
             </div>
             <div class="meals-toolbar-btns">
@@ -341,8 +337,7 @@
             </div>
           </div>
 
-          <div class="search-wrap">
-            <input id="mealSearchInput" type="search" placeholder="Szukaj dania lub składnika (np. kurczak, skyr, łosoś)…">
+          <div class="search-wrap"><span class="search-emoji">🔍</span><input id="mealSearchInput" type="search" placeholder="Szukaj dania lub składnika (np. kurczak, skyr, łosoś)…">
           </div>
 
           <div id="mealCategoryPills" class="pills-scroll">
@@ -351,21 +346,21 @@
               <span data-icon="heart" data-icon-size="13"></span>
               <span>Ulubione</span>
             </button>
-            <button class="pill" data-meal-cat="breakfast" type="button">Śniadania</button>
-            <button class="pill" data-meal-cat="lunch" type="button">Obiady</button>
-            <button class="pill" data-meal-cat="dinner" type="button">Kolacje</button>
-            <button class="pill" data-meal-cat="snack" type="button">Przekąski</button>
-            <button class="pill" data-meal-cat="shake" type="button">Koktajle</button>
-            <button class="pill" data-meal-cat="custom" type="button">Moje</button>
+            <button class="pill" data-meal-cat="breakfast" type="button">🍳 Śniadania</button>
+            <button class="pill" data-meal-cat="lunch" type="button">🍲 Obiady</button>
+            <button class="pill" data-meal-cat="dinner" type="button">🌙 Kolacje</button>
+            <button class="pill" data-meal-cat="snack" type="button">🥨 Przekąski</button>
+            <button class="pill" data-meal-cat="shake" type="button">🥤 Koktajle</button>
+            <button class="pill" data-meal-cat="custom" type="button">⭐ Moje</button>
           </div>
 
           <div id="mealTagChips" class="pills-scroll">
             <button class="tag-chip active" data-meal-tag="all" type="button">Wszystkie cele</button>
-            <button class="tag-chip" data-meal-tag="quick" type="button">Szybkie (&le;10 min)</button>
-            <button class="tag-chip" data-meal-tag="highp" type="button">Białko 40g+</button>
-            <button class="tag-chip" data-meal-tag="cut" type="button">Redukcja (&le;460 kcal)</button>
-            <button class="tag-chip" data-meal-tag="bulk" type="button">Masa (580+ kcal)</button>
-            <button class="tag-chip" data-meal-tag="prep" type="button">Meal Prep</button>
+            <button class="tag-chip" data-meal-tag="quick" type="button">⚡ Szybkie (&le;10 min)</button>
+            <button class="tag-chip" data-meal-tag="highp" type="button">💪 Białko 40g+</button>
+            <button class="tag-chip" data-meal-tag="cut" type="button">🔥 Redukcja (&le;460 kcal)</button>
+            <button class="tag-chip" data-meal-tag="bulk" type="button">🏋️ Masa (580+ kcal)</button>
+            <button class="tag-chip" data-meal-tag="prep" type="button">📦 Meal Prep</button>
           </div>
 
           <div id="mealsGrid" class="meals-grid"></div>
@@ -377,7 +372,7 @@
               <div>
                 <h2>
                   <span data-icon="calendar" data-icon-size="18" class="accent-brand"></span>
-                  <span>Plan żywieniowy na 7 dni</span>
+                  <span>🗓️ Plan żywieniowy na 7 dni</span>
                 </h2>
                 <p class="muted-small">Skalowany automatycznie pod Twój cel (<strong id="weekPlanTargetKcal">2228</strong> kcal/dzień).</p>
               </div>
@@ -405,7 +400,7 @@
         <div class="card hero-card">
           <h2>
             <span data-icon="bolt" data-icon-size="19" class="accent-brand"></span>
-            <span>Kreator Planu Kcal</span>
+            <span>⚡ Kreator Planu Kcal</span>
           </h2>
           <p class="muted-small">Wpisz wzrost, wiek, wagę i wybierz cel — otrzymasz kompletny plan kaloryczny i podział posiłków.</p>
 
@@ -485,7 +480,7 @@
         <div class="card">
           <h2>
             <span data-icon="sliders" data-icon-size="18" class="accent-brand"></span>
-            <span>Zaawansowane Makro & BMR/TDEE</span>
+            <span>🎛️ Zaawansowane Makro & BMR/TDEE</span>
           </h2>
           <p class="muted-small">Precyzyjne strojenie tempa, białka na kg i udziału tłuszczów.</p>
 
@@ -572,7 +567,7 @@
           <div class="card">
             <h2>
               <span data-icon="dumbbell" data-icon-size="18" class="accent-brand"></span>
-              <span>Kalkulator 1RM (Siłownia)</span>
+              <span>🏋️ Kalkulator 1RM (Siłownia)</span>
             </h2>
             <p class="muted-small">Szacowany rekord na 1 powtórzenie i strefy ciężaru roboczego.</p>
             <div class="form-row two-col" style="margin-top:10px;">
@@ -585,7 +580,7 @@
           <div class="card">
             <h2>
               <span data-icon="ruler" data-icon-size="18" class="accent-brand"></span>
-              <span>BMI & % Tkanki Tłuszczowej (US Navy)</span>
+              <span>🧮 BMI & % Tkanki Tłuszczowej (US Navy)</span>
             </h2>
             <p class="muted-small">Oszacuj poziom tkanki tłuszczowej i beztłuszczowej masy ciała (LBM).</p>
             <div class="form-row two-col" style="margin-top:10px;">
@@ -604,7 +599,7 @@
         <div class="card brand-banner-card">
           <img src="assets/img/logo.jpg" alt="FitBestia" class="brand-banner-logo">
           <div style="flex:1;">
-            <h2 style="margin-bottom:2px;">FIT<span class="accent-brand">BESTIA</span> PROGRES</h2>
+            <h2 style="margin-bottom:2px;">🏆 FIT<span class="accent-brand">BESTIA</span> PROGRES</h2>
             <p class="muted-small">Telemetria sylwetki, regularność i wykresy postępów.</p>
           </div>
           <button id="openWeeklyReportBtn" class="mini-btn primary" type="button">
@@ -617,7 +612,7 @@
           <div class="section-head">
             <h2>
               <span data-icon="calendar" data-icon-size="17" class="accent-brand"></span>
-              <span>Regularność (14 dni)</span>
+              <span>📅 Regularność (14 dni)</span>
             </h2>
             <span id="progressStreakBadge" class="badge kcal">0 dni</span>
           </div>
@@ -628,9 +623,7 @@
         <div class="card">
           <h2>
             <span data-icon="droplet" data-icon-size="17" style="color:#38bdf8;"></span>
-            <span>Nawodnienie</span>
-          </h2>
-          <div class="hydration-visual">
+            <span>💧 Nawodnienie</span></h2><div class="hydration-visual">
             <div class="water-meter">
               <div id="waterMeterFill" class="water-meter-fill"></div>
               <div class="water-meter-text">
@@ -650,7 +643,7 @@
         <div class="card">
           <h2>
             <span data-icon="scale" data-icon-size="17" class="accent-brand"></span>
-            <span>Pomiar wagi</span>
+            <span>⚖️ Pomiar wagi</span>
           </h2>
           <form id="weightForm" class="inline-form">
             <input id="weightInput" type="number" step="0.1" min="25" max="300" placeholder="Waga w kg (np. 77.4)" required>
@@ -664,7 +657,7 @@
         <div class="card">
           <h2>
             <span data-icon="ruler" data-icon-size="17" class="accent-brand"></span>
-            <span>Pomiary obwodów ciała (cm)</span>
+            <span>📏 Pomiary obwodów ciała (cm)</span>
           </h2>
           <form id="measurementsForm" class="calc-form">
             <div class="form-row three-col">
@@ -685,7 +678,7 @@
           <div class="section-head">
             <h2>
               <span data-icon="barChart" data-icon-size="17" class="accent-brand"></span>
-              <span>Bilans kalorii</span>
+              <span>📈 Bilans kalorii</span>
             </h2>
             <select id="chartRangeSelect" class="compact-select">
               <option value="7">7 dni</option>
@@ -702,23 +695,23 @@
 
         <nav class="bottom-nav" aria-label="Główna nawigacja">
       <button class="nav-item active" data-tab="diary" type="button">
-        <span class="nav-icon" data-icon="flame" data-icon-size="19"></span>
+        <span class="nav-emoji">🔥</span>
         <span class="nav-label">Dziennik</span>
       </button>
       <button class="nav-item" data-tab="scanner" type="button">
-        <span class="nav-icon" data-icon="scan" data-icon-size="19"></span>
+        <span class="nav-emoji">📷</span>
         <span class="nav-label">Skaner</span>
       </button>
       <button class="nav-item" data-tab="meals" type="button">
-        <span class="nav-icon" data-icon="utensils" data-icon-size="19"></span>
+        <span class="nav-emoji">🍽️</span>
         <span class="nav-label">Posiłki</span>
       </button>
       <button class="nav-item" data-tab="calculator" type="button">
-        <span class="nav-icon" data-icon="bolt" data-icon-size="19"></span>
+        <span class="nav-emoji">⚡</span>
         <span class="nav-label">Plan Kcal</span>
       </button>
       <button class="nav-item" data-tab="progress" type="button">
-        <span class="nav-icon" data-icon="trend" data-icon-size="19"></span>
+        <span class="nav-emoji">📊</span>
         <span class="nav-label">Postępy</span>
       </button>
     </nav>
@@ -747,3 +740,4 @@
   <script src="assets/js/app.js"></script>
 </body>
 </html>
+
