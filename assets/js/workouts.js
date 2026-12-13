@@ -451,10 +451,16 @@ window.FitWorkouts = (function () {
       <p class="muted-small">${ex.target}</p>
 
       <div class="demo-stage">
-        ${FitAtlas.renderDemoSvg(ex.demo)}
+        <div id="demoSvgWrap" class="demo-svg-wrap">${FitAtlas.renderDemoSvg(ex.demo)}</div>
+        <div class="demo-controls-bar">
+          <button type="button" class="chip-btn active" data-demo-mode="play1">Ruch 1x</button>
+          <button type="button" class="chip-btn" data-demo-mode="slow">Slow-Mo</button>
+          <button type="button" class="chip-btn" data-demo-mode="start">Start</button>
+          <button type="button" class="chip-btn" data-demo-mode="peak">Szczyt</button>
+        </div>
         <div class="demo-legend">
-          <span><i class="demo-dot red"></i> Główny mięsień + ciężar</span>
-          <span>Ruch 1:1 (płynna faza opuszczania i wypychania)</span>
+          <span><i class="demo-dot red"></i> Pracujący mięsień + obciążenie</span>
+          <span>Tor ruchu 1:1</span>
         </div>
       </div>
 
@@ -487,6 +493,31 @@ window.FitWorkouts = (function () {
         </div>
       ` : ''}
     `);
+
+    const demoWrap = document.getElementById('demoSvgWrap');
+    document.querySelectorAll('[data-demo-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.demoMode;
+        document.querySelectorAll('[data-demo-mode]').forEach((b) => b.classList.toggle('active', b === btn));
+        if (!demoWrap) return;
+        if (mode === 'slow') {
+          demoWrap.innerHTML = FitAtlas.renderDemoSvg(ex.demo, { dur: '4.6s' });
+        } else {
+          demoWrap.innerHTML = FitAtlas.renderDemoSvg(ex.demo, { dur: '2.3s' });
+        }
+        const svg = demoWrap.querySelector('svg');
+        if (!svg) return;
+        if (mode === 'start' && svg.pauseAnimations) {
+          svg.pauseAnimations();
+          svg.setCurrentTime(0);
+        } else if (mode === 'peak' && svg.pauseAnimations) {
+          svg.pauseAnimations();
+          svg.setCurrentTime(1.15);
+        } else if (svg.unpauseAnimations) {
+          svg.unpauseAnimations();
+        }
+      });
+    });
 
     document.getElementById('jumpToPrBtn')?.addEventListener('click', () => {
       FitStorage.saveUiState({ selectedLift: ex.trackLift, trainingSubTab: 'pr' });

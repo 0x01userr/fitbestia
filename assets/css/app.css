@@ -2033,21 +2033,33 @@ input:focus, select:focus, textarea:focus {
 .mannequin-stage {
   display: flex;
   justify-content: center;
-  padding: 12px 0 8px;
-  background: radial-gradient(circle at 50% 45%, rgba(255, 59, 78, 0.06), transparent 65%);
+  padding: 10px 0 8px;
 }
 
-.mannequin-svg {
-  width: 214px;
-  height: auto;
-  max-height: 315px;
-  overflow: visible;
+.mannequin-photo-wrap {
+  position: relative;
+  width: 236px;
+  aspect-ratio: 2 / 3;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0e0e11;
+  border: 1px solid var(--border);
 }
 
-.mq-body-shell {
-  fill: #18181d;
-  stroke: rgba(255, 255, 255, 0.1);
-  stroke-width: 1.4;
+.mannequin-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.mannequin-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .mq-zone {
@@ -2056,21 +2068,23 @@ input:focus, select:focus, textarea:focus {
 
 .mq-zone path,
 .mq-zone rect {
-  fill: #24242b;
-  stroke: rgba(255, 255, 255, 0.1);
-  stroke-width: 1.1;
+  fill: rgba(255, 255, 255, 0);
+  stroke: rgba(255, 255, 255, 0);
+  stroke-width: 1.2;
   transition: fill 0.16s ease, stroke 0.16s ease;
 }
 
 .mq-zone:hover path,
 .mq-zone:hover rect {
-  fill: #32323c;
+  fill: rgba(255, 59, 78, 0.16);
+  stroke: rgba(255, 59, 78, 0.45);
 }
 
 .mq-zone.is-active path,
 .mq-zone.is-active rect {
-  fill: #ff3b4e;
-  stroke: rgba(255, 160, 170, 0.75);
+  fill: rgba(255, 42, 62, 0.42);
+  stroke: rgba(255, 110, 125, 0.9);
+  filter: drop-shadow(0 0 8px rgba(255, 46, 66, 0.55));
 }
 
 .atlas-ex-card {
@@ -2120,13 +2134,32 @@ input:focus, select:focus, textarea:focus {
 .demo-stage {
   margin-top: 12px;
   border-radius: 16px;
-  background: #0c0c0f;
+  background: radial-gradient(circle at 50% 40%, rgba(255, 59, 78, 0.06), #0a0a0d 72%);
   border: 1px solid var(--border);
   padding: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+}
+
+.demo-svg-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.demo-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.demo-controls-bar .chip-btn.active {
+  background: rgba(255, 59, 78, 0.16);
+  border-color: rgba(255, 59, 78, 0.45);
+  color: #fff;
 }
 
 .demo-svg {

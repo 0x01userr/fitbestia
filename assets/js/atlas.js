@@ -535,74 +535,70 @@ window.FitAtlas = (function () {
   function renderMannequin(side, activeMuscle) {
     if (side === 'back') {
       return `
-        <svg class="mannequin-svg" viewBox="0 0 240 400" role="img" aria-label="Anatomia tył ciała">
-          <path class="mq-body-shell" d="M120 14 C108 14 101 23 101 35 C101 44 106 50 109 53 L107 62 C91 64 74 69 65 79 C58 88 55 104 51 124 L42 178 C39 190 36 202 35 212 C34 221 43 224 47 216 L58 175 L69 124 L74 168 L71 215 C70 232 71 264 74 282 L75 344 L72 374 L94 377 L99 342 L105 282 L117 224 L123 224 L135 282 L141 342 L146 377 L168 374 L165 344 L166 282 C169 264 170 232 169 215 L166 168 L171 124 L182 175 L193 216 C197 224 206 221 205 212 C204 202 201 190 198 178 L189 124 C185 104 182 88 175 79 C166 69 149 64 133 62 L131 53 C134 50 139 44 139 35 C139 23 132 14 120 14 Z"/>
-          <g class="mq-zone ${isActive(activeMuscle, 'back')}" data-muscle="back">
-            <path d="M107 60 Q120 55 133 60 L146 76 Q120 84 94 76 Z"/>
-            <path d="M78 79 Q120 88 162 79 Q157 124 143 162 Q120 172 97 162 Q83 124 78 79 Z"/>
-          </g>
-          <g class="mq-zone ${isActive(activeMuscle, 'shoulders')}" data-muscle="shoulders">
-            <path d="M62 79 C55 88 55 102 64 109 Q75 102 80 81 C73 75 66 75 62 79 Z"/>
-            <path d="M178 79 C185 88 185 102 176 109 Q165 102 160 81 C167 75 174 75 178 79 Z"/>
-          </g>
-          <g class="mq-zone ${isActive(activeMuscle, 'triceps')}" data-muscle="triceps">
-            <path d="M58 109 Q68 106 72 118 L66 154 Q55 153 52 142 Z"/>
-            <path d="M182 109 Q172 106 168 118 L174 154 Q185 153 188 142 Z"/>
-          </g>
-          <g class="mq-zone ${isActive(activeMuscle, 'forearms')}" data-muscle="forearms">
-            <path d="M51 156 Q61 154 64 166 L54 206 Q44 205 42 195 Z"/>
-            <path d="M189 156 Q179 154 176 166 L186 206 Q196 205 198 195 Z"/>
-          </g>
-          <g class="mq-zone ${isActive(activeMuscle, 'hamstrings')}" data-muscle="hamstrings">
-            <path d="M81 174 Q100 180 118 176 C119 198 115 215 95 214 C78 213 76 192 81 174 Z"/>
-            <path d="M159 174 Q140 180 122 176 C121 198 125 215 145 214 C162 213 164 192 159 174 Z"/>
-            <path d="M77 218 Q98 220 112 218 L106 276 Q89 278 79 272 Z"/>
-            <path d="M163 218 Q142 220 128 218 L134 276 Q151 278 161 272 Z"/>
-          </g>
-          <g class="mq-zone ${isActive(activeMuscle, 'calves')}" data-muscle="calves">
-            <path d="M78 286 Q93 282 105 289 Q106 318 96 346 L81 346 Q74 316 78 286 Z"/>
-            <path d="M162 286 Q147 282 135 289 Q134 318 144 346 L159 346 Q166 316 162 286 Z"/>
-          </g>
-        </svg>
+        <div class="mannequin-photo-wrap">
+          <img class="mannequin-photo" src="assets/img/mannequin-back.jpg" alt="Anatomia tył ciała" loading="eager">
+          <svg class="mannequin-overlay" viewBox="0 0 200 300" role="img" aria-label="Anatomia tył ciała">
+            <g class="mq-zone ${isActive(activeMuscle, 'back')}" data-muscle="back">
+              <path d="M89 58 Q100 54 111 58 L127 72 Q125 104 115 130 Q100 136 85 130 Q75 104 73 72 Z"/>
+            </g>
+            <g class="mq-zone ${isActive(activeMuscle, 'shoulders')}" data-muscle="shoulders">
+              <path d="M60 72 C57 81 59 91 66 91 Q74 84 74 69 Z"/>
+              <path d="M140 72 C143 81 141 91 134 91 Q126 84 126 69 Z"/>
+            </g>
+            <g class="mq-zone ${isActive(activeMuscle, 'triceps')}" data-muscle="triceps">
+              <path d="M57 90 Q66 90 68 99 L62 118 Q54 116 54 107 Z"/>
+              <path d="M143 90 Q134 90 132 99 L138 118 Q146 116 146 107 Z"/>
+            </g>
+            <g class="mq-zone ${isActive(activeMuscle, 'forearms')}" data-muscle="forearms">
+              <path d="M53 119 Q60 119 61 127 L52 151 Q46 150 47 141 Z"/>
+              <path d="M147 119 Q140 119 139 127 L148 151 Q154 150 153 141 Z"/>
+            </g>
+            <g class="mq-zone ${isActive(activeMuscle, 'hamstrings')}" data-muscle="hamstrings">
+              <path d="M75 140 Q88 145 99 142 L95 204 Q82 206 74 198 Q71 168 75 140 Z"/>
+              <path d="M125 140 Q112 145 101 142 L105 204 Q118 206 126 198 Q129 168 125 140 Z"/>
+            </g>
+            <g class="mq-zone ${isActive(activeMuscle, 'calves')}" data-muscle="calves">
+              <path d="M73 215 Q84 212 91 220 L86 266 L76 266 Q70 240 73 215 Z"/>
+              <path d="M127 215 Q116 212 109 220 L114 266 L124 266 Q130 240 127 215 Z"/>
+            </g>
+          </svg>
+        </div>
       `;
     }
 
     return `
-      <svg class="mannequin-svg" viewBox="0 0 240 400" role="img" aria-label="Anatomia przód ciała">
-        <path class="mq-body-shell" d="M120 14 C108 14 101 23 101 35 C101 44 106 50 109 53 L107 62 C91 64 74 69 65 79 C58 88 55 104 51 124 L42 178 C39 190 36 202 35 212 C34 221 43 224 47 216 L58 175 L69 124 L75 168 L71 215 C70 232 71 264 74 282 L75 344 L72 374 L94 377 L99 342 L105 282 L117 224 L123 224 L135 282 L141 342 L146 377 L168 374 L165 344 L166 282 C169 264 170 232 169 215 L165 168 L171 124 L182 175 L193 216 C197 224 206 221 205 212 C204 202 201 190 198 178 L189 124 C185 104 182 88 175 79 C166 69 149 64 133 62 L131 53 C134 50 139 44 139 35 C139 23 132 14 120 14 Z"/>
-        <g class="mq-zone ${isActive(activeMuscle, 'shoulders')}" data-muscle="shoulders">
-          <path d="M62 77 C54 87 54 102 64 109 Q76 101 80 79 C73 73 66 74 62 77 Z"/>
-          <path d="M178 77 C186 87 186 102 176 109 Q164 101 160 79 C167 73 174 74 178 77 Z"/>
-        </g>
-        <g class="mq-zone ${isActive(activeMuscle, 'chest')}" data-muscle="chest">
-          <path d="M81 74 Q100 72 118 81 L117 114 Q95 117 78 106 Q75 90 81 74 Z"/>
-          <path d="M159 74 Q140 72 122 81 L123 114 Q145 117 162 106 Q165 90 159 74 Z"/>
-        </g>
-        <g class="mq-zone ${isActive(activeMuscle, 'biceps')}" data-muscle="biceps">
-          <path d="M58 109 Q69 107 72 119 L65 153 Q54 152 52 140 Z"/>
-          <path d="M182 109 Q171 107 168 119 L175 153 Q186 152 188 140 Z"/>
-        </g>
-        <g class="mq-zone ${isActive(activeMuscle, 'forearms')}" data-muscle="forearms">
-          <path d="M51 156 Q61 154 64 166 L54 206 Q44 205 42 195 Z"/>
-          <path d="M189 156 Q179 154 176 166 L186 206 Q196 205 198 195 Z"/>
-        </g>
-        <g class="mq-zone ${isActive(activeMuscle, 'abs')}" data-muscle="abs">
-          <rect x="102" y="120" width="16" height="14" rx="5"/>
-          <rect x="122" y="120" width="16" height="14" rx="5"/>
-          <rect x="102" y="137" width="16" height="14" rx="5"/>
-          <rect x="122" y="137" width="16" height="14" rx="5"/>
-          <path d="M103 154 H118 V173 Q110 176 103 169 Z"/>
-          <path d="M122 154 H137 V169 Q130 176 122 173 Z"/>
-        </g>
-        <g class="mq-zone ${isActive(activeMuscle, 'quads')}" data-muscle="quads">
-          <path d="M77 182 Q98 186 115 204 L106 274 Q88 278 77 268 Q71 224 77 182 Z"/>
-          <path d="M163 182 Q142 186 125 204 L134 274 Q152 278 163 268 Q169 224 163 182 Z"/>
-        </g>
-        <g class="mq-zone ${isActive(activeMuscle, 'calves')}" data-muscle="calves">
-          <path d="M78 290 Q91 286 101 295 L95 344 L80 344 Q74 316 78 290 Z"/>
-          <path d="M162 290 Q149 286 139 295 L145 344 L160 344 Q166 316 162 290 Z"/>
-        </g>
-      </svg>
+      <div class="mannequin-photo-wrap">
+        <img class="mannequin-photo" src="assets/img/mannequin-front.jpg" alt="Anatomia przód ciała" loading="eager">
+        <svg class="mannequin-overlay" viewBox="0 0 200 300" role="img" aria-label="Anatomia przód ciała">
+          <g class="mq-zone ${isActive(activeMuscle, 'shoulders')}" data-muscle="shoulders">
+            <path d="M60 72 C57 81 59 90 66 91 Q73 84 74 68 C67 66 62 68 60 72 Z"/>
+            <path d="M140 72 C143 81 141 90 134 91 Q127 84 126 68 C133 66 138 68 140 72 Z"/>
+          </g>
+          <g class="mq-zone ${isActive(activeMuscle, 'chest')}" data-muscle="chest">
+            <path d="M74 68 Q87 67 99 74 L99 95 Q85 98 73 89 Q72 78 74 68 Z"/>
+            <path d="M126 68 Q113 67 101 74 L101 95 Q115 98 127 89 Q128 78 126 68 Z"/>
+          </g>
+          <g class="mq-zone ${isActive(activeMuscle, 'biceps')}" data-muscle="biceps">
+            <path d="M58 91 Q66 90 68 98 L61 117 Q54 116 54 108 Z"/>
+            <path d="M142 91 Q134 90 132 98 L139 117 Q146 116 146 108 Z"/>
+          </g>
+          <g class="mq-zone ${isActive(activeMuscle, 'forearms')}" data-muscle="forearms">
+            <path d="M53 118 Q60 118 61 126 L49 149 Q43 148 43 140 Z"/>
+            <path d="M147 118 Q140 118 139 126 L151 149 Q157 148 157 140 Z"/>
+          </g>
+          <g class="mq-zone ${isActive(activeMuscle, 'abs')}" data-muscle="abs">
+            <path d="M84 99 H116 V146 Q100 153 84 146 Z"/>
+          </g>
+          <g class="mq-zone ${isActive(activeMuscle, 'quads')}" data-muscle="quads">
+            <path d="M73 151 Q88 154 97 167 L91 209 Q80 212 73 203 Q70 176 73 151 Z"/>
+            <path d="M127 151 Q112 154 103 167 L109 209 Q120 212 127 203 Q130 176 127 151 Z"/>
+          </g>
+          <g class="mq-zone ${isActive(activeMuscle, 'calves')}" data-muscle="calves">
+            <path d="M74 222 Q85 219 91 227 L86 268 L76 268 Q71 244 74 222 Z"/>
+            <path d="M126 222 Q115 219 109 227 L114 268 L124 268 Q129 244 126 222 Z"/>
+          </g>
+        </svg>
+      </div>
     `;
   }
 
@@ -610,22 +606,24 @@ window.FitAtlas = (function () {
     return `<animate attributeName="${attr}" values="${vals}" keyTimes="0;0.44;0.56;1" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1" dur="${dur}" repeatCount="indefinite"/>`;
   }
 
-  function rigLine(p0, p1, stroke, width, dur = '2.3s') {
+  function rigCapsule(p0, p1, fill, width, dur = '2.3s', shadow = true) {
     const [x1a, y1a] = p0[0];
     const [x1b, y1b] = p0[1];
     const [x2a, y2a] = p1[0];
     const [x2b, y2b] = p1[1];
+    const anims = `
+      ${x1a !== x1b ? animAttr('x1', `${x1a};${x1b};${x1b};${x1a}`, dur) : ''}
+      ${y1a !== y1b ? animAttr('y1', `${y1a};${y1b};${y1b};${y1a}`, dur) : ''}
+      ${x2a !== x2b ? animAttr('x2', `${x2a};${x2b};${x2b};${x2a}`, dur) : ''}
+      ${y2a !== y2b ? animAttr('y2', `${y2a};${y2b};${y2b};${y2a}`, dur) : ''}
+    `;
     return `
-      <line x1="${x1a}" y1="${y1a}" x2="${x2a}" y2="${y2a}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round">
-        ${x1a !== x1b ? animAttr('x1', `${x1a};${x1b};${x1b};${x1a}`, dur) : ''}
-        ${y1a !== y1b ? animAttr('y1', `${y1a};${y1b};${y1b};${y1a}`, dur) : ''}
-        ${x2a !== x2b ? animAttr('x2', `${x2a};${x2b};${x2b};${x2a}`, dur) : ''}
-        ${y2a !== y2b ? animAttr('y2', `${y2a};${y2b};${y2b};${y2a}`, dur) : ''}
-      </line>
+      ${shadow ? `<line x1="${x1a}" y1="${y1a}" x2="${x2a}" y2="${y2a}" stroke="#09090b" stroke-width="${width + 3}" stroke-linecap="round" opacity="0.65">${anims}</line>` : ''}
+      <line x1="${x1a}" y1="${y1a}" x2="${x2a}" y2="${y2a}" stroke="${fill}" stroke-width="${width}" stroke-linecap="round">${anims}</line>
     `;
   }
 
-  function rigCircle(p, r, fill, dur = '2.3s') {
+  function rigJoint(p, r, fill, dur = '2.3s') {
     const [xa, ya] = p[0];
     const [xb, yb] = p[1];
     return `
@@ -636,32 +634,83 @@ window.FitAtlas = (function () {
     `;
   }
 
-  function renderDemoSvg(demo) {
-    const dur = '2.3s';
-    const skin = '#3f3f46';
-    const limb = '#d4d4d8';
-    const red = '#ff3b4e';
-    const gear = '#232329';
+  function rigPlate(p, r, dur = '2.3s') {
+    const [xa, ya] = p[0];
+    const [xb, yb] = p[1];
+    const xy = `
+      ${xa !== xb ? animAttr('cx', `${xa};${xb};${xb};${xa}`, dur) : ''}
+      ${ya !== yb ? animAttr('cy', `${ya};${yb};${yb};${ya}`, dur) : ''}
+    `;
+    return `
+      <circle cx="${xa}" cy="${ya}" r="${r}" fill="url(#fbPlateGrad)" stroke="#ff3b4e" stroke-width="2.2">${xy}</circle>
+      <circle cx="${xa}" cy="${ya}" r="${Math.max(3, Math.round(r * 0.34))}" fill="#e4e4e7" stroke="#52525b" stroke-width="1.2">${xy}</circle>
+    `;
+  }
+
+  function studioDefs(uid) {
+    return `
+      <defs>
+        <linearGradient id="fbBody3d_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#52525b"/>
+          <stop offset="55%" stop-color="#32323a"/>
+          <stop offset="100%" stop-color="#1c1c21"/>
+        </linearGradient>
+        <linearGradient id="fbLimb3d_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#a1a1aa"/>
+          <stop offset="100%" stop-color="#52525b"/>
+        </linearGradient>
+        <linearGradient id="fbMuscle3d_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ff6b78"/>
+          <stop offset="50%" stop-color="#ff2e42"/>
+          <stop offset="100%" stop-color="#9f1220"/>
+        </linearGradient>
+        <linearGradient id="fbBench3d_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#2c2c34"/>
+          <stop offset="100%" stop-color="#16161b"/>
+        </linearGradient>
+        <radialGradient id="fbPlateGrad" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#3f3f46"/>
+          <stop offset="100%" stop-color="#141418"/>
+        </radialGradient>
+        <radialGradient id="fbGlow_${uid}" cx="50%" cy="45%" r="55%">
+          <stop offset="0%" stop-color="#ff3b4e" stop-opacity="0.14"/>
+          <stop offset="100%" stop-color="#0a0a0d" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="280" height="156" fill="url(#fbGlow_${uid})"/>
+      <line x1="18" y1="142" x2="262" y2="142" stroke="#27272f" stroke-width="2" stroke-linecap="round"/>
+    `;
+  }
+
+  function renderDemoSvg(demo, opts = {}) {
+    const dur = opts.dur || '2.3s';
+    const uid = demo;
+    const body = `url(#fbBody3d_${uid})`;
+    const limb = `url(#fbLimb3d_${uid})`;
+    const hot = `url(#fbMuscle3d_${uid})`;
+    const bench = `url(#fbBench3d_${uid})`;
+    const steel = '#e4e4e7';
+    const frame = '#222229';
 
     if (demo === 'bench') {
       const sh = [[106, 98], [106, 98]];
-      const el = [[106, 70], [92, 108]];
-      const wr = [[106, 38], [106, 86]];
+      const el = [[106, 68], [90, 108]];
+      const wr = [[106, 36], [106, 84]];
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          <rect x="44" y="106" width="154" height="10" rx="4" fill="${gear}"/>
-          <line x1="66" y1="116" x2="66" y2="142" stroke="${gear}" stroke-width="6" stroke-linecap="round"/>
-          <line x1="176" y1="116" x2="176" y2="142" stroke="${gear}" stroke-width="6" stroke-linecap="round"/>
-          <circle cx="62" cy="94" r="10.5" fill="${skin}"/>
-          <line x1="74" y1="98" x2="156" y2="98" stroke="${skin}" stroke-width="15" stroke-linecap="round"/>
-          <path d="M90 92 C98 86 116 86 122 95 Z" fill="${red}"/>
-          <polyline points="156,98 186,112 198,140" fill="none" stroke="${skin}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="106" y1="36" x2="106" y2="88" stroke="rgba(255,59,78,0.35)" stroke-width="2" stroke-dasharray="3 4"/>
-          ${rigLine(sh, el, limb, 7.5, dur)}
-          ${rigLine(el, wr, limb, 6.5, dur)}
-          ${rigCircle(wr, 11, red, dur)}
-          ${rigCircle(wr, 4, '#fafafa', dur)}
+          ${studioDefs(uid)}
+          <line x1="88" y1="18" x2="88" y2="142" stroke="${frame}" stroke-width="5"/>
+          <rect x="44" y="104" width="154" height="11" rx="4" fill="${bench}" stroke="#383842" stroke-width="1"/>
+          <line x1="64" y1="115" x2="64" y2="142" stroke="${frame}" stroke-width="6" stroke-linecap="round"/>
+          <line x1="178" y1="115" x2="178" y2="142" stroke="${frame}" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="62" cy="93" r="10.5" fill="${body}"/>
+          <line x1="74" y1="97" x2="156" y2="97" stroke="${body}" stroke-width="16" stroke-linecap="round"/>
+          <path d="M88 92 C98 84 118 84 126 95 Z" fill="${hot}"/>
+          <polyline points="156,97 186,111 198,140" fill="none" stroke="${body}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="106" y1="34" x2="106" y2="86" stroke="rgba(255,59,78,0.4)" stroke-width="2" stroke-dasharray="3 4"/>
+          ${rigCapsule(sh, el, limb, 8, dur)}
+          ${rigCapsule(el, wr, limb, 7, dur)}
+          ${rigPlate(wr, 13, dur)}
         </svg>`;
     }
 
@@ -671,19 +720,18 @@ window.FitAtlas = (function () {
       const wr = [[104, 22], [100, 56]];
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          <polyline points="62,62 128,106 184,106" fill="none" stroke="${gear}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="88" y1="84" x2="88" y2="142" stroke="${gear}" stroke-width="5.5" stroke-linecap="round"/>
-          <line x1="172" y1="106" x2="172" y2="142" stroke="${gear}" stroke-width="5.5" stroke-linecap="round"/>
-          <circle cx="72" cy="52" r="10" fill="${skin}"/>
-          <line x1="82" y1="62" x2="128" y2="96" stroke="${skin}" stroke-width="14" stroke-linecap="round"/>
-          <line x1="88" y1="64" x2="112" y2="79" stroke="${red}" stroke-width="9" stroke-linecap="round"/>
-          <polyline points="130,98 168,110 184,140" fill="none" stroke="${skin}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="104" y1="22" x2="100" y2="56" stroke="rgba(255,59,78,0.35)" stroke-width="2" stroke-dasharray="3 4"/>
-          ${rigLine(sh, el, limb, 7, dur)}
-          ${rigLine(el, wr, limb, 6, dur)}
-          ${rigCircle(wr, 9.5, red, dur)}
-          ${rigCircle(wr, 3.5, '#fafafa', dur)}
+          ${studioDefs(uid)}
+          <polyline points="62,62 128,106 184,106" fill="none" stroke="${bench}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="88" y1="84" x2="88" y2="142" stroke="${frame}" stroke-width="5.5" stroke-linecap="round"/>
+          <line x1="172" y1="106" x2="172" y2="142" stroke="${frame}" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="72" cy="52" r="10" fill="${body}"/>
+          <line x1="82" y1="62" x2="128" y2="96" stroke="${body}" stroke-width="15" stroke-linecap="round"/>
+          <line x1="88" y1="64" x2="112" y2="79" stroke="${hot}" stroke-width="9.5" stroke-linecap="round"/>
+          <polyline points="130,98 168,110 184,140" fill="none" stroke="${body}" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="104" y1="22" x2="100" y2="56" stroke="rgba(255,59,78,0.4)" stroke-width="2" stroke-dasharray="3 4"/>
+          ${rigCapsule(sh, el, limb, 7.5, dur)}
+          ${rigCapsule(el, wr, limb, 6.5, dur)}
+          ${rigPlate(wr, 10.5, dur)}
         </svg>`;
     }
 
@@ -696,17 +744,21 @@ window.FitAtlas = (function () {
       const wrR = [[232, 66], [168, 92]];
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          <circle cx="140" cy="34" r="11" fill="${skin}"/>
-          <rect x="116" y="49" width="48" height="58" rx="14" fill="${skin}"/>
-          <rect x="120" y="54" width="40" height="22" rx="7" fill="${red}"/>
-          <path d="M128 107 L124 142 M152 107 L156 142" stroke="${skin}" stroke-width="11" stroke-linecap="round"/>
-          ${rigLine(shL, elL, limb, 6.5, dur)}
-          ${rigLine(elL, wrL, limb, 6, dur)}
-          ${rigCircle(wrL, 5.5, red, dur)}
-          ${rigLine(shR, elR, limb, 6.5, dur)}
-          ${rigLine(elR, wrR, limb, 6, dur)}
-          ${rigCircle(wrR, 5.5, red, dur)}
+          ${studioDefs(uid)}
+          <line x1="28" y1="14" x2="28" y2="142" stroke="${frame}" stroke-width="5"/>
+          <line x1="252" y1="14" x2="252" y2="142" stroke="${frame}" stroke-width="5"/>
+          <circle cx="140" cy="34" r="11" fill="${body}"/>
+          <rect x="116" y="49" width="48" height="58" rx="14" fill="${body}"/>
+          <rect x="120" y="54" width="40" height="22" rx="7" fill="${hot}"/>
+          <path d="M128 107 L124 142 M152 107 L156 142" stroke="${body}" stroke-width="11" stroke-linecap="round"/>
+          ${rigCapsule([[28, 60], [28, 60]], wrL, '#52525b', 1.8, dur, false)}
+          ${rigCapsule([[252, 60], [252, 60]], wrR, '#52525b', 1.8, dur, false)}
+          ${rigCapsule(shL, elL, limb, 7, dur)}
+          ${rigCapsule(elL, wrL, limb, 6, dur)}
+          ${rigJoint(wrL, 5.5, '#ff3b4e', dur)}
+          ${rigCapsule(shR, elR, limb, 7, dur)}
+          ${rigCapsule(elR, wrR, limb, 6, dur)}
+          ${rigJoint(wrR, 5.5, '#ff3b4e', dur)}
         </svg>`;
     }
 
@@ -716,16 +768,15 @@ window.FitAtlas = (function () {
       const wr = [[124, 128], [148, 56]];
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          <circle cx="116" cy="26" r="11" fill="${skin}"/>
-          <rect x="103" y="40" width="26" height="58" rx="10" fill="${skin}"/>
-          <line x1="108" y1="98" x2="104" y2="140" stroke="${skin}" stroke-width="10.5" stroke-linecap="round"/>
-          <line x1="124" y1="98" x2="128" y2="140" stroke="${skin}" stroke-width="10.5" stroke-linecap="round"/>
-          <path d="M124 128 A 38 38 0 0 0 148 56" fill="none" stroke="rgba(255,59,78,0.35)" stroke-width="2" stroke-dasharray="3 4"/>
-          ${rigLine(sh, el, red, 8.5, dur)}
-          ${rigLine(el, wr, limb, 6.5, dur)}
-          ${rigCircle(wr, 9.5, red, dur)}
-          ${rigCircle(wr, 3.5, '#fafafa', dur)}
+          ${studioDefs(uid)}
+          <circle cx="116" cy="26" r="11" fill="${body}"/>
+          <rect x="102" y="40" width="28" height="58" rx="11" fill="${body}"/>
+          <line x1="108" y1="98" x2="104" y2="140" stroke="${body}" stroke-width="11" stroke-linecap="round"/>
+          <line x1="124" y1="98" x2="128" y2="140" stroke="${body}" stroke-width="11" stroke-linecap="round"/>
+          <path d="M124 128 A 38 38 0 0 0 148 56" fill="none" stroke="rgba(255,59,78,0.4)" stroke-width="2" stroke-dasharray="3 4"/>
+          ${rigCapsule(sh, el, hot, 9.5, dur)}
+          ${rigCapsule(el, wr, limb, 7, dur)}
+          ${rigPlate(wr, 10.5, dur)}
         </svg>`;
     }
 
@@ -735,17 +786,17 @@ window.FitAtlas = (function () {
       const wr = [[154, 62], [134, 122]];
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          <line x1="176" y1="12" x2="176" y2="142" stroke="${gear}" stroke-width="6"/>
-          <line x1="176" y1="12" x2="144" y2="12" stroke="${gear}" stroke-width="5"/>
-          <circle cx="112" cy="28" r="10.5" fill="${skin}"/>
-          <rect x="98" y="42" width="26" height="56" rx="10" fill="${skin}"/>
-          <line x1="104" y1="98" x2="98" y2="140" stroke="${skin}" stroke-width="10" stroke-linecap="round"/>
-          <line x1="118" y1="98" x2="124" y2="140" stroke="${skin}" stroke-width="10" stroke-linecap="round"/>
-          ${rigLine([[148, 14], [148, 14]], wr, '#52525b', 2, dur)}
-          ${rigLine(sh, el, red, 8.5, dur)}
-          ${rigLine(el, wr, limb, 6.5, dur)}
-          ${rigCircle(wr, 6, red, dur)}
+          ${studioDefs(uid)}
+          <line x1="176" y1="12" x2="176" y2="142" stroke="${frame}" stroke-width="6"/>
+          <line x1="176" y1="12" x2="144" y2="12" stroke="${frame}" stroke-width="5"/>
+          <circle cx="112" cy="28" r="10.5" fill="${body}"/>
+          <rect x="98" y="42" width="26" height="56" rx="10" fill="${body}"/>
+          <line x1="104" y1="98" x2="98" y2="140" stroke="${body}" stroke-width="10.5" stroke-linecap="round"/>
+          <line x1="118" y1="98" x2="124" y2="140" stroke="${body}" stroke-width="10.5" stroke-linecap="round"/>
+          ${rigCapsule([[148, 14], [148, 14]], wr, '#52525b', 2, dur, false)}
+          ${rigCapsule(sh, el, hot, 9, dur)}
+          ${rigCapsule(el, wr, limb, 6.8, dur)}
+          ${rigJoint(wr, 6, '#ff3b4e', dur)}
         </svg>`;
     }
 
@@ -755,17 +806,16 @@ window.FitAtlas = (function () {
       const wr = [[102, 24], [60, 74]];
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          <rect x="52" y="106" width="150" height="10" rx="4" fill="${gear}"/>
-          <line x1="72" y1="116" x2="72" y2="142" stroke="${gear}" stroke-width="6"/>
-          <line x1="180" y1="116" x2="180" y2="142" stroke="${gear}" stroke-width="6"/>
-          <circle cx="72" cy="93" r="10" fill="${skin}"/>
-          <line x1="84" y1="97" x2="158" y2="97" stroke="${skin}" stroke-width="14" stroke-linecap="round"/>
-          <polyline points="158,97 186,112 196,140" fill="none" stroke="${skin}" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
-          ${rigLine(sh, el, red, 8.5, dur)}
-          ${rigLine(el, wr, limb, 6.5, dur)}
-          ${rigCircle(wr, 9.5, red, dur)}
-          ${rigCircle(wr, 3.5, '#fafafa', dur)}
+          ${studioDefs(uid)}
+          <rect x="52" y="106" width="150" height="10" rx="4" fill="${bench}" stroke="#383842" stroke-width="1"/>
+          <line x1="72" y1="116" x2="72" y2="142" stroke="${frame}" stroke-width="6"/>
+          <line x1="180" y1="116" x2="180" y2="142" stroke="${frame}" stroke-width="6"/>
+          <circle cx="72" cy="93" r="10" fill="${body}"/>
+          <line x1="84" y1="97" x2="158" y2="97" stroke="${body}" stroke-width="15" stroke-linecap="round"/>
+          <polyline points="158,97 186,112 196,140" fill="none" stroke="${body}" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${rigCapsule(sh, el, hot, 9, dur)}
+          ${rigCapsule(el, wr, limb, 6.8, dur)}
+          ${rigPlate(wr, 10, dur)}
         </svg>`;
     }
 
@@ -780,17 +830,17 @@ window.FitAtlas = (function () {
       const wrR = [[164, 80], [164, 80]];
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          <line x1="82" y1="80" x2="198" y2="80" stroke="${gear}" stroke-width="6" stroke-linecap="round"/>
-          <line x1="94" y1="80" x2="94" y2="142" stroke="${gear}" stroke-width="5"/>
-          <line x1="186" y1="80" x2="186" y2="142" stroke="${gear}" stroke-width="5"/>
-          ${rigCircle(hd, 10, skin, dur)}
-          ${rigLine(sh, hp, skin, 22, dur)}
-          ${rigLine(hp, kn, skin, 11, dur)}
-          ${rigLine(sh, el, red, 7.5, dur)}
-          ${rigLine(el, wr, limb, 6, dur)}
-          ${rigLine(sh, elR, red, 7.5, dur)}
-          ${rigLine(elR, wrR, limb, 6, dur)}
+          ${studioDefs(uid)}
+          <line x1="82" y1="80" x2="198" y2="80" stroke="${frame}" stroke-width="6" stroke-linecap="round"/>
+          <line x1="94" y1="80" x2="94" y2="142" stroke="${frame}" stroke-width="5"/>
+          <line x1="186" y1="80" x2="186" y2="142" stroke="${frame}" stroke-width="5"/>
+          ${rigJoint(hd, 10, body, dur)}
+          ${rigCapsule(sh, hp, body, 22, dur)}
+          ${rigCapsule(hp, kn, body, 11, dur)}
+          ${rigCapsule(sh, el, hot, 8, dur)}
+          ${rigCapsule(el, wr, limb, 6.5, dur)}
+          ${rigCapsule(sh, elR, hot, 8, dur)}
+          ${rigCapsule(elR, wrR, limb, 6.5, dur)}
         </svg>`;
     }
 
@@ -803,20 +853,20 @@ window.FitAtlas = (function () {
       const wrR = [[170, 54], [170, 18]];
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          <circle cx="140" cy="38" r="10" fill="${skin}"/>
-          <rect x="122" y="52" width="36" height="50" rx="11" fill="${skin}"/>
-          <line x1="130" y1="102" x2="126" y2="140" stroke="${skin}" stroke-width="10" stroke-linecap="round"/>
-          <line x1="150" y1="102" x2="154" y2="140" stroke="${skin}" stroke-width="10" stroke-linecap="round"/>
-          <circle cx="118" cy="58" r="7.5" fill="${red}"/>
-          <circle cx="162" cy="58" r="7.5" fill="${red}"/>
-          ${rigLine(shL, elL, limb, 6.5, dur)}
-          ${rigLine(elL, wrL, limb, 6, dur)}
-          ${rigLine(shR, elR, limb, 6.5, dur)}
-          ${rigLine(elR, wrR, limb, 6, dur)}
-          ${rigLine([[84, 54], [84, 18]], [[196, 54], [196, 18]], '#fafafa', 3.5, dur)}
-          ${rigCircle([[82, 54], [82, 18]], 9, red, dur)}
-          ${rigCircle([[198, 54], [198, 18]], 9, red, dur)}
+          ${studioDefs(uid)}
+          <circle cx="140" cy="38" r="10" fill="${body}"/>
+          <rect x="122" y="52" width="36" height="50" rx="12" fill="${body}"/>
+          <line x1="130" y1="102" x2="126" y2="140" stroke="${body}" stroke-width="10.5" stroke-linecap="round"/>
+          <line x1="150" y1="102" x2="154" y2="140" stroke="${body}" stroke-width="10.5" stroke-linecap="round"/>
+          <circle cx="118" cy="58" r="8" fill="${hot}"/>
+          <circle cx="162" cy="58" r="8" fill="${hot}"/>
+          ${rigCapsule(shL, elL, limb, 7, dur)}
+          ${rigCapsule(elL, wrL, limb, 6, dur)}
+          ${rigCapsule(shR, elR, limb, 7, dur)}
+          ${rigCapsule(elR, wrR, limb, 6, dur)}
+          ${rigCapsule([[84, 54], [84, 18]], [[196, 54], [196, 18]], steel, 3.8, dur, false)}
+          ${rigPlate([[82, 54], [82, 18]], 10, dur)}
+          ${rigPlate([[198, 54], [198, 18]], 10, dur)}
         </svg>`;
     }
 
@@ -827,17 +877,17 @@ window.FitAtlas = (function () {
       const wrR = [[170, 102], [212, 58]];
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          <circle cx="140" cy="30" r="11" fill="${skin}"/>
-          <rect x="122" y="45" width="36" height="56" rx="11" fill="${skin}"/>
-          <line x1="130" y1="101" x2="126" y2="140" stroke="${skin}" stroke-width="10" stroke-linecap="round"/>
-          <line x1="150" y1="101" x2="154" y2="140" stroke="${skin}" stroke-width="10" stroke-linecap="round"/>
-          <circle cx="118" cy="54" r="8" fill="${red}"/>
-          <circle cx="162" cy="54" r="8" fill="${red}"/>
-          ${rigLine(shL, wrL, limb, 6.5, dur)}
-          ${rigLine(shR, wrR, limb, 6.5, dur)}
-          ${rigCircle(wrL, 7, red, dur)}
-          ${rigCircle(wrR, 7, red, dur)}
+          ${studioDefs(uid)}
+          <circle cx="140" cy="30" r="11" fill="${body}"/>
+          <rect x="122" y="45" width="36" height="56" rx="12" fill="${body}"/>
+          <line x1="130" y1="101" x2="126" y2="140" stroke="${body}" stroke-width="10.5" stroke-linecap="round"/>
+          <line x1="150" y1="101" x2="154" y2="140" stroke="${body}" stroke-width="10.5" stroke-linecap="round"/>
+          <circle cx="118" cy="54" r="8.5" fill="${hot}"/>
+          <circle cx="162" cy="54" r="8.5" fill="${hot}"/>
+          ${rigCapsule(shL, wrL, limb, 6.8, dur)}
+          ${rigCapsule(shR, wrR, limb, 6.8, dur)}
+          ${rigPlate(wrL, 7.5, dur)}
+          ${rigPlate(wrR, 7.5, dur)}
         </svg>`;
     }
 
@@ -847,17 +897,17 @@ window.FitAtlas = (function () {
       const wr = [[92, 46], [156, 32]];
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          <line x1="36" y1="12" x2="36" y2="142" stroke="${gear}" stroke-width="6"/>
-          <circle cx="176" cy="34" r="10.5" fill="${skin}"/>
-          <rect x="162" y="48" width="26" height="54" rx="10" fill="${skin}"/>
-          <line x1="168" y1="102" x2="154" y2="140" stroke="${skin}" stroke-width="10" stroke-linecap="round"/>
-          <line x1="182" y1="102" x2="196" y2="140" stroke="${skin}" stroke-width="10" stroke-linecap="round"/>
-          <circle cx="168" cy="56" r="8" fill="${red}"/>
-          ${rigLine([[38, 44], [38, 44]], wr, '#52525b', 2, dur)}
-          ${rigLine(sh, el, limb, 7, dur)}
-          ${rigLine(el, wr, limb, 6, dur)}
-          ${rigCircle(wr, 5.5, red, dur)}
+          ${studioDefs(uid)}
+          <line x1="36" y1="12" x2="36" y2="142" stroke="${frame}" stroke-width="6"/>
+          <circle cx="176" cy="34" r="10.5" fill="${body}"/>
+          <rect x="162" y="48" width="26" height="54" rx="10" fill="${body}"/>
+          <line x1="168" y1="102" x2="154" y2="140" stroke="${body}" stroke-width="10" stroke-linecap="round"/>
+          <line x1="182" y1="102" x2="196" y2="140" stroke="${body}" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="168" cy="56" r="8.5" fill="${hot}"/>
+          ${rigCapsule([[38, 44], [38, 44]], wr, '#52525b', 2, dur, false)}
+          ${rigCapsule(sh, el, limb, 7, dur)}
+          ${rigCapsule(el, wr, limb, 6, dur)}
+          ${rigJoint(wr, 5.5, '#ff3b4e', dur)}
         </svg>`;
     }
 
@@ -866,14 +916,13 @@ window.FitAtlas = (function () {
       const hd = [[182, 98], [178, 64]];
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          <rect x="44" y="92" width="118" height="14" rx="5" fill="${gear}"/>
-          <line x1="66" y1="106" x2="66" y2="142" stroke="${gear}" stroke-width="6"/>
-          <line x1="146" y1="106" x2="146" y2="142" stroke="${gear}" stroke-width="6"/>
-          <line x1="64" y1="84" x2="154" y2="84" stroke="${red}" stroke-width="14" stroke-linecap="round"/>
-          ${rigLine(wr, hd, limb, 8, dur)}
-          ${rigCircle(hd, 11, red, dur)}
-          ${rigCircle(hd, 4, '#fafafa', dur)}
+          ${studioDefs(uid)}
+          <rect x="44" y="92" width="118" height="14" rx="5" fill="${bench}" stroke="#383842" stroke-width="1"/>
+          <line x1="66" y1="106" x2="66" y2="142" stroke="${frame}" stroke-width="6"/>
+          <line x1="146" y1="106" x2="146" y2="142" stroke="${frame}" stroke-width="6"/>
+          <line x1="64" y1="84" x2="154" y2="84" stroke="${hot}" stroke-width="15" stroke-linecap="round"/>
+          ${rigCapsule(wr, hd, limb, 8, dur)}
+          ${rigPlate(hd, 11.5, dur)}
         </svg>`;
     }
 
@@ -886,16 +935,16 @@ window.FitAtlas = (function () {
       const wrR = [[182, 20], [182, 20]];
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          <line x1="68" y1="20" x2="212" y2="20" stroke="#fafafa" stroke-width="4.5" stroke-linecap="round"/>
-          ${rigLine(wrL, elL, limb, 6.5, dur)}
-          ${rigLine(elL, shL, limb, 7, dur)}
-          ${rigLine(wrR, elR, limb, 6.5, dur)}
-          ${rigLine(elR, shR, limb, 7, dur)}
-          ${rigCircle([[140, 56], [140, 24]], 10, skin, dur)}
-          ${rigLine([[140, 72], [140, 40]], [[140, 112], [140, 80]], red, 30, dur)}
-          ${rigLine([[132, 112], [132, 80]], [[130, 140], [130, 114]], skin, 9.5, dur)}
-          ${rigLine([[148, 112], [148, 80]], [[150, 140], [150, 114]], skin, 9.5, dur)}
+          ${studioDefs(uid)}
+          <line x1="68" y1="20" x2="212" y2="20" stroke="${steel}" stroke-width="4.5" stroke-linecap="round"/>
+          ${rigCapsule(wrL, elL, limb, 6.5, dur)}
+          ${rigCapsule(elL, shL, limb, 7, dur)}
+          ${rigCapsule(wrR, elR, limb, 6.5, dur)}
+          ${rigCapsule(elR, shR, limb, 7, dur)}
+          ${rigJoint([[140, 56], [140, 24]], 10, body, dur)}
+          ${rigCapsule([[140, 72], [140, 40]], [[140, 112], [140, 80]], hot, 30, dur)}
+          ${rigCapsule([[132, 112], [132, 80]], [[130, 140], [130, 114]], body, 9.5, dur)}
+          ${rigCapsule([[148, 112], [148, 80]], [[150, 140], [150, 114]], body, 9.5, dur)}
         </svg>`;
     }
 
@@ -905,15 +954,14 @@ window.FitAtlas = (function () {
       const wr = [[104, 118], [122, 86]];
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          <circle cx="84" cy="52" r="10.5" fill="${skin}"/>
-          <line x1="94" y1="60" x2="156" y2="84" stroke="${red}" stroke-width="18" stroke-linecap="round"/>
-          <polyline points="154,84 146,114 156,140" fill="none" stroke="${skin}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-          <polyline points="158,84 166,114 174,140" fill="none" stroke="${skin}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-          ${rigLine(sh, el, limb, 7, dur)}
-          ${rigLine(el, wr, limb, 6.5, dur)}
-          ${rigCircle(wr, 11, red, dur)}
-          ${rigCircle(wr, 4, '#fafafa', dur)}
+          ${studioDefs(uid)}
+          <circle cx="84" cy="52" r="10.5" fill="${body}"/>
+          <line x1="94" y1="60" x2="156" y2="84" stroke="${hot}" stroke-width="18" stroke-linecap="round"/>
+          <polyline points="154,84 146,114 156,140" fill="none" stroke="${body}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="158,84 166,114 174,140" fill="none" stroke="${body}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          ${rigCapsule(sh, el, limb, 7.5, dur)}
+          ${rigCapsule(el, wr, limb, 6.5, dur)}
+          ${rigPlate(wr, 11.5, dur)}
         </svg>`;
     }
 
@@ -924,13 +972,13 @@ window.FitAtlas = (function () {
       const wr = [[104, 40], [104, 84]];
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          <line x1="84" y1="12" x2="84" y2="142" stroke="${gear}" stroke-width="6"/>
-          <polyline points="132,102 162,134 196,134" fill="none" stroke="${skin}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-          ${rigLine([[86, 18], [86, 18]], wr, '#52525b', 2, dur)}
-          ${rigLine(sh, hp, red, 17, dur)}
-          ${rigCircle(hd, 10, skin, dur)}
-          ${rigLine(sh, wr, limb, 6.5, dur)}
+          ${studioDefs(uid)}
+          <line x1="84" y1="12" x2="84" y2="142" stroke="${frame}" stroke-width="6"/>
+          <polyline points="132,102 162,134 196,134" fill="none" stroke="${body}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+          ${rigCapsule([[86, 18], [86, 18]], wr, '#52525b', 2, dur, false)}
+          ${rigCapsule(sh, hp, hot, 17, dur)}
+          ${rigJoint(hd, 10, body, dur)}
+          ${rigCapsule(sh, wr, limb, 6.5, dur)}
         </svg>`;
     }
 
@@ -940,23 +988,23 @@ window.FitAtlas = (function () {
       const an = [[134, 140], [74, 68]];
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          <line x1="92" y1="14" x2="176" y2="14" stroke="#fafafa" stroke-width="4.5" stroke-linecap="round"/>
+          ${studioDefs(uid)}
+          <line x1="92" y1="14" x2="176" y2="14" stroke="${steel}" stroke-width="4.5" stroke-linecap="round"/>
           <line x1="134" y1="14" x2="134" y2="42" stroke="${limb}" stroke-width="6.5" stroke-linecap="round"/>
-          <circle cx="134" cy="30" r="9.5" fill="${skin}"/>
-          <line x1="134" y1="42" x2="134" y2="84" stroke="${red}" stroke-width="18" stroke-linecap="round"/>
-          ${rigLine(hp, kn, limb, 10, dur)}
-          ${rigLine(kn, an, limb, 8.5, dur)}
+          <circle cx="134" cy="30" r="9.5" fill="${body}"/>
+          <line x1="134" y1="42" x2="134" y2="84" stroke="${hot}" stroke-width="18" stroke-linecap="round"/>
+          ${rigCapsule(hp, kn, limb, 10, dur)}
+          ${rigCapsule(kn, an, limb, 8.5, dur)}
         </svg>`;
     }
 
     if (demo === 'plank') {
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          <circle cx="64" cy="84" r="10.5" fill="${skin}"/>
-          <path d="M76 88 L158 96 L214 114" fill="none" stroke="${skin}" stroke-width="14" stroke-linecap="round"/>
-          <rect x="96" y="88" width="46" height="14" rx="7" fill="${red}" class="anim-pulse"/>
+          ${studioDefs(uid)}
+          <circle cx="64" cy="84" r="10.5" fill="${body}"/>
+          <path d="M76 88 L158 96 L214 114" fill="none" stroke="${body}" stroke-width="14" stroke-linecap="round"/>
+          <rect x="96" y="88" width="46" height="14" rx="7" fill="${hot}" class="anim-pulse"/>
           <polyline points="80,92 78,116 98,116" fill="none" stroke="${limb}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
           <line x1="214" y1="114" x2="214" y2="138" stroke="${limb}" stroke-width="7" stroke-linecap="round"/>
         </svg>`;
@@ -970,14 +1018,13 @@ window.FitAtlas = (function () {
       const an = [[138, 140], [138, 140]];
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          <line x1="138" y1="36" x2="128" y2="70" stroke="rgba(255,59,78,0.35)" stroke-width="2" stroke-dasharray="3 4"/>
-          ${rigLine(hp, kn, red, 11.5, dur)}
-          ${rigLine(kn, an, limb, 9.5, dur)}
-          ${rigLine(sh, hp, skin, 17, dur)}
-          ${rigCircle(hd, 10, skin, dur)}
-          ${rigCircle(sh, 10, red, dur)}
-          ${rigCircle(sh, 4, '#fafafa', dur)}
+          ${studioDefs(uid)}
+          <line x1="138" y1="36" x2="128" y2="70" stroke="rgba(255,59,78,0.4)" stroke-width="2" stroke-dasharray="3 4"/>
+          ${rigCapsule(hp, kn, hot, 12, dur)}
+          ${rigCapsule(kn, an, limb, 9.5, dur)}
+          ${rigCapsule(sh, hp, body, 17, dur)}
+          ${rigJoint(hd, 10, body, dur)}
+          ${rigPlate(sh, 11, dur)}
         </svg>`;
     }
 
@@ -991,15 +1038,15 @@ window.FitAtlas = (function () {
       const anB = [[176, 124], [184, 124]];
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          <rect x="172" y="122" width="44" height="20" rx="5" fill="${gear}"/>
-          ${rigLine(hp, knB, '#52525b', 9.5, dur)}
-          ${rigLine(knB, anB, '#52525b', 8, dur)}
-          ${rigLine(hp, knF, red, 11, dur)}
-          ${rigLine(knF, anF, limb, 9, dur)}
-          ${rigLine(sh, hp, skin, 16, dur)}
-          ${rigCircle(hd, 10, skin, dur)}
-          ${rigCircle(hp, 7, red, dur)}
+          ${studioDefs(uid)}
+          <rect x="172" y="122" width="44" height="20" rx="5" fill="${bench}" stroke="#383842" stroke-width="1"/>
+          ${rigCapsule(hp, knB, '#52525b', 9.5, dur)}
+          ${rigCapsule(knB, anB, '#52525b', 8, dur)}
+          ${rigCapsule(hp, knF, hot, 11.5, dur)}
+          ${rigCapsule(knF, anF, limb, 9, dur)}
+          ${rigCapsule(sh, hp, body, 16, dur)}
+          ${rigJoint(hd, 10, body, dur)}
+          ${rigJoint(hp, 7, '#ff3b4e', dur)}
         </svg>`;
     }
 
@@ -1012,14 +1059,13 @@ window.FitAtlas = (function () {
       const wr = [[126, 92], [110, 114]];
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          ${rigLine(hp, kn, red, 11.5, dur)}
-          ${rigLine(kn, an, limb, 9.5, dur)}
-          ${rigLine(sh, hp, skin, 16, dur)}
-          ${rigCircle(hd, 10, skin, dur)}
-          ${rigLine(sh, wr, limb, 6.5, dur)}
-          ${rigCircle(wr, 11, red, dur)}
-          ${rigCircle(wr, 4, '#fafafa', dur)}
+          ${studioDefs(uid)}
+          ${rigCapsule(hp, kn, hot, 12, dur)}
+          ${rigCapsule(kn, an, limb, 9.5, dur)}
+          ${rigCapsule(sh, hp, body, 16, dur)}
+          ${rigJoint(hd, 10, body, dur)}
+          ${rigCapsule(sh, wr, limb, 6.5, dur)}
+          ${rigPlate(wr, 11.5, dur)}
         </svg>`;
     }
 
@@ -1032,14 +1078,13 @@ window.FitAtlas = (function () {
       const wr = [[126, 128], [132, 92]];
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          ${rigLine(hp, kn, skin, 11, dur)}
-          ${rigLine(kn, an, limb, 9.5, dur)}
-          ${rigLine(sh, hp, red, 16, dur)}
-          ${rigCircle(hd, 10, skin, dur)}
-          ${rigLine(sh, wr, limb, 6.5, dur)}
-          ${rigCircle(wr, 12, red, dur)}
-          ${rigCircle(wr, 4, '#fafafa', dur)}
+          ${studioDefs(uid)}
+          ${rigCapsule(hp, kn, body, 11, dur)}
+          ${rigCapsule(kn, an, limb, 9.5, dur)}
+          ${rigCapsule(sh, hp, hot, 16.5, dur)}
+          ${rigJoint(hd, 10, body, dur)}
+          ${rigCapsule(sh, wr, limb, 6.5, dur)}
+          ${rigPlate(wr, 13, dur)}
         </svg>`;
     }
 
@@ -1051,14 +1096,13 @@ window.FitAtlas = (function () {
       const an = [[182, 140], [182, 140]];
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          <rect x="42" y="76" width="44" height="66" rx="5" fill="${gear}"/>
-          ${rigLine(hp, kn, skin, 11.5, dur)}
-          ${rigLine(kn, an, limb, 9.5, dur)}
-          ${rigLine(sh, hp, red, 16, dur)}
-          ${rigCircle(hd, 10, skin, dur)}
-          ${rigCircle(hp, 11, red, dur)}
-          ${rigCircle(hp, 4, '#fafafa', dur)}
+          ${studioDefs(uid)}
+          <rect x="42" y="76" width="44" height="66" rx="5" fill="${bench}" stroke="#383842" stroke-width="1"/>
+          ${rigCapsule(hp, kn, body, 11.5, dur)}
+          ${rigCapsule(kn, an, limb, 9.5, dur)}
+          ${rigCapsule(sh, hp, hot, 16, dur)}
+          ${rigJoint(hd, 10, body, dur)}
+          ${rigPlate(hp, 11.5, dur)}
         </svg>`;
     }
 
@@ -1070,16 +1114,16 @@ window.FitAtlas = (function () {
       const an = [[140, 134], [140, 116]];
       return `
         <svg class="demo-svg" viewBox="0 0 280 156">
-          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
-          <rect x="92" y="126" width="96" height="16" rx="4" fill="${gear}"/>
-          ${rigLine(hp, kn, skin, 11, dur)}
-          ${rigLine(kn, an, red, 9.5, dur)}
-          ${rigLine(sh, hp, skin, 18, dur)}
-          ${rigCircle(hd, 10, skin, dur)}
+          ${studioDefs(uid)}
+          <rect x="92" y="126" width="96" height="16" rx="4" fill="${bench}" stroke="#383842" stroke-width="1"/>
+          ${rigCapsule(hp, kn, body, 11.5, dur)}
+          ${rigCapsule(kn, an, hot, 10, dur)}
+          ${rigCapsule(sh, hp, body, 18, dur)}
+          ${rigJoint(hd, 10, body, dur)}
         </svg>`;
     }
 
-    return renderDemoSvg('bench');
+    return renderDemoSvg('bench', opts);
   }
 
   function getMuscle(id) {

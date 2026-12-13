@@ -1,10 +1,12 @@
-const CACHE_NAME = 'fitbestia-v16';
+const CACHE_NAME = 'fitbestia-v17';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './assets/css/app.css',
   './assets/img/logo.jpg',
+  './assets/img/mannequin-front.jpg',
+  './assets/img/mannequin-back.jpg',
   './assets/js/icons.js',
   './assets/js/storage.js',
   './assets/js/api.js',
