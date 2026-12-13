@@ -754,7 +754,7 @@ window.FitAtlas = (function () {
         tier: 'A-Tier',
         equip: 'Wyciąg',
         trackLift: 'Woodchopper wyciąg',
-        demo: 'fly',
+        demo: 'crunch',
         tempo: '2-0-1-1',
         reps: '12–15 / strona',
         target: 'Mięśnie skośne brzucha i rotacja core',
@@ -1183,14 +1183,16 @@ window.FitAtlas = (function () {
     return `M${sx1},${sy1} Q${mx1},${my1} ${ex1},${ey1} Q${c1x},${c1y} ${ex2},${ey2} Q${mx2},${my2} ${sx2},${sy2} Q${c0x},${c0y} ${sx1},${sy1} Z`;
   }
 
-  function rigMuscle(p0, p1, rA, rMid, rB, bulge, fill, dur = '2.3s', shadow = true) {
+  function rigMuscle(p0, p1, rA, rMid, rB, bulge, mode = 'body', dur = '2.3s') {
     const d0 = musclePathD(p0[0][0], p0[0][1], p1[0][0], p1[0][1], rA, rMid, rB, bulge);
     const d1 = musclePathD(p0[1][0], p0[1][1], p1[1][0], p1[1][1], rA, rMid, rB, bulge);
     const anim = d0 !== d1 ? animAttr('d', `${d0};${d1};${d1};${d0}`, dur) : '';
-    return `
-      ${shadow ? `<path d="${d0}" fill="#070709" transform="translate(1.5,2.5)" opacity="0.5">${anim}</path>` : ''}
-      <path d="${d0}" fill="${fill}" stroke="rgba(255,255,255,0.12)" stroke-width="0.85">${anim}</path>
-    `;
+    const isHot = mode === 'hot' || String(mode).includes('fbMuscle');
+    const isMuted = mode === '#52525b';
+    const fill = isHot ? 'rgba(255, 46, 66, 0.34)' : isMuted ? 'rgba(255, 255, 255, 0.025)' : 'rgba(255, 255, 255, 0.06)';
+    const stroke = isHot ? '#ff3b4e' : isMuted ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.36)';
+    const sw = isHot ? '1.5' : '1.2';
+    return `<path d="${d0}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round">${anim}</path>`;
   }
 
   function headPathD(cx, cy, dir = 1) {
@@ -1201,26 +1203,23 @@ window.FitAtlas = (function () {
     const d0 = headPathD(p[0][0], p[0][1], dir);
     const d1 = headPathD(p[1][0], p[1][1], dir);
     const anim = d0 !== d1 ? animAttr('d', `${d0};${d1};${d1};${d0}`, dur) : '';
-    return `<path d="${d0}" fill="${fill}" stroke="rgba(255,255,255,0.12)" stroke-width="0.85">${anim}</path>`;
+    return `<path d="${d0}" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.36)" stroke-width="1.2">${anim}</path>`;
   }
 
   function frontStandingBody(cx, uid, hotPart = '', dur = '2.3s') {
-    const body = `url(#fbBody3d_${uid})`;
-    const hot = `url(#fbMuscle3d_${uid})`;
-    const shorts = '#111116';
     return `
-      ${rigHead([[cx, 25], [cx, 25]], body, 1, dur)}
-      <path d="M${cx - 21},46 Q${cx},41 ${cx + 21},46 Q${cx + 18},72 ${cx + 12},88 L${cx - 12},88 Q${cx - 18},72 ${cx - 21},46 Z" fill="${body}" stroke="rgba(255,255,255,0.1)" stroke-width="0.9"/>
-      <path d="M${cx - 13},88 L${cx + 13},88 L${cx + 16},110 L${cx + 3},110 L${cx},99 L${cx - 3},110 L${cx - 16},110 Z" fill="${shorts}" stroke="rgba(255,255,255,0.08)" stroke-width="0.8"/>
-      ${rigMuscle([[cx - 9, 110], [cx - 9, 110]], [[cx - 12, 140], [cx - 12, 140]], 7.2, 7, 4.4, 0, body, dur)}
-      ${rigMuscle([[cx - 12, 140], [cx - 12, 140]], [[cx - 14, 169], [cx - 14, 169]], 4.4, 5.4, 3.2, 0, body, dur)}
-      ${rigMuscle([[cx + 9, 110], [cx + 9, 110]], [[cx + 12, 140], [cx + 12, 140]], 7.2, 7, 4.4, 0, body, dur)}
-      ${rigMuscle([[cx + 12, 140], [cx + 12, 140]], [[cx + 14, 169], [cx + 14, 169]], 4.4, 5.4, 3.2, 0, body, dur)}
+      ${rigHead([[cx, 25], [cx, 25]], 'body', 1, dur)}
+      <path d="M${cx - 21},46 Q${cx},41 ${cx + 21},46 Q${cx + 18},72 ${cx + 12},88 L${cx - 12},88 Q${cx - 18},72 ${cx - 21},46 Z" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.35)" stroke-width="1.2"/>
+      <path d="M${cx - 13},88 L${cx + 13},88 L${cx + 16},110 L${cx + 3},110 L${cx},99 L${cx - 3},110 L${cx - 16},110 Z" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.28)" stroke-width="1.05"/>
+      ${rigMuscle([[cx - 9, 110], [cx - 9, 110]], [[cx - 12, 140], [cx - 12, 140]], 7.2, 7, 4.4, 0, 'body', dur)}
+      ${rigMuscle([[cx - 12, 140], [cx - 12, 140]], [[cx - 14, 169], [cx - 14, 169]], 4.4, 5.4, 3.2, 0, 'body', dur)}
+      ${rigMuscle([[cx + 9, 110], [cx + 9, 110]], [[cx + 12, 140], [cx + 12, 140]], 7.2, 7, 4.4, 0, 'body', dur)}
+      ${rigMuscle([[cx + 12, 140], [cx + 12, 140]], [[cx + 14, 169], [cx + 14, 169]], 4.4, 5.4, 3.2, 0, 'body', dur)}
       ${rigShoe([[cx - 14, 169], [cx - 14, 169]], -1, dur)}
       ${rigShoe([[cx + 14, 169], [cx + 14, 169]], 1, dur)}
       ${hotPart === 'shoulders' ? `
-        <path d="M${cx - 22},46 Q${cx - 25},54 ${cx - 18},60 Q${cx - 13},53 ${cx - 14},45 Z" fill="${hot}"/>
-        <path d="M${cx + 22},46 Q${cx + 25},54 ${cx + 18},60 Q${cx + 13},53 ${cx + 14},45 Z" fill="${hot}"/>
+        <path d="M${cx - 22},46 Q${cx - 25},54 ${cx - 18},60 Q${cx - 13},53 ${cx - 14},45 Z" fill="rgba(255,46,66,0.38)" stroke="#ff3b4e" stroke-width="1.35"/>
+        <path d="M${cx + 22},46 Q${cx + 25},54 ${cx + 18},60 Q${cx + 13},53 ${cx + 14},45 Z" fill="rgba(255,46,66,0.38)" stroke="#ff3b4e" stroke-width="1.35"/>
       ` : ''}
     `;
   }
@@ -1332,7 +1331,7 @@ window.FitAtlas = (function () {
           <line x1="176" y1="124" x2="176" y2="174" stroke="${frame}" stroke-width="5.5" stroke-linecap="round"/>
           ${rigHead([[69, 60], [69, 60]], body, 1, dur)}
           ${rigMuscle([[80, 74], [80, 74]], [[128, 114], [128, 114]], 8.5, 9, 6.8, 1, body, dur)}
-          <path d="M84 72 Q103 70 115 92 L91 92 Z" fill="${hot}"/>
+          <path d="M84 72 Q103 70 115 92 L91 92 Z" fill="rgba(255,46,66,0.36)" stroke="#ff3b4e" stroke-width="1.35"/>
           ${rigMuscle([[129, 115], [129, 115]], [[166, 134], [166, 134]], 7.4, 7.2, 5, 1, body, dur)}
           ${rigMuscle([[166, 134], [166, 134]], [[178, 169], [178, 169]], 5, 5.8, 3.6, 1, body, dur)}
           ${rigShoe([[178, 169], [178, 169]], 1, dur)}
@@ -1446,7 +1445,7 @@ window.FitAtlas = (function () {
           ${rigMuscle([[188, 134], [188, 134]], [[194, 169], [194, 169]], 4.6, 5.4, 3.4, 1, body, dur)}
           ${rigShoe([[150, 169], [150, 169]], -1, dur)}
           ${rigShoe([[194, 169], [194, 169]], -1, dur)}
-          <circle cx="168" cy="48" r="7.5" fill="${hot}"/>
+          <circle cx="168" cy="48" r="7.5" fill="rgba(255,46,66,0.36)" stroke="#ff3b4e" stroke-width="1.35"/>
           ${rigLine([[36, 38], [36, 38]], wr, '#62626d', 1.8, dur)}
           ${rigMuscle(sh, el, 5, 5.5, 4, -1, limb, dur)}
           ${rigMuscle(el, wr, 4, 4.4, 3, 1, limb, dur)}
@@ -1550,7 +1549,7 @@ window.FitAtlas = (function () {
           ${rigHead([[62, 108], [62, 108]], body, -1, dur)}
           ${rigMuscle([[74, 114], [74, 114]], [[158, 124], [158, 124]], 9.5, 9, 8, 0, body, dur)}
           ${rigMuscle([[158, 124], [158, 124]], [[218, 146], [218, 146]], 7.5, 7, 4.4, 0, body, dur)}
-          <rect x="96" y="114" width="46" height="12" rx="6" fill="${hot}" class="anim-pulse"/>
+          <rect x="96" y="114" width="46" height="12" rx="6" fill="rgba(255,46,66,0.36)" stroke="#ff3b4e" stroke-width="1.35" class="anim-pulse"/>
           <polyline points="78,118 76,144 98,144" fill="none" stroke="${limb}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
           ${rigShoe([[218, 169], [218, 169]], -1, dur)}
         </svg>`;
@@ -1676,15 +1675,26 @@ window.FitAtlas = (function () {
         </div>
       `;
     }
-    return renderDemoSvg(demo, opts);
+    const muscleId = opts.muscle || 'chest';
+    const muscle = getMuscle(muscleId);
+    const side = muscle.side || 'front';
+    return `
+      <div class="demo-blueprint-stage">
+        ${renderDemoSvg(demo, opts)}
+        <div class="demo-3d-inset zoom-${muscleId}" title="${muscle.fullName}">
+          ${renderMannequin(side, muscleId)}
+        </div>
+      </div>
+    `;
   }
 
-  function renderDemoThumb(demo) {
+  function renderDemoThumb(demo, muscleId = 'chest') {
     const photo = PHOTO_PLATES[demo];
     if (photo) {
       return `<img class="atlas-thumb-img" src="${photo}" alt="" loading="lazy">`;
     }
-    return renderDemoSvg(demo, { uidSuffix: '_th' });
+    const muscle = getMuscle(muscleId);
+    return `<div class="atlas-thumb-3d zoom-${muscleId}">${renderMannequin(muscle.side || 'front', muscleId)}</div>`;
   }
 
   function getMuscle(id) {
