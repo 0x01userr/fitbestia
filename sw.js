@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fitbestia-v14';
+const CACHE_NAME = 'fitbestia-v15';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const STATIC_ASSETS = [
   './assets/js/meals_data.js',
   './assets/js/calculator.js',
   './assets/js/planner.js',
+  './assets/js/atlas.js',
   './assets/js/workouts.js',
   './assets/js/scanner.js',
   './assets/js/charts.js',

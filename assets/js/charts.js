@@ -187,5 +187,65 @@ window.FitCharts = (function () {
     container.innerHTML = cells.join('');
   }
 
-  return { renderWeightChart, renderCaloriesChart, renderMacrosTrendChart, renderHeatmap };
+  function renderStrengthChart(container, entries) {
+    if (!container) return;
+    if (!entries || entries.length === 0) {
+      container.innerHTML = '<p class="muted-small">Zapisz pierwszy wynik dla tego ćwiczenia poniżej, aby zobaczyć wykres Max PR.</p>';
+      return;
+    }
+
+    const w = 340;
+    const h = 154;
+    const padX = 28;
+    const padY = 22;
+
+    const vals = entries.map((x) => Number(x.est1RM || x.weightKg));
+    const peak = Math.max(...vals);
+    const minVal = Math.max(0, Math.min(...vals) - 5);
+    const maxVal = peak + 5;
+    const span = Math.max(2, maxVal - minVal);
+
+    const points = entries.map((item, idx) => {
+      const val = Number(item.est1RM || item.weightKg);
+      const x = entries.length === 1
+        ? w / 2
+        : padX + (idx / (entries.length - 1)) * (w - padX * 2);
+      const y = h - padY - ((val - minVal) / span) * (h - padY * 2);
+      return { x, y, val, date: String(item.date || '').slice(5) };
+    });
+
+    const polyPoints = points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    const areaPath = points.length > 1
+      ? `M ${points[0].x.toFixed(1)},${(h - padY).toFixed(1)} ` +
+        points.map((p) => `L ${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ') +
+        ` L ${points[points.length - 1].x.toFixed(1)},${(h - padY).toFixed(1)} Z`
+      : '';
+    const peakY = h - padY - ((peak - minVal) / span) * (h - padY * 2);
+
+    container.innerHTML = `
+      <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:154px; overflow:visible;">
+        <defs>
+          <linearGradient id="fbPrGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ff3b4e" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="#ff3b4e" stop-opacity="0.0"/>
+          </linearGradient>
+        </defs>
+        <line x1="${padX}" y1="${padY}" x2="${w - padX}" y2="${padY}" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+        <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+        <line x1="${padX}" y1="${peakY.toFixed(1)}" x2="${w - padX}" y2="${peakY.toFixed(1)}" stroke="rgba(255,59,78,0.4)" stroke-dasharray="4 4" stroke-width="1.2"/>
+        <text x="${w - padX}" y="${(peakY - 5).toFixed(1)}" text-anchor="end" fill="#ff3b4e" font-size="10" font-weight="700">PR ${peak} kg</text>
+        ${areaPath ? `<path d="${areaPath}" fill="url(#fbPrGrad)"/>` : ''}
+        ${points.length > 1 ? `<polyline fill="none" stroke="#ff3b4e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}"/>` : ''}
+        ${points.map((p, i) => `
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#141418" stroke="#ff3b4e" stroke-width="2.3"/>
+          ${(i === 0 || i === points.length - 1 || points.length <= 6) ? `
+            <text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" fill="#fafafa" font-size="10" font-weight="700">${p.val}</text>
+            <text x="${p.x.toFixed(1)}" y="${h - 4}" text-anchor="middle" fill="#8e8e93" font-size="9">${p.date}</text>
+          ` : ''}
+        `).join('')}
+      </svg>
+    `;
+  }
+
+  return { renderWeightChart, renderCaloriesChart, renderMacrosTrendChart, renderHeatmap, renderStrengthChart };
 })();

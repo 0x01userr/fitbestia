@@ -144,6 +144,7 @@
       renderMeals();
       renderWeekPlan();
     }
+    if (tab === 'training') FitWorkouts.renderTrainingTab();
     if (tab === 'progress') refreshProgress();
     if (tab === 'calculator') syncCalculatorInputs();
     if (tab === 'scanner') FitScanner.renderScanHistory();
@@ -2632,8 +2633,9 @@
     }));
     await loadDiary();
     renderMeals();
+    FitWorkouts.initTrainingTab({ openModal, closeModal, showToast });
     if (initialUi.mealsSubTab) openMealsSubTab(initialUi.mealsSubTab);
-    if (initialUi.activeTab && ['diary', 'scanner', 'meals', 'calculator', 'progress'].includes(initialUi.activeTab)) {
+    if (initialUi.activeTab && ['diary', 'training', 'scanner', 'meals', 'calculator', 'progress'].includes(initialUi.activeTab)) {
       switchTab(initialUi.activeTab);
     }
 

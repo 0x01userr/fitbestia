@@ -8,6 +8,7 @@ window.FitStorage = (function () {
     WEIGHT: 'fb_weight_v1',
     WORKOUTS: 'fb_workouts_v1',
     STRENGTH_LOGS: 'fb_strength_v1',
+    STRENGTH_HISTORY: 'fb_strength_history_v1',
     PERSONAL_RECORDS: 'fb_prs_v1',
     CHECKINS: 'fb_checkins_v1',
     COMBOS: 'fb_combos_v1',
@@ -176,6 +177,64 @@ window.FitStorage = (function () {
         isNewPR = true;
       }
       return { prs, isNewPR, est1RM };
+    },
+    getStrengthHistory() {
+      return readJson(KEYS.STRENGTH_HISTORY, []);
+    },
+    logLiftProgress(entry) {
+      const weightKg = Math.max(0.5, Number(entry.weightKg || 0));
+      const reps = Math.max(1, Math.round(Number(entry.reps || 1)));
+      const sets = Math.max(1, Math.round(Number(entry.sets || 1)));
+      const date = entry.date || new Date().toISOString().slice(0, 10);
+      const exercise = String(entry.exercise || '').trim();
+      const est1RM = reps === 1 ? Math.round(weightKg * 10) / 10 : Math.round(weightKg * (1 + reps / 30) * 10) / 10;
+      const history = readJson(KEYS.STRENGTH_HISTORY, []);
+      const rec = {
+        id: 'lift-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        exercise,
+        muscle: entry.muscle || '',
+        weightKg,
+        reps,
+        sets,
+        est1RM,
+        date
+      };
+      history.push(rec);
+      history.sort((a, b) => a.date.localeCompare(b.date));
+      writeJson(KEYS.STRENGTH_HISTORY, history.slice(-500));
+
+      const prs = readJson(KEYS.PERSONAL_RECORDS, {});
+      const prev = prs[exercise];
+      let isNewPR = false;
+      if (!prev || est1RM >= Number(prev.est1RM || 0)) {
+        isNewPR = !prev || est1RM > Number(prev.est1RM || 0);
+        prs[exercise] = { weightKg, reps, est1RM, date };
+        writeJson(KEYS.PERSONAL_RECORDS, prs);
+      }
+      return { record: rec, history, prs, isNewPR, est1RM };
+    },
+    deleteLiftHistoryEntry(id) {
+      const history = readJson(KEYS.STRENGTH_HISTORY, []);
+      const target = history.find((x) => x.id === id);
+      const next = history.filter((x) => x.id !== id);
+      writeJson(KEYS.STRENGTH_HISTORY, next);
+      if (target) {
+        const prs = readJson(KEYS.PERSONAL_RECORDS, {});
+        const same = next.filter((x) => x.exercise === target.exercise);
+        if (same.length === 0) {
+          delete prs[target.exercise];
+        } else {
+          const best = same.reduce((a, b) => (Number(b.est1RM) > Number(a.est1RM) ? b : a));
+          prs[target.exercise] = {
+            weightKg: best.weightKg,
+            reps: best.reps,
+            est1RM: best.est1RM,
+            date: best.date
+          };
+        }
+        writeJson(KEYS.PERSONAL_RECORDS, prs);
+      }
+      return next;
     },
     getCheckinByDate(date) {
       const all = readJson(KEYS.CHECKINS, {});
@@ -363,6 +422,7 @@ window.FitStorage = (function () {
         water: readJson(KEYS.WATER, {}),
         workouts: readJson(KEYS.WORKOUTS, {}),
         strengthLogs: readJson(KEYS.STRENGTH_LOGS, {}),
+        strengthHistory: this.getStrengthHistory(),
         personalRecords: this.getPersonalRecords(),
         checkins: readJson(KEYS.CHECKINS, {}),
         combos: this.getCombos(),
@@ -391,6 +451,7 @@ window.FitStorage = (function () {
       if (data.water) writeJson(KEYS.WATER, data.water);
       if (data.workouts) writeJson(KEYS.WORKOUTS, data.workouts);
       if (data.strengthLogs) writeJson(KEYS.STRENGTH_LOGS, data.strengthLogs);
+      if (data.strengthHistory) writeJson(KEYS.STRENGTH_HISTORY, data.strengthHistory);
       if (data.personalRecords) writeJson(KEYS.PERSONAL_RECORDS, data.personalRecords);
       if (data.checkins) writeJson(KEYS.CHECKINS, data.checkins);
       if (data.combos) writeJson(KEYS.COMBOS, data.combos);

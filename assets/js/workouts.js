@@ -270,8 +270,8 @@ window.FitWorkouts = (function () {
         const exercise = document.getElementById('stExerciseInput').value.trim();
         const sets = Math.max(1, Number(document.getElementById('stSets').value || 1));
         const reps = Math.max(1, Number(document.getElementById('stReps').value || 1));
-        const w = Math.max(1, Number(document.getElementById('stWeight').value || 1));
-        const prRes = FitStorage.updatePersonalRecord(exercise, w, reps);
+        const w = Math.max(0.5, Number(document.getElementById('stWeight').value || 1));
+        const prRes = FitStorage.logLiftProgress({ exercise, weightKg: w, reps, sets, date });
         const list = FitStorage.getStrengthByDate(date);
         list.push({ id: Date.now(), exercise, sets, reps, weightKg: w, est1RM: prRes.est1RM });
         FitStorage.saveStrengthByDate(date, list);
@@ -302,5 +302,368 @@ window.FitWorkouts = (function () {
     render();
   }
 
-  return { openStrengthModal, openRawCookedModal, stopRestTimer };
+  const FEATURED_LIFTS = [
+    { key: 'Wyciskanie sztangi na ławce', short: 'Klatka (Ławka)', muscle: 'chest' },
+    { key: 'Uginanie ramion ze sztangą', short: 'Biceps Curl', muscle: 'biceps' },
+    { key: 'Wyciskanie francuskie', short: 'Triceps', muscle: 'triceps' },
+    { key: 'Przysiad ze sztangą', short: 'Przysiad', muscle: 'quads' },
+    { key: 'Martwy ciąg', short: 'Martwy ciąg', muscle: 'hamstrings' },
+    { key: 'OHP / Wyciskanie nad głowę', short: 'Barki OHP', muscle: 'shoulders' },
+    { key: 'Wiosłowanie sztangą', short: 'Plecy Wiosło', muscle: 'back' },
+    { key: 'Curl hantlami / młotkowy', short: 'Młotki Curl', muscle: 'biceps' },
+    { key: 'Prostowanie na wyciągu', short: 'Wyciąg Triceps', muscle: 'triceps' },
+    { key: 'Uginanie nadgarstków', short: 'Przedramię', muscle: 'forearms' }
+  ];
+
+  let trainingDeps = null;
+
+  function setTrainingSubTab(mode) {
+    const isPr = mode !== 'atlas';
+    FitStorage.saveUiState({ trainingSubTab: isPr ? 'pr' : 'atlas' });
+    document.getElementById('trainingSubTabPr')?.classList.toggle('active', isPr);
+    document.getElementById('trainingSubTabAtlas')?.classList.toggle('active', !isPr);
+    document.getElementById('trainingPrPane')?.classList.toggle('hidden', !isPr);
+    document.getElementById('trainingAtlasPane')?.classList.toggle('hidden', isPr);
+    if (isPr) renderPrDashboard();
+    else renderAtlasView();
+  }
+
+  function renderPrDashboard() {
+    const ui = FitStorage.getUiState();
+    const prs = FitStorage.getPersonalRecords();
+    const history = FitStorage.getStrengthHistory();
+    const selectedLift = ui.selectedLift || FEATURED_LIFTS[0].key;
+
+    const allKnownLifts = Array.from(new Set([
+      ...FEATURED_LIFTS.map((l) => l.key),
+      ...Object.keys(prs),
+      ...history.map((h) => h.exercise)
+    ]));
+
+    const cardsEl = document.getElementById('prFeaturedGrid');
+    if (cardsEl) {
+      cardsEl.innerHTML = FEATURED_LIFTS.slice(0, 6).map((lift) => {
+        const pr = prs[lift.key];
+        const liftHist = history.filter((h) => h.exercise === lift.key);
+        const firstVal = liftHist.length ? Number(liftHist[0].est1RM) : 0;
+        const delta = pr && firstVal > 0 ? Math.round((Number(pr.est1RM) - firstVal) * 10) / 10 : 0;
+        const active = selectedLift === lift.key;
+        return `
+          <button type="button" class="pr-mini-card ${active ? 'active' : ''}" data-select-lift="${lift.key}">
+            <span class="pr-mini-name">${lift.short}</span>
+            <strong class="pr-mini-val">${pr ? pr.est1RM + ' kg' : '—'}</strong>
+            <span class="pr-mini-meta">${pr ? `${pr.weightKg}x${pr.reps}${delta > 0 ? ' · +' + delta + ' kg' : ''}` : 'Brak wpisu'}</span>
+          </button>
+        `;
+      }).join('');
+      cardsEl.querySelectorAll('[data-select-lift]').forEach((b) => {
+        b.addEventListener('click', () => {
+          FitStorage.saveUiState({ selectedLift: b.dataset.selectLift });
+          renderPrDashboard();
+        });
+      });
+    }
+
+    const selEl = document.getElementById('prExerciseSelect');
+    if (selEl) {
+      selEl.innerHTML = allKnownLifts.map((name) => `<option value="${name.replace(/"/g, '&quot;')}">${name}</option>`).join('') +
+        '<option value="__custom__">+ Wpisz własne ćwiczenie...</option>';
+      if (allKnownLifts.includes(selectedLift)) selEl.value = selectedLift;
+    }
+
+    const customWrap = document.getElementById('prCustomLiftWrap');
+    if (customWrap) customWrap.classList.toggle('hidden', selEl?.value !== '__custom__');
+
+    const liftLogs = history.filter((h) => h.exercise === selectedLift);
+    const pr = prs[selectedLift];
+    const latest = liftLogs.length ? liftLogs[liftLogs.length - 1] : null;
+    const first = liftLogs.length ? liftLogs[0] : null;
+    const peak1RM = pr ? Number(pr.est1RM) : (liftLogs.length ? Math.max(...liftLogs.map((x) => Number(x.est1RM))) : 0);
+    const progDelta = latest && first ? Math.round((Number(latest.est1RM) - Number(first.est1RM)) * 10) / 10 : 0;
+
+    const kpiEl = document.getElementById('prSelectedKpis');
+    if (kpiEl) {
+      kpiEl.innerHTML = `
+        <div class="calc-kpi">
+          <strong>${peak1RM ? peak1RM + ' kg' : '—'}</strong>
+          <span>Rekord PR (1RM)</span>
+        </div>
+        <div class="calc-kpi">
+          <strong>${latest ? latest.weightKg + 'x' + latest.reps : '—'}</strong>
+          <span>Ostatnia seria</span>
+        </div>
+        <div class="calc-kpi">
+          <strong class="${progDelta > 0 ? 'emerald' : ''}">${progDelta > 0 ? '+' + progDelta + ' kg' : progDelta < 0 ? progDelta + ' kg' : '0 kg'}</strong>
+          <span>Progres</span>
+        </div>
+      `;
+    }
+
+    const zonesEl = document.getElementById('prWorkZones');
+    if (zonesEl) {
+      if (peak1RM > 0) {
+        const pcts = [90, 85, 80, 75, 70];
+        zonesEl.innerHTML = pcts.map((pct) => {
+          const kg = Math.round((peak1RM * (pct / 100)) * 2) / 2;
+          return `<span class="pr-zone-chip"><strong>${pct}%</strong> ${kg} kg</span>`;
+        }).join('');
+        zonesEl.classList.remove('hidden');
+      } else {
+        zonesEl.innerHTML = '';
+        zonesEl.classList.add('hidden');
+      }
+    }
+
+    const chartEl = document.getElementById('strengthChartContainer');
+    if (chartEl && window.FitCharts?.renderStrengthChart) {
+      FitCharts.renderStrengthChart(chartEl, liftLogs);
+    }
+
+    const histEl = document.getElementById('prHistoryList');
+    if (histEl) {
+      if (liftLogs.length === 0) {
+        histEl.innerHTML = '<p class="muted-small">Brak zapisanych serii dla tego ćwiczenia.</p>';
+      } else {
+        histEl.innerHTML = [...liftLogs].reverse().slice(0, 12).map((item) => `
+          <div class="meal-split-row">
+            <div>
+              <strong>${item.weightKg} kg x ${item.reps} (${item.sets || 1} s.)</strong>
+              <div class="muted-small">${item.date} · Max 1RM: ${item.est1RM} kg</div>
+            </div>
+            <button type="button" class="icon-mini-btn" data-del-pr-id="${item.id}" title="Usuń wpis">${FitIcons.svg('trash', 13)}</button>
+          </div>
+        `).join('');
+        histEl.querySelectorAll('[data-del-pr-id]').forEach((b) => {
+          b.addEventListener('click', () => {
+            FitStorage.deleteLiftHistoryEntry(b.dataset.delPrId);
+            renderPrDashboard();
+            trainingDeps?.showToast?.('Usunięto wpis');
+          });
+        });
+      }
+    }
+  }
+
+  function openExerciseDetailModal(ex) {
+    if (!trainingDeps) return;
+    const muscle = FitAtlas.getMuscle(ex.muscle || FitStorage.getUiState().selectedMuscle || 'chest');
+    const prs = FitStorage.getPersonalRecords();
+    const curPr = ex.trackLift ? prs[ex.trackLift] : null;
+
+    trainingDeps.openModal(`
+      <div class="section-head" style="margin-bottom:6px;">
+        <span class="badge kcal">${muscle.name} · ${ex.tier}</span>
+        <span class="muted-small">Tempo ${ex.tempo} · ${ex.reps}</span>
+      </div>
+      <h2>${FitIcons.svg('dumbbell', 18, 'accent-brand')} <span>${ex.name}</span></h2>
+      <p class="muted-small">${ex.target}</p>
+
+      <div class="demo-stage">
+        ${FitAtlas.renderDemoSvg(ex.demo)}
+        <div class="demo-legend">
+          <span><i class="demo-dot red"></i> Główny mięsień + ciężar</span>
+          <span>Ruch 1:1 (płynna faza opuszczania i wypychania)</span>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Pozycja startowa 1:1</h3>
+        <p class="muted-small" style="margin-top:4px; line-height:1.5;">${ex.setup}</p>
+      </div>
+
+      <div class="detail-section">
+        <h3>Wykonanie krok po kroku</h3>
+        <div class="recipe-steps">
+          ${ex.steps.map((s, idx) => `<div class="step-item"><strong>Krok ${idx + 1}:</strong> ${s}</div>`).join('')}
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Czego unikać</h3>
+        <p class="muted-small" style="margin-top:4px; line-height:1.5;">${ex.mistakes}</p>
+      </div>
+
+      ${ex.trackLift ? `
+        <div class="detail-section">
+          <div class="stat-row" style="margin-bottom:10px;">
+            <span>Twój aktualny Max PR:</span>
+            <strong class="accent-brand">${curPr ? curPr.est1RM + ' kg (' + curPr.weightKg + 'x' + curPr.reps + ')' : 'Brak wpisu'}</strong>
+          </div>
+          <button id="jumpToPrBtn" class="btn-primary full" type="button">
+            ${FitIcons.svg('trend', 16)} <span>Wpisz ciężar i policz Max PR</span>
+          </button>
+        </div>
+      ` : ''}
+    `);
+
+    document.getElementById('jumpToPrBtn')?.addEventListener('click', () => {
+      FitStorage.saveUiState({ selectedLift: ex.trackLift, trainingSubTab: 'pr' });
+      trainingDeps.closeModal();
+      setTrainingSubTab('pr');
+      const wIn = document.getElementById('prWeightInput');
+      if (wIn) wIn.focus();
+    });
+  }
+
+  function renderAtlasView() {
+    const ui = FitStorage.getUiState();
+    const selectedMuscleId = ui.selectedMuscle || 'chest';
+    const muscle = FitAtlas.getMuscle(selectedMuscleId);
+    const side = ui.mannequinSide || muscle.side || 'front';
+
+    document.getElementById('mqFrontBtn')?.classList.toggle('active', side === 'front');
+    document.getElementById('mqBackBtn')?.classList.toggle('active', side === 'back');
+
+    const stage = document.getElementById('mannequinStage');
+    if (stage) {
+      stage.innerHTML = FitAtlas.renderMannequin(side, selectedMuscleId);
+      stage.querySelectorAll('[data-muscle]').forEach((zone) => {
+        zone.addEventListener('click', () => {
+          const mId = zone.dataset.muscle;
+          FitStorage.saveUiState({ selectedMuscle: mId });
+          renderAtlasView();
+        });
+      });
+    }
+
+    const pillsEl = document.getElementById('atlasMusclePills');
+    if (pillsEl) {
+      pillsEl.innerHTML = FitAtlas.MUSCLE_GROUPS.map((m) => `
+        <button type="button" class="pill ${m.id === selectedMuscleId ? 'active' : ''}" data-atlas-muscle="${m.id}">${m.name}</button>
+      `).join('');
+      pillsEl.querySelectorAll('[data-atlas-muscle]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const m = FitAtlas.getMuscle(b.dataset.atlasMuscle);
+          FitStorage.saveUiState({ selectedMuscle: m.id, mannequinSide: m.side });
+          renderAtlasView();
+        });
+      });
+    }
+
+    const titleEl = document.getElementById('atlasSelectedTitle');
+    const descEl = document.getElementById('atlasSelectedDesc');
+    if (titleEl) titleEl.textContent = muscle.fullName;
+    if (descEl) descEl.textContent = muscle.focus;
+
+    const listEl = document.getElementById('atlasExercisesList');
+    if (listEl) {
+      const exs = FitAtlas.getExercises(selectedMuscleId);
+      const prs = FitStorage.getPersonalRecords();
+      listEl.innerHTML = exs.map((ex) => {
+        const pr = ex.trackLift ? prs[ex.trackLift] : null;
+        return `
+          <div class="card atlas-ex-card" data-open-ex="${ex.id}" role="button" tabindex="0">
+            <div class="atlas-ex-thumb">${FitAtlas.renderDemoSvg(ex.demo)}</div>
+            <div class="atlas-ex-info">
+              <div class="atlas-ex-top">
+                <span class="badge kcal">${ex.tier}</span>
+                <span class="muted-xs">${ex.reps}</span>
+              </div>
+              <strong class="atlas-ex-name">${ex.name}</strong>
+              <span class="muted-small">${pr ? 'PR: ' + pr.est1RM + ' kg' : ex.target}</span>
+            </div>
+            <span class="muted-small">${FitIcons.svg('chevRight', 16)}</span>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-open-ex]').forEach((card) => {
+        card.addEventListener('click', () => {
+          const found = exs.find((x) => x.id === card.dataset.openEx);
+          if (found) openExerciseDetailModal({ ...found, muscle: selectedMuscleId });
+        });
+      });
+    }
+  }
+
+  function initTrainingTab(deps) {
+    trainingDeps = deps;
+    const ui = FitStorage.getUiState();
+    const prDraft = ui.prDraft || {};
+
+    document.getElementById('trainingSubTabPr')?.addEventListener('click', () => setTrainingSubTab('pr'));
+    document.getElementById('trainingSubTabAtlas')?.addEventListener('click', () => setTrainingSubTab('atlas'));
+
+    document.getElementById('mqFrontBtn')?.addEventListener('click', () => {
+      FitStorage.saveUiState({ mannequinSide: 'front' });
+      renderAtlasView();
+    });
+    document.getElementById('mqBackBtn')?.addEventListener('click', () => {
+      FitStorage.saveUiState({ mannequinSide: 'back' });
+      renderAtlasView();
+    });
+
+    const selEl = document.getElementById('prExerciseSelect');
+    const customWrap = document.getElementById('prCustomLiftWrap');
+    const customIn = document.getElementById('prCustomExerciseInput');
+    const wIn = document.getElementById('prWeightInput');
+    const rIn = document.getElementById('prRepsInput');
+    const sIn = document.getElementById('prSetsInput');
+    const dIn = document.getElementById('prDateInput');
+
+    if (dIn) dIn.value = prDraft.date || new Date().toISOString().slice(0, 10);
+    if (wIn && prDraft.weight) wIn.value = prDraft.weight;
+    if (rIn && prDraft.reps) rIn.value = prDraft.reps;
+    if (sIn && prDraft.sets) sIn.value = prDraft.sets;
+    if (customIn && prDraft.customName) customIn.value = prDraft.customName;
+
+    const savePrDraft = () => {
+      FitStorage.saveUiState({
+        prDraft: {
+          weight: wIn?.value || '',
+          reps: rIn?.value || '5',
+          sets: sIn?.value || '3',
+          date: dIn?.value || '',
+          customName: customIn?.value || ''
+        }
+      });
+    };
+    [wIn, rIn, sIn, dIn, customIn].forEach((el) => el?.addEventListener('input', savePrDraft));
+
+    selEl?.addEventListener('change', () => {
+      if (selEl.value === '__custom__') {
+        customWrap?.classList.remove('hidden');
+        customIn?.focus();
+      } else {
+        customWrap?.classList.add('hidden');
+        FitStorage.saveUiState({ selectedLift: selEl.value });
+        renderPrDashboard();
+      }
+    });
+
+    document.getElementById('prLogForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const chosen = selEl?.value === '__custom__' ? (customIn?.value || '').trim() : selEl?.value;
+      if (!chosen) return;
+      const weightKg = Math.max(0.5, Number(wIn?.value || 0));
+      const reps = Math.max(1, Math.round(Number(rIn?.value || 1)));
+      const sets = Math.max(1, Math.round(Number(sIn?.value || 1)));
+      const date = dIn?.value || new Date().toISOString().slice(0, 10);
+      if (!weightKg) return;
+
+      const res = FitStorage.logLiftProgress({ exercise: chosen, weightKg, reps, sets, date });
+      FitStorage.saveUiState({ selectedLift: chosen, prDraft: { ...FitStorage.getUiState().prDraft, weight: '', customName: '' } });
+      if (wIn) wIn.value = '';
+      if (customIn) customIn.value = '';
+      customWrap?.classList.add('hidden');
+      renderPrDashboard();
+      deps.showToast(res.isNewPR ? `Nowy rekord PR (${chosen}): ${res.est1RM} kg!` : `Zapisano wynik: ${weightKg} kg x ${reps}`);
+    });
+
+    setTrainingSubTab(ui.trainingSubTab || 'pr');
+  }
+
+  function renderTrainingTab() {
+    const ui = FitStorage.getUiState();
+    setTrainingSubTab(ui.trainingSubTab || 'pr');
+  }
+
+  return {
+    openStrengthModal,
+    openRawCookedModal,
+    stopRestTimer,
+    initTrainingTab,
+    renderTrainingTab,
+    setTrainingSubTab
+  };
 })();
