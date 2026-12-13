@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fitbestia-v18';
+const CACHE_NAME = 'fitbestia-v19';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,11 @@ const STATIC_ASSETS = [
   './assets/img/logo.jpg',
   './assets/img/mannequin-front.jpg',
   './assets/img/mannequin-back.jpg',
+  './assets/img/exercises/bench.jpg',
+  './assets/img/exercises/fly.jpg',
+  './assets/img/exercises/curl.jpg',
+  './assets/img/exercises/skullcrusher.jpg',
+  './assets/img/exercises/squat.jpg',
   './assets/js/icons.js',
   './assets/js/storage.js',
   './assets/js/api.js',

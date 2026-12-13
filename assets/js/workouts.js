@@ -457,7 +457,7 @@ window.FitWorkouts = (function () {
       </div>
 
       <div class="demo-stage">
-        <div id="demoSvgWrap" class="demo-svg-wrap">${FitAtlas.renderDemoSvg(ex.demo)}</div>
+        <div id="demoSvgWrap" class="demo-svg-wrap">${FitAtlas.renderDemoStage(ex.demo, { mode: 'play1', dur: '2.3s' })}</div>
         <div id="demoPhaseTrack" class="demo-phase-track">
           <div class="demo-phase-fill"></div>
         </div>
@@ -513,7 +513,7 @@ window.FitWorkouts = (function () {
         document.querySelectorAll('[data-demo-mode]').forEach((b) => b.classList.toggle('active', b === btn));
         if (!demoWrap) return;
         const dur = mode === 'slow' ? '4.6s' : '2.3s';
-        demoWrap.innerHTML = FitAtlas.renderDemoSvg(ex.demo, { dur });
+        demoWrap.innerHTML = FitAtlas.renderDemoStage(ex.demo, { mode, dur });
         const svg = demoWrap.querySelector('svg');
         if (phaseFill) {
           phaseFill.style.animation = 'none';
@@ -612,7 +612,7 @@ window.FitWorkouts = (function () {
           const pr = ex.trackLift ? prs[ex.trackLift] : null;
           return `
             <div class="card atlas-ex-card" data-open-ex="${ex.id}" data-open-muscle="${ex.muscle || selectedMuscleId}" role="button" tabindex="0">
-              <div class="atlas-ex-thumb">${FitAtlas.renderDemoSvg(ex.demo)}</div>
+              <div class="atlas-ex-thumb">${FitAtlas.renderDemoThumb(ex.demo)}</div>
               <div class="atlas-ex-info">
                 <div class="atlas-ex-top">
                   <span class="badge kcal">${ex.tier}</span>

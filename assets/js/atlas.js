@@ -1135,6 +1135,14 @@ window.FitAtlas = (function () {
     `;
   }
 
+  const PHOTO_PLATES = {
+    bench: 'assets/img/exercises/bench.jpg',
+    fly: 'assets/img/exercises/fly.jpg',
+    curl: 'assets/img/exercises/curl.jpg',
+    skullcrusher: 'assets/img/exercises/skullcrusher.jpg',
+    squat: 'assets/img/exercises/squat.jpg'
+  };
+
   function animAttr(attr, vals, dur = '2.3s') {
     return `<animate attributeName="${attr}" values="${vals}" keyTimes="0;0.44;0.56;1" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1" dur="${dur}" repeatCount="indefinite"/>`;
   }
@@ -1167,10 +1175,10 @@ window.FitAtlas = (function () {
     const mx2 = (mX - nx * m2).toFixed(1);
     const my2 = (mY - ny * m2).toFixed(1);
 
-    const c1x = (bx + tx * rB * 0.95).toFixed(1);
-    const c1y = (by + ty * rB * 0.95).toFixed(1);
-    const c0x = (ax - tx * rA * 0.95).toFixed(1);
-    const c0y = (ay - ty * rA * 0.95).toFixed(1);
+    const c1x = (bx + tx * rB * 0.9).toFixed(1);
+    const c1y = (by + ty * rB * 0.9).toFixed(1);
+    const c0x = (ax - tx * rA * 0.9).toFixed(1);
+    const c0y = (ay - ty * rA * 0.9).toFixed(1);
 
     return `M${sx1},${sy1} Q${mx1},${my1} ${ex1},${ey1} Q${c1x},${c1y} ${ex2},${ey2} Q${mx2},${my2} ${sx2},${sy2} Q${c0x},${c0y} ${sx1},${sy1} Z`;
   }
@@ -1180,29 +1188,50 @@ window.FitAtlas = (function () {
     const d1 = musclePathD(p0[1][0], p0[1][1], p1[1][0], p1[1][1], rA, rMid, rB, bulge);
     const anim = d0 !== d1 ? animAttr('d', `${d0};${d1};${d1};${d0}`, dur) : '';
     return `
-      ${shadow ? `<path d="${d0}" fill="#070709" transform="translate(1.5,2.5)" opacity="0.55">${anim}</path>` : ''}
-      <path d="${d0}" fill="${fill}" stroke="rgba(255,255,255,0.14)" stroke-width="0.9">${anim}</path>
+      ${shadow ? `<path d="${d0}" fill="#070709" transform="translate(1.5,2.5)" opacity="0.5">${anim}</path>` : ''}
+      <path d="${d0}" fill="${fill}" stroke="rgba(255,255,255,0.12)" stroke-width="0.85">${anim}</path>
     `;
   }
 
   function headPathD(cx, cy, dir = 1) {
-    return `M${(cx - 8 * dir).toFixed(1)},${(cy + 8).toFixed(1)} C${(cx - 10 * dir).toFixed(1)},${(cy - 8).toFixed(1)} ${(cx + 9 * dir).toFixed(1)},${(cy - 12).toFixed(1)} ${(cx + 10 * dir).toFixed(1)},${(cy + 2).toFixed(1)} Q${(cx + 9 * dir).toFixed(1)},${(cy + 10).toFixed(1)} ${(cx + 2 * dir).toFixed(1)},${(cy + 11).toFixed(1)} Q${(cx - 6 * dir).toFixed(1)},${(cy + 11).toFixed(1)} ${(cx - 8 * dir).toFixed(1)},${(cy + 8).toFixed(1)} Z`;
+    return `M${(cx - 5.5 * dir).toFixed(1)},${(cy + 8).toFixed(1)} L${(cx - 5 * dir).toFixed(1)},${(cy + 14).toFixed(1)} L${(cx + 3 * dir).toFixed(1)},${(cy + 14).toFixed(1)} L${(cx + 3 * dir).toFixed(1)},${(cy + 9).toFixed(1)} Q${(cx + 8 * dir).toFixed(1)},${(cy + 7).toFixed(1)} ${(cx + 7.5 * dir).toFixed(1)},${(cy - 1).toFixed(1)} C${(cx + 7.5 * dir).toFixed(1)},${(cy - 10).toFixed(1)} ${(cx - 8 * dir).toFixed(1)},${(cy - 10).toFixed(1)} ${(cx - 7.5 * dir).toFixed(1)},${(cy + 1).toFixed(1)} Z`;
   }
 
   function rigHead(p, fill, dir = 1, dur = '2.3s') {
     const d0 = headPathD(p[0][0], p[0][1], dir);
     const d1 = headPathD(p[1][0], p[1][1], dir);
     const anim = d0 !== d1 ? animAttr('d', `${d0};${d1};${d1};${d0}`, dur) : '';
-    return `<path d="${d0}" fill="${fill}" stroke="rgba(255,255,255,0.14)" stroke-width="0.9">${anim}</path>`;
+    return `<path d="${d0}" fill="${fill}" stroke="rgba(255,255,255,0.12)" stroke-width="0.85">${anim}</path>`;
+  }
+
+  function frontStandingBody(cx, uid, hotPart = '', dur = '2.3s') {
+    const body = `url(#fbBody3d_${uid})`;
+    const hot = `url(#fbMuscle3d_${uid})`;
+    const shorts = '#111116';
+    return `
+      ${rigHead([[cx, 25], [cx, 25]], body, 1, dur)}
+      <path d="M${cx - 21},46 Q${cx},41 ${cx + 21},46 Q${cx + 18},72 ${cx + 12},88 L${cx - 12},88 Q${cx - 18},72 ${cx - 21},46 Z" fill="${body}" stroke="rgba(255,255,255,0.1)" stroke-width="0.9"/>
+      <path d="M${cx - 13},88 L${cx + 13},88 L${cx + 16},110 L${cx + 3},110 L${cx},99 L${cx - 3},110 L${cx - 16},110 Z" fill="${shorts}" stroke="rgba(255,255,255,0.08)" stroke-width="0.8"/>
+      ${rigMuscle([[cx - 9, 110], [cx - 9, 110]], [[cx - 12, 140], [cx - 12, 140]], 7.2, 7, 4.4, 0, body, dur)}
+      ${rigMuscle([[cx - 12, 140], [cx - 12, 140]], [[cx - 14, 169], [cx - 14, 169]], 4.4, 5.4, 3.2, 0, body, dur)}
+      ${rigMuscle([[cx + 9, 110], [cx + 9, 110]], [[cx + 12, 140], [cx + 12, 140]], 7.2, 7, 4.4, 0, body, dur)}
+      ${rigMuscle([[cx + 12, 140], [cx + 12, 140]], [[cx + 14, 169], [cx + 14, 169]], 4.4, 5.4, 3.2, 0, body, dur)}
+      ${rigShoe([[cx - 14, 169], [cx - 14, 169]], -1, dur)}
+      ${rigShoe([[cx + 14, 169], [cx + 14, 169]], 1, dur)}
+      ${hotPart === 'shoulders' ? `
+        <path d="M${cx - 22},46 Q${cx - 25},54 ${cx - 18},60 Q${cx - 13},53 ${cx - 14},45 Z" fill="${hot}"/>
+        <path d="M${cx + 22},46 Q${cx + 25},54 ${cx + 18},60 Q${cx + 13},53 ${cx + 14},45 Z" fill="${hot}"/>
+      ` : ''}
+    `;
   }
 
   function rigShoe(p, dir = 1, dur = '2.3s') {
     const [xa, ya] = p[0];
     const [xb, yb] = p[1];
-    const d0 = `M${xa - 4 * dir},${ya - 2} L${xa + 12 * dir},${ya + 1} Q${xa + 14 * dir},${ya + 4} ${xa + 10 * dir},${ya + 5} L${xa - 5 * dir},${ya + 5} Z`;
-    const d1 = `M${xb - 4 * dir},${yb - 2} L${xb + 12 * dir},${yb + 1} Q${xb + 14 * dir},${yb + 4} ${xb + 10 * dir},${yb + 5} L${xb - 5 * dir},${yb + 5} Z`;
+    const d0 = `M${xa - 4 * dir},${ya - 2} L${xa + 11 * dir},${ya + 1} Q${xa + 13 * dir},${ya + 4} ${xa + 9 * dir},${ya + 5} L${xa - 5 * dir},${ya + 5} Z`;
+    const d1 = `M${xb - 4 * dir},${yb - 2} L${xb + 11 * dir},${yb + 1} Q${xb + 13 * dir},${yb + 4} ${xb + 9 * dir},${yb + 5} L${xb - 5 * dir},${yb + 5} Z`;
     const anim = d0 !== d1 ? animAttr('d', `${d0};${d1};${d1};${d0}`, dur) : '';
-    return `<path d="${d0}" fill="#27272f" stroke="#52525b" stroke-width="1">${anim}</path>`;
+    return `<path d="${d0}" fill="#222229" stroke="#3f3f46" stroke-width="0.9">${anim}</path>`;
   }
 
   function rigLine(p0, p1, stroke, width, dur = '2.3s') {
@@ -1239,9 +1268,9 @@ window.FitAtlas = (function () {
       ${ya !== yb ? animAttr('cy', `${ya};${yb};${yb};${ya}`, dur) : ''}
     `;
     return `
-      <circle cx="${xa}" cy="${ya}" r="${r}" fill="url(#fbPlateGrad)" stroke="#ff3b4e" stroke-width="2.2">${xy}</circle>
-      <circle cx="${xa}" cy="${ya}" r="${(r * 0.64).toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1">${xy}</circle>
-      <circle cx="${xa}" cy="${ya}" r="${Math.max(2.6, Math.round(r * 0.28))}" fill="#e4e4e7" stroke="#52525b" stroke-width="1">${xy}</circle>
+      <circle cx="${xa}" cy="${ya}" r="${r}" fill="url(#fbPlateGrad)" stroke="#ff3b4e" stroke-width="2">${xy}</circle>
+      <circle cx="${xa}" cy="${ya}" r="${(r * 0.62).toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="0.9">${xy}</circle>
+      <circle cx="${xa}" cy="${ya}" r="${Math.max(2.4, Math.round(r * 0.28))}" fill="#e4e4e7" stroke="#52525b" stroke-width="0.9">${xy}</circle>
     `;
   }
 
@@ -1250,206 +1279,113 @@ window.FitAtlas = (function () {
       <defs>
         <linearGradient id="fbBody3d_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="#585863"/>
-          <stop offset="55%" stop-color="#32323a"/>
-          <stop offset="100%" stop-color="#19191f"/>
+          <stop offset="55%" stop-color="#303038"/>
+          <stop offset="100%" stop-color="#17171c"/>
         </linearGradient>
         <linearGradient id="fbLimb3d_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#a1a1aa"/>
-          <stop offset="55%" stop-color="#62626d"/>
-          <stop offset="100%" stop-color="#32323a"/>
+          <stop offset="0%" stop-color="#90909c"/>
+          <stop offset="55%" stop-color="#52525d"/>
+          <stop offset="100%" stop-color="#292930"/>
         </linearGradient>
         <linearGradient id="fbMuscle3d_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#ff7a86"/>
-          <stop offset="45%" stop-color="#ff2e42"/>
-          <stop offset="100%" stop-color="#8f0d1b"/>
+          <stop offset="0%" stop-color="#ff6b78"/>
+          <stop offset="50%" stop-color="#e82235"/>
+          <stop offset="100%" stop-color="#870e1b"/>
         </linearGradient>
         <linearGradient id="fbBench3d_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#32323b"/>
-          <stop offset="100%" stop-color="#15151a"/>
+          <stop offset="0%" stop-color="#2e2e36"/>
+          <stop offset="100%" stop-color="#141418"/>
         </linearGradient>
         <radialGradient id="fbPlateGrad" cx="35%" cy="30%" r="70%">
-          <stop offset="0%" stop-color="#474750"/>
-          <stop offset="100%" stop-color="#141418"/>
+          <stop offset="0%" stop-color="#45454e"/>
+          <stop offset="100%" stop-color="#121216"/>
         </radialGradient>
-        <radialGradient id="fbGlow_${uid}" cx="50%" cy="45%" r="58%">
-          <stop offset="0%" stop-color="#ff3b4e" stop-opacity="0.16"/>
+        <radialGradient id="fbGlow_${uid}" cx="50%" cy="45%" r="60%">
+          <stop offset="0%" stop-color="#ff3b4e" stop-opacity="0.12"/>
           <stop offset="100%" stop-color="#0a0a0d" stop-opacity="0"/>
         </radialGradient>
       </defs>
-      <rect x="0" y="0" width="280" height="156" fill="url(#fbGlow_${uid})"/>
-      <line x1="16" y1="144" x2="264" y2="144" stroke="#26262e" stroke-width="2" stroke-linecap="round"/>
+      <rect x="0" y="0" width="280" height="184" fill="url(#fbGlow_${uid})"/>
+      <line x1="16" y1="174" x2="264" y2="174" stroke="#24242c" stroke-width="1.8" stroke-linecap="round"/>
     `;
   }
 
   function renderDemoSvg(demo, opts = {}) {
     const dur = opts.dur || '2.3s';
-    const uid = demo;
+    const uid = demo + (opts.uidSuffix || '');
     const body = `url(#fbBody3d_${uid})`;
     const limb = `url(#fbLimb3d_${uid})`;
     const hot = `url(#fbMuscle3d_${uid})`;
     const bench = `url(#fbBench3d_${uid})`;
     const steel = '#e4e4e7';
-    const frame = '#202027';
-
-    if (demo === 'bench') {
-      const sh = [[106, 97], [106, 97]];
-      const el = [[106, 68], [89, 109]];
-      const wr = [[106, 35], [106, 84]];
-      return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
-          ${studioDefs(uid)}
-          <line x1="86" y1="16" x2="86" y2="144" stroke="${frame}" stroke-width="5"/>
-          <rect x="44" y="104" width="154" height="10" rx="4" fill="${bench}" stroke="#3a3a44" stroke-width="1"/>
-          <line x1="64" y1="114" x2="64" y2="144" stroke="${frame}" stroke-width="6" stroke-linecap="round"/>
-          <line x1="178" y1="114" x2="178" y2="144" stroke="${frame}" stroke-width="6" stroke-linecap="round"/>
-          ${rigHead([[61, 93], [61, 93]], body, 1, dur)}
-          ${rigMuscle([[74, 97], [74, 97]], [[156, 98], [156, 98]], 8.5, 9.5, 7, 1, body, dur)}
-          <path d="M88 92 C98 83 118 83 126 95 Z" fill="${hot}"/>
-          ${rigMuscle([[156, 98], [156, 98]], [[185, 111], [185, 111]], 7, 7.5, 5.5, 1, body, dur)}
-          ${rigMuscle([[185, 111], [185, 111]], [[194, 139], [194, 139]], 5.5, 6.2, 4, 1, body, dur)}
-          ${rigShoe([[194, 139], [194, 139]], 1, dur)}
-          <line x1="106" y1="34" x2="106" y2="85" stroke="rgba(255,59,78,0.42)" stroke-width="2" stroke-dasharray="3 4"/>
-          ${rigMuscle(sh, el, 5.5, 6.4, 4.4, 1, limb, dur)}
-          ${rigMuscle(el, wr, 4.4, 4.8, 3.3, 1, limb, dur)}
-          ${rigPlate(wr, 14, dur)}
-        </svg>`;
-    }
+    const frame = '#1f1f26';
 
     if (demo === 'incline') {
-      const sh = [[100, 74], [100, 74]];
-      const el = [[102, 48], [86, 82]];
-      const wr = [[104, 22], [100, 56]];
+      const sh = [[98, 86], [98, 86]];
+      const el = [[100, 56], [82, 92]];
+      const wr = [[102, 26], [98, 62]];
       return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
+        <svg class="demo-svg" viewBox="0 0 280 184">
           ${studioDefs(uid)}
-          <polyline points="62,62 128,106 184,106" fill="none" stroke="${bench}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="88" y1="84" x2="88" y2="144" stroke="${frame}" stroke-width="5.5" stroke-linecap="round"/>
-          <line x1="172" y1="106" x2="172" y2="144" stroke="${frame}" stroke-width="5.5" stroke-linecap="round"/>
-          ${rigHead([[72, 51], [72, 51]], body, 1, dur)}
-          ${rigMuscle([[82, 62], [82, 62]], [[128, 96], [128, 96]], 8.5, 9.2, 7, 1, body, dur)}
-          <path d="M86 60 Q104 59 116 78 L92 78 Z" fill="${hot}"/>
-          ${rigMuscle([[130, 98], [130, 98]], [[166, 111], [166, 111]], 6.8, 7.2, 5.2, 1, body, dur)}
-          ${rigMuscle([[166, 111], [166, 111]], [[182, 139], [182, 139]], 5.2, 5.8, 4, 1, body, dur)}
-          ${rigShoe([[182, 139], [182, 139]], 1, dur)}
-          <line x1="104" y1="22" x2="100" y2="56" stroke="rgba(255,59,78,0.42)" stroke-width="2" stroke-dasharray="3 4"/>
-          ${rigMuscle(sh, el, 5.4, 6.2, 4.2, 1, limb, dur)}
-          ${rigMuscle(el, wr, 4.2, 4.6, 3.2, 1, limb, dur)}
-          ${rigPlate(wr, 11, dur)}
-        </svg>`;
-    }
-
-    if (demo === 'fly') {
-      const shL = [[118, 61], [118, 61]];
-      const elL = [[72, 68], [96, 86]];
-      const wrL = [[46, 66], [112, 92]];
-      const shR = [[162, 61], [162, 61]];
-      const elR = [[208, 68], [184, 86]];
-      const wrR = [[234, 66], [168, 92]];
-      return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
-          ${studioDefs(uid)}
-          <line x1="26" y1="14" x2="26" y2="144" stroke="${frame}" stroke-width="5"/>
-          <line x1="254" y1="14" x2="254" y2="144" stroke="${frame}" stroke-width="5"/>
-          ${rigHead([[140, 33], [140, 33]], body, 1, dur)}
-          ${rigMuscle([[140, 48], [140, 48]], [[140, 102], [140, 102]], 17, 16, 12, 0, body, dur)}
-          <rect x="120" y="54" width="40" height="22" rx="7" fill="${hot}"/>
-          ${rigMuscle([[129, 102], [129, 102]], [[125, 139], [125, 139]], 6.8, 7.2, 4.5, 0, body, dur)}
-          ${rigMuscle([[151, 102], [151, 102]], [[155, 139], [155, 139]], 6.8, 7.2, 4.5, 0, body, dur)}
-          ${rigShoe([[125, 139], [125, 139]], -1, dur)}
-          ${rigShoe([[155, 139], [155, 139]], 1, dur)}
-          ${rigLine([[26, 60], [26, 60]], wrL, '#52525b', 1.8, dur)}
-          ${rigLine([[254, 60], [254, 60]], wrR, '#52525b', 1.8, dur)}
-          ${rigMuscle(shL, elL, 5, 5.8, 4, 1, limb, dur)}
-          ${rigMuscle(elL, wrL, 4, 4.5, 3, 1, limb, dur)}
-          ${rigJoint(wrL, 5.5, '#ff3b4e', dur)}
-          ${rigMuscle(shR, elR, 5, 5.8, 4, -1, limb, dur)}
-          ${rigMuscle(elR, wrR, 4, 4.5, 3, -1, limb, dur)}
-          ${rigJoint(wrR, 5.5, '#ff3b4e', dur)}
-        </svg>`;
-    }
-
-    if (demo === 'curl') {
-      const sh = [[116, 52], [116, 52]];
-      const el = [[118, 90], [120, 88]];
-      const wr = [[124, 128], [150, 56]];
-      return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
-          ${studioDefs(uid)}
-          ${rigHead([[116, 26], [116, 26]], body, 1, dur)}
-          ${rigMuscle([[116, 41], [116, 41]], [[116, 98], [116, 98]], 13.5, 12, 10.5, 0, body, dur)}
-          ${rigMuscle([[111, 98], [111, 98]], [[108, 139], [108, 139]], 7, 7.2, 4.5, 1, body, dur)}
-          ${rigMuscle([[122, 98], [122, 98]], [[126, 139], [126, 139]], 7, 7.2, 4.5, 1, body, dur)}
-          ${rigShoe([[108, 139], [108, 139]], 1, dur)}
-          ${rigShoe([[126, 139], [126, 139]], 1, dur)}
-          <path d="M124 128 A 38 38 0 0 0 150 56" fill="none" stroke="rgba(255,59,78,0.42)" stroke-width="2" stroke-dasharray="3 4"/>
-          ${rigMuscle(sh, el, 6, 7.6, 4.8, 1, hot, dur)}
-          ${rigMuscle(el, wr, 4.8, 5.4, 3.4, 1, limb, dur)}
-          ${rigPlate(wr, 11, dur)}
+          <polyline points="56,74 128,124 188,124" fill="none" stroke="${bench}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="82" y1="94" x2="82" y2="174" stroke="${frame}" stroke-width="5.5" stroke-linecap="round"/>
+          <line x1="176" y1="124" x2="176" y2="174" stroke="${frame}" stroke-width="5.5" stroke-linecap="round"/>
+          ${rigHead([[69, 60], [69, 60]], body, 1, dur)}
+          ${rigMuscle([[80, 74], [80, 74]], [[128, 114], [128, 114]], 8.5, 9, 6.8, 1, body, dur)}
+          <path d="M84 72 Q103 70 115 92 L91 92 Z" fill="${hot}"/>
+          ${rigMuscle([[129, 115], [129, 115]], [[166, 134], [166, 134]], 7.4, 7.2, 5, 1, body, dur)}
+          ${rigMuscle([[166, 134], [166, 134]], [[178, 169], [178, 169]], 5, 5.8, 3.6, 1, body, dur)}
+          ${rigShoe([[178, 169], [178, 169]], 1, dur)}
+          <line x1="102" y1="26" x2="98" y2="62" stroke="rgba(255,59,78,0.35)" stroke-width="1.8" stroke-dasharray="3 4"/>
+          ${rigMuscle(sh, el, 5.2, 6, 4, 1, limb, dur)}
+          ${rigMuscle(el, wr, 4, 4.4, 3, 1, limb, dur)}
+          ${rigPlate(wr, 10.5, dur)}
         </svg>`;
     }
 
     if (demo === 'pushdown') {
       const sh = [[112, 52], [112, 52]];
-      const el = [[126, 84], [126, 84]];
-      const wr = [[156, 62], [134, 124]];
+      const el = [[126, 86], [126, 86]];
+      const wr = [[158, 62], [134, 128]];
       return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
+        <svg class="demo-svg" viewBox="0 0 280 184">
           ${studioDefs(uid)}
-          <line x1="178" y1="12" x2="178" y2="144" stroke="${frame}" stroke-width="6"/>
-          <line x1="178" y1="12" x2="144" y2="12" stroke="${frame}" stroke-width="5"/>
-          <rect x="171" y="56" width="14" height="32" rx="2" fill="#32323b"/>
-          ${rigHead([[112, 28], [112, 28]], body, 1, dur)}
-          ${rigMuscle([[111, 43], [111, 43]], [[111, 98], [111, 98]], 13, 12, 10, 0, body, dur)}
-          ${rigMuscle([[106, 98], [106, 98]], [[99, 139], [99, 139]], 6.8, 7, 4.4, 1, body, dur)}
-          ${rigMuscle([[116, 98], [116, 98]], [[124, 139], [124, 139]], 6.8, 7, 4.4, 1, body, dur)}
-          ${rigShoe([[99, 139], [99, 139]], 1, dur)}
-          ${rigShoe([[124, 139], [124, 139]], 1, dur)}
-          ${rigLine([[148, 14], [148, 14]], wr, '#62626d', 2, dur)}
-          ${rigMuscle(sh, el, 6, 7.4, 4.6, -1, hot, dur)}
-          ${rigMuscle(el, wr, 4.5, 5, 3.2, 1, limb, dur)}
-          ${rigJoint(wr, 5.8, '#ff3b4e', dur)}
-        </svg>`;
-    }
-
-    if (demo === 'skullcrusher') {
-      const sh = [[104, 94], [104, 94]];
-      const el = [[90, 58], [90, 58]];
-      const wr = [[102, 24], [58, 76]];
-      return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
-          ${studioDefs(uid)}
-          <rect x="52" y="104" width="150" height="10" rx="4" fill="${bench}" stroke="#3a3a44" stroke-width="1"/>
-          <line x1="72" y1="114" x2="72" y2="144" stroke="${frame}" stroke-width="6"/>
-          <line x1="180" y1="114" x2="180" y2="144" stroke="${frame}" stroke-width="6"/>
-          ${rigHead([[70, 93], [70, 93]], body, 1, dur)}
-          ${rigMuscle([[84, 97], [84, 97]], [[158, 97], [158, 97]], 8.5, 9, 7, 1, body, dur)}
-          ${rigMuscle([[158, 97], [158, 97]], [[185, 111], [185, 111]], 6.8, 7.2, 5.2, 1, body, dur)}
-          ${rigMuscle([[185, 111], [185, 111]], [[194, 139], [194, 139]], 5.2, 5.8, 4, 1, body, dur)}
-          ${rigShoe([[194, 139], [194, 139]], 1, dur)}
+          <line x1="184" y1="10" x2="184" y2="174" stroke="${frame}" stroke-width="6"/>
+          <line x1="184" y1="10" x2="148" y2="10" stroke="${frame}" stroke-width="5"/>
+          <rect x="177" y="64" width="14" height="36" rx="2" fill="#2d2d36"/>
+          ${rigHead([[110, 26], [110, 26]], body, 1, dur)}
+          ${rigMuscle([[110, 44], [110, 44]], [[110, 96], [110, 96]], 11, 10, 8.5, 0, body, dur)}
+          ${rigMuscle([[108, 96], [108, 96]], [[102, 134], [102, 134]], 7.5, 7.2, 4.6, 1, body, dur)}
+          ${rigMuscle([[102, 134], [102, 134]], [[99, 169], [99, 169]], 4.6, 5.6, 3.4, 1, body, dur)}
+          ${rigMuscle([[113, 96], [113, 96]], [[122, 134], [122, 134]], 7.5, 7.2, 4.6, 1, body, dur)}
+          ${rigMuscle([[122, 134], [122, 134]], [[124, 169], [124, 169]], 4.6, 5.6, 3.4, 1, body, dur)}
+          ${rigShoe([[99, 169], [99, 169]], 1, dur)}
+          ${rigShoe([[124, 169], [124, 169]], 1, dur)}
+          ${rigLine([[152, 12], [152, 12]], wr, '#62626d', 2, dur)}
           ${rigMuscle(sh, el, 5.8, 7, 4.4, -1, hot, dur)}
-          ${rigMuscle(el, wr, 4.4, 4.8, 3.2, 1, limb, dur)}
-          ${rigPlate(wr, 10.5, dur)}
+          ${rigMuscle(el, wr, 4.4, 4.8, 3.1, 1, limb, dur)}
+          ${rigJoint(wr, 5.5, '#ff3b4e', dur)}
         </svg>`;
     }
 
     if (demo === 'dip') {
-      const hd = [[140, 26], [140, 48]];
-      const sh = [[140, 42], [140, 64]];
-      const hp = [[140, 88], [140, 110]];
-      const kn = [[140, 114], [140, 136]];
-      const el = [[118, 60], [106, 62]];
-      const wr = [[116, 80], [116, 80]];
-      const elR = [[162, 60], [174, 62]];
-      const wrR = [[164, 80], [164, 80]];
+      const hd = [[140, 24], [140, 48]];
+      const sh = [[140, 44], [140, 68]];
+      const hp = [[140, 94], [140, 118]];
+      const kn = [[140, 134], [140, 156]];
+      const el = [[116, 66], [106, 68]];
+      const wr = [[114, 92], [114, 92]];
+      const elR = [[164, 66], [174, 68]];
+      const wrR = [[166, 92], [166, 92]];
       return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
+        <svg class="demo-svg" viewBox="0 0 280 184">
           ${studioDefs(uid)}
-          <line x1="82" y1="80" x2="198" y2="80" stroke="${frame}" stroke-width="6" stroke-linecap="round"/>
-          <line x1="94" y1="80" x2="94" y2="144" stroke="${frame}" stroke-width="5"/>
-          <line x1="186" y1="80" x2="186" y2="144" stroke="${frame}" stroke-width="5"/>
+          <line x1="78" y1="92" x2="202" y2="92" stroke="${frame}" stroke-width="6" stroke-linecap="round"/>
+          <line x1="90" y1="92" x2="90" y2="174" stroke="${frame}" stroke-width="5"/>
+          <line x1="190" y1="92" x2="190" y2="174" stroke="${frame}" stroke-width="5"/>
           ${rigHead(hd, body, 1, dur)}
-          ${rigMuscle(sh, hp, 13, 12, 10, 0, body, dur)}
-          ${rigMuscle(hp, kn, 7.5, 7.2, 4.8, 0, body, dur)}
+          ${rigMuscle(sh, hp, 16, 13, 10.5, 0, body, dur)}
+          ${rigMuscle(hp, kn, 8.5, 7.5, 4.8, 0, body, dur)}
           ${rigMuscle(sh, el, 5.2, 6.2, 4.2, -1, hot, dur)}
           ${rigMuscle(el, wr, 4.2, 4.6, 3.2, 1, limb, dur)}
           ${rigMuscle(sh, elR, 5.2, 6.2, 4.2, 1, hot, dur)}
@@ -1458,90 +1394,78 @@ window.FitAtlas = (function () {
     }
 
     if (demo === 'ohp') {
-      const shL = [[118, 58], [118, 58]];
-      const shR = [[162, 58], [162, 58]];
-      const elL = [[112, 82], [112, 40]];
-      const elR = [[168, 82], [168, 40]];
-      const wrL = [[110, 54], [110, 18]];
-      const wrR = [[170, 54], [170, 18]];
+      const shL = [[119, 48], [119, 48]];
+      const shR = [[161, 48], [161, 48]];
+      const elL = [[111, 74], [111, 32]];
+      const elR = [[169, 74], [169, 32]];
+      const wrL = [[110, 46], [110, 12]];
+      const wrR = [[170, 46], [170, 12]];
       return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
+        <svg class="demo-svg" viewBox="0 0 280 184">
           ${studioDefs(uid)}
-          ${rigHead([[140, 38], [140, 38]], body, 1, dur)}
-          ${rigMuscle([[140, 52], [140, 52]], [[140, 102], [140, 102]], 17, 15, 11.5, 0, body, dur)}
-          ${rigMuscle([[131, 102], [131, 102]], [[127, 139], [127, 139]], 6.8, 7, 4.4, 0, body, dur)}
-          ${rigMuscle([[149, 102], [149, 102]], [[153, 139], [153, 139]], 6.8, 7, 4.4, 0, body, dur)}
-          ${rigShoe([[127, 139], [127, 139]], -1, dur)}
-          ${rigShoe([[153, 139], [153, 139]], 1, dur)}
-          <circle cx="118" cy="58" r="8" fill="${hot}"/>
-          <circle cx="162" cy="58" r="8" fill="${hot}"/>
-          ${rigMuscle(shL, elL, 5, 5.5, 4, 1, limb, dur)}
-          ${rigMuscle(elL, wrL, 4, 4.4, 3.2, 1, limb, dur)}
-          ${rigMuscle(shR, elR, 5, 5.5, 4, -1, limb, dur)}
-          ${rigMuscle(elR, wrR, 4, 4.4, 3.2, -1, limb, dur)}
-          ${rigLine([[84, 54], [84, 18]], [[196, 54], [196, 18]], steel, 3.8, dur)}
-          ${rigPlate([[82, 54], [82, 18]], 10.5, dur)}
-          ${rigPlate([[198, 54], [198, 18]], 10.5, dur)}
+          ${frontStandingBody(140, uid, 'shoulders', dur)}
+          ${rigMuscle(shL, elL, 4.8, 5.2, 3.8, 1, limb, dur)}
+          ${rigMuscle(elL, wrL, 3.8, 4.2, 3, 1, limb, dur)}
+          ${rigMuscle(shR, elR, 4.8, 5.2, 3.8, -1, limb, dur)}
+          ${rigMuscle(elR, wrR, 3.8, 4.2, 3, -1, limb, dur)}
+          ${rigLine([[82, 46], [82, 12]], [[198, 46], [198, 12]], steel, 3.5, dur)}
+          ${rigPlate([[80, 46], [80, 12]], 10, dur)}
+          ${rigPlate([[200, 46], [200, 12]], 10, dur)}
         </svg>`;
     }
 
     if (demo === 'lateral') {
-      const shL = [[120, 56], [120, 56]];
-      const shR = [[160, 56], [160, 56]];
-      const wrL = [[110, 102], [68, 58]];
-      const wrR = [[170, 102], [212, 58]];
+      const shL = [[119, 48], [119, 48]];
+      const shR = [[161, 48], [161, 48]];
+      const wrL = [[109, 98], [64, 52]];
+      const wrR = [[171, 98], [216, 52]];
       return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
+        <svg class="demo-svg" viewBox="0 0 280 184">
           ${studioDefs(uid)}
-          ${rigHead([[140, 30], [140, 30]], body, 1, dur)}
-          ${rigMuscle([[140, 45], [140, 45]], [[140, 101], [140, 101]], 17, 15, 11.5, 0, body, dur)}
-          ${rigMuscle([[131, 101], [131, 101]], [[127, 139], [127, 139]], 6.8, 7, 4.4, 0, body, dur)}
-          ${rigMuscle([[149, 101], [149, 101]], [[153, 139], [153, 139]], 6.8, 7, 4.4, 0, body, dur)}
-          ${rigShoe([[127, 139], [127, 139]], -1, dur)}
-          ${rigShoe([[153, 139], [153, 139]], 1, dur)}
-          <circle cx="118" cy="54" r="8.5" fill="${hot}"/>
-          <circle cx="162" cy="54" r="8.5" fill="${hot}"/>
-          ${rigMuscle(shL, wrL, 5, 5.2, 3.4, 1, limb, dur)}
-          ${rigMuscle(shR, wrR, 5, 5.2, 3.4, -1, limb, dur)}
-          ${rigPlate(wrL, 8, dur)}
-          ${rigPlate(wrR, 8, dur)}
+          ${frontStandingBody(140, uid, 'shoulders', dur)}
+          ${rigMuscle(shL, wrL, 4.8, 5, 3.2, 1, limb, dur)}
+          ${rigMuscle(shR, wrR, 4.8, 5, 3.2, -1, limb, dur)}
+          ${rigPlate(wrL, 7.5, dur)}
+          ${rigPlate(wrR, 7.5, dur)}
         </svg>`;
     }
 
     if (demo === 'facepull') {
-      const sh = [[168, 56], [168, 56]];
-      const el = [[128, 58], [176, 48]];
-      const wr = [[92, 46], [156, 32]];
+      const sh = [[168, 48], [168, 48]];
+      const el = [[126, 52], [176, 40]];
+      const wr = [[90, 40], [154, 24]];
       return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
+        <svg class="demo-svg" viewBox="0 0 280 184">
           ${studioDefs(uid)}
-          <line x1="36" y1="12" x2="36" y2="144" stroke="${frame}" stroke-width="6"/>
-          ${rigHead([[176, 34], [176, 34]], body, -1, dur)}
-          ${rigMuscle([[174, 48], [174, 48]], [[174, 102], [174, 102]], 13, 12, 10, 0, body, dur)}
-          ${rigMuscle([[168, 102], [168, 102]], [[154, 139], [154, 139]], 6.5, 6.8, 4.4, -1, body, dur)}
-          ${rigMuscle([[182, 102], [182, 102]], [[196, 139], [196, 139]], 6.5, 6.8, 4.4, 1, body, dur)}
-          ${rigShoe([[154, 139], [154, 139]], -1, dur)}
-          ${rigShoe([[196, 139], [196, 139]], -1, dur)}
-          <circle cx="168" cy="56" r="8.5" fill="${hot}"/>
-          ${rigLine([[38, 44], [38, 44]], wr, '#62626d', 2, dur)}
-          ${rigMuscle(sh, el, 5.2, 5.8, 4.2, -1, limb, dur)}
-          ${rigMuscle(el, wr, 4.2, 4.6, 3.2, 1, limb, dur)}
-          ${rigJoint(wr, 5.5, '#ff3b4e', dur)}
+          <line x1="34" y1="10" x2="34" y2="174" stroke="${frame}" stroke-width="6"/>
+          ${rigHead([[174, 25], [174, 25]], body, -1, dur)}
+          ${rigMuscle([[170, 44], [170, 44]], [[170, 96], [170, 96]], 11.5, 10.5, 9, 0, body, dur)}
+          ${rigMuscle([[166, 96], [166, 96]], [[152, 134], [152, 134]], 7.4, 7, 4.6, -1, body, dur)}
+          ${rigMuscle([[152, 134], [152, 134]], [[150, 169], [150, 169]], 4.6, 5.4, 3.4, -1, body, dur)}
+          ${rigMuscle([[176, 96], [176, 96]], [[188, 134], [188, 134]], 7.4, 7, 4.6, 1, body, dur)}
+          ${rigMuscle([[188, 134], [188, 134]], [[194, 169], [194, 169]], 4.6, 5.4, 3.4, 1, body, dur)}
+          ${rigShoe([[150, 169], [150, 169]], -1, dur)}
+          ${rigShoe([[194, 169], [194, 169]], -1, dur)}
+          <circle cx="168" cy="48" r="7.5" fill="${hot}"/>
+          ${rigLine([[36, 38], [36, 38]], wr, '#62626d', 1.8, dur)}
+          ${rigMuscle(sh, el, 5, 5.5, 4, -1, limb, dur)}
+          ${rigMuscle(el, wr, 4, 4.4, 3, 1, limb, dur)}
+          ${rigJoint(wr, 5.2, '#ff3b4e', dur)}
         </svg>`;
     }
 
     if (demo === 'wrist') {
-      const wr = [[154, 84], [154, 84]];
-      const hd = [[182, 98], [178, 62]];
+      const wr = [[154, 96], [154, 96]];
+      const hd = [[186, 114], [182, 72]];
       return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
+        <svg class="demo-svg" viewBox="0 0 280 184">
           ${studioDefs(uid)}
-          <rect x="44" y="92" width="118" height="12" rx="4" fill="${bench}" stroke="#3a3a44" stroke-width="1"/>
-          <line x1="66" y1="104" x2="66" y2="144" stroke="${frame}" stroke-width="6"/>
-          <line x1="146" y1="104" x2="146" y2="144" stroke="${frame}" stroke-width="6"/>
-          ${rigMuscle([[64, 83], [64, 83]], [[154, 84], [154, 84]], 8.5, 9, 5.2, 1, hot, dur)}
+          <rect x="44" y="106" width="118" height="12" rx="4" fill="${bench}" stroke="#3a3a44" stroke-width="1"/>
+          <line x1="66" y1="118" x2="66" y2="174" stroke="${frame}" stroke-width="6"/>
+          <line x1="146" y1="118" x2="146" y2="174" stroke="${frame}" stroke-width="6"/>
+          ${rigMuscle([[64, 95], [64, 95]], [[154, 96], [154, 96]], 8.5, 9, 5.2, 1, hot, dur)}
           ${rigMuscle(wr, hd, 4.5, 5, 3.8, 1, limb, dur)}
-          ${rigPlate(hd, 11.5, dur)}
+          ${rigPlate(hd, 12, dur)}
         </svg>`;
     }
 
@@ -1553,7 +1477,7 @@ window.FitAtlas = (function () {
       const wrL = [[98, 20], [98, 20]];
       const wrR = [[182, 20], [182, 20]];
       return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
+        <svg class="demo-svg" viewBox="0 0 280 184">
           ${studioDefs(uid)}
           <line x1="68" y1="20" x2="212" y2="20" stroke="${steel}" stroke-width="4.5" stroke-linecap="round"/>
           ${rigMuscle(wrL, elL, 3.8, 4.6, 4.2, 1, limb, dur)}
@@ -1561,42 +1485,42 @@ window.FitAtlas = (function () {
           ${rigMuscle(wrR, elR, 3.8, 4.6, 4.2, -1, limb, dur)}
           ${rigMuscle(elR, shR, 4.2, 5.4, 5, -1, limb, dur)}
           ${rigHead([[140, 56], [140, 24]], body, 1, dur)}
-          ${rigMuscle([[140, 70], [140, 38]], [[140, 112], [140, 80]], 18, 15, 11, 0, hot, dur)}
-          ${rigMuscle([[132, 112], [132, 80]], [[130, 140], [130, 114]], 6.5, 6.8, 4.2, 0, body, dur)}
-          ${rigMuscle([[148, 112], [148, 80]], [[150, 140], [150, 114]], 6.5, 6.8, 4.2, 0, body, dur)}
+          ${rigMuscle([[140, 72], [140, 40]], [[140, 122], [140, 90]], 19, 15, 11, 0, hot, dur)}
+          ${rigMuscle([[132, 122], [132, 90]], [[130, 166], [130, 134]], 7, 6.8, 4.2, 0, body, dur)}
+          ${rigMuscle([[148, 122], [148, 90]], [[150, 166], [150, 134]], 7, 6.8, 4.2, 0, body, dur)}
         </svg>`;
     }
 
     if (demo === 'row') {
-      const sh = [[104, 64], [104, 64]];
-      const el = [[102, 92], [126, 60]];
-      const wr = [[104, 118], [122, 86]];
+      const sh = [[104, 76], [104, 76]];
+      const el = [[102, 108], [128, 72]];
+      const wr = [[104, 140], [124, 104]];
       return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
+        <svg class="demo-svg" viewBox="0 0 280 184">
           ${studioDefs(uid)}
-          ${rigHead([[84, 52], [84, 52]], body, -1, dur)}
-          ${rigMuscle([[94, 60], [94, 60]], [[156, 84], [156, 84]], 10, 11, 8.5, 1, hot, dur)}
-          ${rigMuscle([[154, 84], [154, 84]], [[146, 114], [146, 114]], 7.2, 7.6, 5.2, 1, body, dur)}
-          ${rigMuscle([[146, 114], [146, 114]], [[156, 139], [156, 139]], 5.2, 5.8, 4, 1, body, dur)}
-          ${rigShoe([[156, 139], [156, 139]], -1, dur)}
+          ${rigHead([[84, 62], [84, 62]], body, -1, dur)}
+          ${rigMuscle([[94, 74], [94, 74]], [[156, 102], [156, 102]], 10, 11, 8.5, 1, hot, dur)}
+          ${rigMuscle([[154, 102], [154, 102]], [[146, 136], [146, 136]], 7.8, 7.6, 5, 1, body, dur)}
+          ${rigMuscle([[146, 136], [146, 136]], [[156, 169], [156, 169]], 5, 5.8, 3.8, 1, body, dur)}
+          ${rigShoe([[156, 169], [156, 169]], -1, dur)}
           ${rigMuscle(sh, el, 5.2, 6, 4.2, -1, limb, dur)}
           ${rigMuscle(el, wr, 4.2, 4.6, 3.2, 1, limb, dur)}
-          ${rigPlate(wr, 12, dur)}
+          ${rigPlate(wr, 12.5, dur)}
         </svg>`;
     }
 
     if (demo === 'crunch') {
-      const hd = [[108, 36], [106, 78]];
-      const sh = [[116, 52], [116, 86]];
-      const hp = [[132, 102], [132, 102]];
-      const wr = [[104, 40], [104, 84]];
+      const hd = [[108, 48], [104, 96]];
+      const sh = [[116, 66], [116, 106]];
+      const hp = [[134, 124], [134, 124]];
+      const wr = [[104, 52], [102, 102]];
       return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
+        <svg class="demo-svg" viewBox="0 0 280 184">
           ${studioDefs(uid)}
-          <line x1="84" y1="12" x2="84" y2="144" stroke="${frame}" stroke-width="6"/>
-          ${rigMuscle([[132, 102], [132, 102]], [[162, 134], [162, 134]], 7.5, 7.5, 5.5, 1, body, dur)}
-          ${rigMuscle([[162, 134], [162, 134]], [[196, 138], [196, 138]], 5.5, 5.8, 4, 1, body, dur)}
-          ${rigLine([[86, 18], [86, 18]], wr, '#62626d', 2, dur)}
+          <line x1="82" y1="10" x2="82" y2="174" stroke="${frame}" stroke-width="6"/>
+          ${rigMuscle([[134, 124], [134, 124]], [[166, 158], [166, 158]], 8, 7.5, 5.2, 1, body, dur)}
+          ${rigMuscle([[166, 158], [166, 158]], [[198, 168], [198, 168]], 5.2, 5.8, 3.8, 1, body, dur)}
+          ${rigLine([[84, 14], [84, 14]], wr, '#62626d', 2, dur)}
           ${rigMuscle(sh, hp, 9.5, 10.5, 8.5, 1, hot, dur)}
           ${rigHead(hd, body, -1, dur)}
           ${rigMuscle(sh, wr, 4.5, 5, 3.4, 1, limb, dur)}
@@ -1604,153 +1528,163 @@ window.FitAtlas = (function () {
     }
 
     if (demo === 'legraise') {
-      const hp = [[134, 86], [134, 78]];
-      const kn = [[134, 114], [98, 72]];
-      const an = [[134, 140], [74, 68]];
+      const hp = [[134, 98], [134, 90]];
+      const kn = [[134, 132], [96, 84]];
+      const an = [[134, 166], [68, 80]];
       return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
+        <svg class="demo-svg" viewBox="0 0 280 184">
           ${studioDefs(uid)}
           <line x1="92" y1="14" x2="176" y2="14" stroke="${steel}" stroke-width="4.5" stroke-linecap="round"/>
-          ${rigMuscle([[134, 14], [134, 14]], [[134, 42], [134, 42]], 4, 4.8, 4.5, 1, limb, dur)}
-          ${rigHead([[134, 30], [134, 30]], body, -1, dur)}
-          ${rigMuscle([[134, 42], [134, 42]], [[134, 84], [134, 84]], 10, 9.5, 8.5, 0, hot, dur)}
-          ${rigMuscle(hp, kn, 7.2, 7.5, 5, 1, limb, dur)}
-          ${rigMuscle(kn, an, 5, 5.6, 3.6, 1, limb, dur)}
+          ${rigMuscle([[134, 14], [134, 14]], [[134, 48], [134, 48]], 4, 4.6, 4.2, 1, limb, dur)}
+          ${rigHead([[134, 34], [134, 34]], body, -1, dur)}
+          ${rigMuscle([[134, 48], [134, 48]], [[134, 96], [134, 96]], 10, 9.5, 8.5, 0, hot, dur)}
+          ${rigMuscle(hp, kn, 7.5, 7.4, 4.8, 1, limb, dur)}
+          ${rigMuscle(kn, an, 4.8, 5.4, 3.4, 1, limb, dur)}
         </svg>`;
     }
 
     if (demo === 'plank') {
       return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
+        <svg class="demo-svg" viewBox="0 0 280 184">
           ${studioDefs(uid)}
-          ${rigHead([[64, 84], [64, 84]], body, -1, dur)}
-          ${rigMuscle([[76, 88], [76, 88]], [[158, 96], [158, 96]], 9.5, 9, 8, 0, body, dur)}
-          ${rigMuscle([[158, 96], [158, 96]], [[214, 114], [214, 114]], 7.5, 7, 4.5, 0, body, dur)}
-          <rect x="96" y="87" width="46" height="14" rx="7" fill="${hot}" class="anim-pulse"/>
-          <polyline points="80,92 78,116 98,116" fill="none" stroke="${limb}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-          ${rigShoe([[214, 139], [214, 139]], -1, dur)}
-        </svg>`;
-    }
-
-    if (demo === 'squat') {
-      const hd = [[140, 26], [132, 60]];
-      const sh = [[138, 40], [128, 72]];
-      const hp = [[138, 82], [158, 104]];
-      const kn = [[138, 112], [116, 104]];
-      const an = [[138, 139], [138, 139]];
-      return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
-          ${studioDefs(uid)}
-          <line x1="138" y1="36" x2="128" y2="70" stroke="rgba(255,59,78,0.42)" stroke-width="2" stroke-dasharray="3 4"/>
-          ${rigMuscle(hp, kn, 8, 8.8, 5.5, 1, hot, dur)}
-          ${rigMuscle(kn, an, 5.5, 6.2, 4, 1, limb, dur)}
-          ${rigShoe(an, -1, dur)}
-          ${rigMuscle(sh, hp, 9.5, 9, 8, 1, body, dur)}
-          ${rigHead(hd, body, -1, dur)}
-          ${rigPlate(sh, 11.5, dur)}
+          ${rigHead([[62, 108], [62, 108]], body, -1, dur)}
+          ${rigMuscle([[74, 114], [74, 114]], [[158, 124], [158, 124]], 9.5, 9, 8, 0, body, dur)}
+          ${rigMuscle([[158, 124], [158, 124]], [[218, 146], [218, 146]], 7.5, 7, 4.4, 0, body, dur)}
+          <rect x="96" y="114" width="46" height="12" rx="6" fill="${hot}" class="anim-pulse"/>
+          <polyline points="78,118 76,144 98,144" fill="none" stroke="${limb}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          ${rigShoe([[218, 169], [218, 169]], -1, dur)}
         </svg>`;
     }
 
     if (demo === 'lunge') {
-      const hd = [[136, 26], [136, 56]];
-      const sh = [[136, 40], [136, 70]];
-      const hp = [[136, 82], [136, 106]];
-      const knF = [[110, 110], [92, 106]];
-      const anF = [[102, 139], [98, 139]];
-      const knB = [[162, 112], [158, 134]];
-      const anB = [[176, 124], [184, 124]];
+      const hd = [[136, 30], [136, 62]];
+      const sh = [[136, 46], [136, 78]];
+      const hp = [[136, 94], [136, 122]];
+      const knF = [[110, 130], [88, 126]];
+      const anF = [[98, 169], [94, 169]];
+      const knB = [[164, 134], [160, 158]];
+      const anB = [[182, 148], [190, 148]];
       return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
+        <svg class="demo-svg" viewBox="0 0 280 184">
           ${studioDefs(uid)}
-          <rect x="172" y="122" width="44" height="22" rx="5" fill="${bench}" stroke="#3a3a44" stroke-width="1"/>
-          ${rigMuscle(hp, knB, 7, 7, 5, 1, '#52525b', dur)}
-          ${rigMuscle(knB, anB, 5, 5.4, 3.8, 1, '#52525b', dur)}
-          ${rigMuscle(hp, knF, 7.8, 8.6, 5.4, 1, hot, dur)}
-          ${rigMuscle(knF, anF, 5.4, 6, 4, 1, limb, dur)}
+          <rect x="176" y="146" width="46" height="28" rx="5" fill="${bench}" stroke="#3a3a44" stroke-width="1"/>
+          ${rigMuscle(hp, knB, 7, 7, 4.8, 1, '#52525b', dur)}
+          ${rigMuscle(knB, anB, 4.8, 5.2, 3.6, 1, '#52525b', dur)}
+          ${rigMuscle(hp, knF, 7.8, 8.6, 5.2, 1, hot, dur)}
+          ${rigMuscle(knF, anF, 5.2, 5.8, 3.8, 1, limb, dur)}
           ${rigShoe(anF, -1, dur)}
-          ${rigMuscle(sh, hp, 9.2, 8.8, 7.8, 1, body, dur)}
+          ${rigMuscle(sh, hp, 9.5, 8.8, 7.8, 1, body, dur)}
           ${rigHead(hd, body, -1, dur)}
-          ${rigJoint(hp, 6.5, '#ff3b4e', dur)}
         </svg>`;
     }
 
     if (demo === 'rdl') {
-      const hd = [[132, 28], [80, 56]];
-      const sh = [[132, 44], [92, 62]];
-      const hp = [[138, 86], [156, 88]];
-      const kn = [[136, 114], [138, 114]];
-      const an = [[134, 139], [134, 139]];
-      const wr = [[126, 92], [110, 114]];
+      const hd = [[132, 32], [78, 66]];
+      const sh = [[132, 50], [92, 74]];
+      const hp = [[138, 98], [158, 100]];
+      const kn = [[136, 134], [138, 134]];
+      const an = [[134, 169], [134, 169]];
+      const wr = [[126, 108], [108, 134]];
       return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
+        <svg class="demo-svg" viewBox="0 0 280 184">
           ${studioDefs(uid)}
-          ${rigMuscle(hp, kn, 7.8, 8.6, 5.4, -1, hot, dur)}
-          ${rigMuscle(kn, an, 5.4, 6, 4, 1, limb, dur)}
+          ${rigMuscle(hp, kn, 8, 8.8, 5.2, -1, hot, dur)}
+          ${rigMuscle(kn, an, 5.2, 5.8, 3.8, 1, limb, dur)}
           ${rigShoe(an, -1, dur)}
-          ${rigMuscle(sh, hp, 9.5, 9, 8, 1, body, dur)}
+          ${rigMuscle(sh, hp, 9.8, 9, 8, 1, body, dur)}
           ${rigHead(hd, body, -1, dur)}
           ${rigMuscle(sh, wr, 4.6, 5, 3.4, 1, limb, dur)}
-          ${rigPlate(wr, 12, dur)}
+          ${rigPlate(wr, 12.5, dur)}
         </svg>`;
     }
 
     if (demo === 'deadlift') {
-      const hd = [[132, 64], [134, 28]];
-      const sh = [[130, 74], [134, 42]];
-      const hp = [[156, 96], [136, 86]];
-      const kn = [[120, 108], [134, 114]];
-      const an = [[134, 139], [134, 139]];
-      const wr = [[126, 128], [132, 92]];
+      const hd = [[132, 76], [134, 32]];
+      const sh = [[130, 88], [134, 48]];
+      const hp = [[158, 112], [136, 98]];
+      const kn = [[120, 128], [134, 134]];
+      const an = [[134, 169], [134, 169]];
+      const wr = [[126, 154], [132, 108]];
       return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
+        <svg class="demo-svg" viewBox="0 0 280 184">
           ${studioDefs(uid)}
-          ${rigMuscle(hp, kn, 7.8, 8.4, 5.4, 1, body, dur)}
-          ${rigMuscle(kn, an, 5.4, 6, 4, 1, limb, dur)}
+          ${rigMuscle(hp, kn, 8, 8.6, 5.2, 1, body, dur)}
+          ${rigMuscle(kn, an, 5.2, 5.8, 3.8, 1, limb, dur)}
           ${rigShoe(an, -1, dur)}
-          ${rigMuscle(sh, hp, 9.8, 9.2, 8.2, 1, hot, dur)}
+          ${rigMuscle(sh, hp, 10, 9.2, 8.2, 1, hot, dur)}
           ${rigHead(hd, body, -1, dur)}
           ${rigMuscle(sh, wr, 4.8, 5, 3.4, 1, limb, dur)}
-          ${rigPlate(wr, 13.5, dur)}
+          ${rigPlate(wr, 14, dur)}
         </svg>`;
     }
 
     if (demo === 'hipthrust') {
-      const hd = [[74, 58], [76, 62]];
-      const sh = [[82, 74], [84, 74]];
-      const hp = [[136, 114], [140, 78]];
-      const kn = [[178, 88], [182, 78]];
-      const an = [[182, 139], [182, 139]];
+      const hd = [[72, 78], [74, 82]];
+      const sh = [[82, 96], [84, 96]];
+      const hp = [[136, 142], [140, 100]];
+      const kn = [[180, 114], [184, 100]];
+      const an = [[184, 169], [184, 169]];
       return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
+        <svg class="demo-svg" viewBox="0 0 280 184">
           ${studioDefs(uid)}
-          <rect x="42" y="76" width="44" height="68" rx="5" fill="${bench}" stroke="#3a3a44" stroke-width="1"/>
-          ${rigMuscle(hp, kn, 7.6, 8.2, 5.2, 1, body, dur)}
-          ${rigMuscle(kn, an, 5.2, 5.8, 4, 1, limb, dur)}
+          <rect x="42" y="98" width="44" height="76" rx="5" fill="${bench}" stroke="#3a3a44" stroke-width="1"/>
+          ${rigMuscle(hp, kn, 7.8, 8.4, 5.2, 1, body, dur)}
+          ${rigMuscle(kn, an, 5.2, 5.8, 3.8, 1, limb, dur)}
           ${rigShoe(an, 1, dur)}
-          ${rigMuscle(sh, hp, 9.5, 9, 8.2, 1, hot, dur)}
+          ${rigMuscle(sh, hp, 9.8, 9, 8.2, 1, hot, dur)}
           ${rigHead(hd, body, 1, dur)}
-          ${rigPlate(hp, 12, dur)}
+          ${rigPlate(hp, 12.5, dur)}
         </svg>`;
     }
 
     if (demo === 'calf') {
-      const hd = [[140, 32], [140, 18]];
-      const sh = [[140, 46], [140, 32]];
-      const hp = [[140, 88], [140, 74]];
-      const kn = [[140, 112], [140, 98]];
-      const an = [[140, 134], [140, 116]];
+      const hd = [[140, 38], [140, 22]];
+      const sh = [[140, 56], [140, 40]];
+      const hp = [[140, 104], [140, 88]];
+      const kn = [[140, 134], [140, 118]];
+      const an = [[140, 162], [140, 144]];
       return `
-        <svg class="demo-svg" viewBox="0 0 280 156">
+        <svg class="demo-svg" viewBox="0 0 280 184">
           ${studioDefs(uid)}
-          <rect x="92" y="128" width="96" height="16" rx="4" fill="${bench}" stroke="#3a3a44" stroke-width="1"/>
-          ${rigMuscle(hp, kn, 7.6, 8.2, 5.4, 1, body, dur)}
-          ${rigMuscle(kn, an, 5.4, 7.4, 3.8, -1, hot, dur)}
+          <rect x="92" y="156" width="96" height="18" rx="4" fill="${bench}" stroke="#3a3a44" stroke-width="1"/>
+          ${rigMuscle(hp, kn, 7.8, 8.2, 5.2, 1, body, dur)}
+          ${rigMuscle(kn, an, 5.2, 7.4, 3.6, -1, hot, dur)}
           ${rigMuscle(sh, hp, 10, 9.5, 8.5, 0, body, dur)}
           ${rigHead(hd, body, 1, dur)}
         </svg>`;
     }
 
-    return renderDemoSvg('bench', opts);
+    return renderDemoSvg('incline', opts);
+  }
+
+  function hasPhotoPlate(demo) {
+    return Boolean(PHOTO_PLATES[demo]);
+  }
+
+  function renderDemoStage(demo, opts = {}) {
+    const photo = PHOTO_PLATES[demo];
+    if (photo) {
+      const mode = opts.mode || 'play1';
+      const dur = opts.dur || '2.3s';
+      return `
+        <div class="demo-photo-stage mode-${mode}" style="--phase-dur:${dur};">
+          <img class="demo-photo-img" src="${photo}" alt="Technika wykonania 1:1">
+          <div class="demo-photo-veil left"></div>
+          <div class="demo-photo-veil right"></div>
+          <span class="demo-photo-tag left">01 START</span>
+          <span class="demo-photo-tag right">02 SZCZYT</span>
+        </div>
+      `;
+    }
+    return renderDemoSvg(demo, opts);
+  }
+
+  function renderDemoThumb(demo) {
+    const photo = PHOTO_PLATES[demo];
+    if (photo) {
+      return `<img class="atlas-thumb-img" src="${photo}" alt="" loading="lazy">`;
+    }
+    return renderDemoSvg(demo, { uidSuffix: '_th' });
   }
 
   function getMuscle(id) {
@@ -1770,8 +1704,12 @@ window.FitAtlas = (function () {
     EXERCISES,
     renderMannequin,
     renderDemoSvg,
+    renderDemoStage,
+    renderDemoThumb,
+    hasPhotoPlate,
     getMuscle,
     getExercises,
     getAllExercises
   };
 })();
+

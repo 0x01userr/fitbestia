@@ -1821,11 +1821,36 @@ input:focus, select:focus, textarea:focus {
   max-width: 520px;
   max-height: 90dvh;
   overflow-y: auto;
-  background: linear-gradient(180deg, #161b28 0%, #0e1119 100%);
+  background: var(--bg-card);
   border-top-left-radius: 24px;
   border-top-right-radius: 24px;
   border: 1px solid var(--border-strong);
   padding: 12px 16px calc(24px + var(--safe-bottom));
+}
+
+#modalContent > .section-head:first-child,
+#modalContent > h2:first-child {
+  padding-right: 42px;
+}
+
+.detail-section {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.step-item {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--muted);
+}
+
+.step-item strong {
+  color: var(--text);
 }
 
 .modal-handle {
@@ -2099,7 +2124,7 @@ input:focus, select:focus, textarea:focus {
   width: 84px;
   height: 56px;
   border-radius: 12px;
-  background: #0d0d10;
+  background: #0a0a0d;
   border: 1px solid var(--border);
   display: grid;
   place-items: center;
@@ -2109,8 +2134,87 @@ input:focus, select:focus, textarea:focus {
 
 .atlas-ex-thumb .demo-svg {
   width: 82px;
-  height: 52px;
+  height: 54px;
 }
+
+.atlas-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 82% center;
+  display: block;
+}
+
+.demo-photo-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0a0a0d;
+  border: 1px solid var(--border);
+}
+
+.demo-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.demo-photo-veil {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: rgba(9, 9, 11, 0.56);
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.demo-photo-veil.left { left: 0; }
+.demo-photo-veil.right { right: 0; }
+
+.demo-photo-stage.mode-play1 .demo-photo-veil.left,
+.demo-photo-stage.mode-slow .demo-photo-veil.left {
+  animation: veilLeft var(--phase-dur, 2.3s) ease-in-out infinite;
+}
+
+.demo-photo-stage.mode-play1 .demo-photo-veil.right,
+.demo-photo-stage.mode-slow .demo-photo-veil.right {
+  animation: veilRight var(--phase-dur, 2.3s) ease-in-out infinite;
+}
+
+.demo-photo-stage.mode-start .demo-photo-veil.left { opacity: 0; }
+.demo-photo-stage.mode-start .demo-photo-veil.right { opacity: 1; }
+.demo-photo-stage.mode-peak .demo-photo-veil.left { opacity: 1; }
+.demo-photo-stage.mode-peak .demo-photo-veil.right { opacity: 0; }
+
+@keyframes veilLeft {
+  0%, 100% { opacity: 0; }
+  42%, 58% { opacity: 1; }
+}
+
+@keyframes veilRight {
+  0%, 100% { opacity: 1; }
+  42%, 58% { opacity: 0; }
+}
+
+.demo-photo-tag {
+  position: absolute;
+  bottom: 7px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(9, 9, 11, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+}
+
+.demo-photo-tag.left { left: 8px; }
+.demo-photo-tag.right { right: 8px; border-color: rgba(255, 59, 78, 0.45); color: #ff8a95; }
 
 .atlas-ex-info {
   flex: 1;
