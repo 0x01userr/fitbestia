@@ -1,0 +1,27 @@
+{
+  "name": "FitBestia — Kalorie, Makro i Skaner",
+  "short_name": "FitBestia",
+  "description": "Aplikacja na iPhone i Android do obliczania kalorii, liczenia dokładnego makro, skanowania kodów kreskowych i QR oraz gotowych posiłków z przepisami.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07080C",
+  "theme_color": "#07080C",
+  "lang": "pl",
+  "categories": ["health", "fitness", "food"],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

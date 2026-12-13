@@ -1,0 +1,321 @@
+﻿window.FitStorage = (function () {
+  const KEYS = {
+    TOKEN: 'fb_auth_token',
+    USER: 'fb_auth_user',
+    PROFILE: 'fb_profile',
+    DIARY: 'fb_diary_v1',
+    WATER: 'fb_water_v1',
+    WEIGHT: 'fb_weight_v1',
+    WORKOUTS: 'fb_workouts_v1',
+    STEPS: 'fb_steps_v1',
+    SUPPLEMENTS: 'fb_supplements_v1',
+    SUPP_LIST: 'fb_supp_list_v1',
+    MEASUREMENTS: 'fb_measurements_v1',
+    WEEKLY_PLAN: 'fb_weekly_plan_v1',
+    SCAN_HISTORY: 'fb_scan_history_v1',
+    CUSTOM_MEALS: 'fb_custom_meals_v1',
+    CUSTOM_FOODS: 'fb_custom_foods_v1',
+    FAVORITE_MEALS: 'fb_fav_meals_v1',
+    RECENT_FOODS: 'fb_recent_foods_v1',
+    SHOPPING: 'fb_shopping_v1',
+    ONBOARDED: 'fb_onboarded_v1'
+  };
+
+  const DEFAULT_PROFILE = {
+    gender: 'male',
+    age: 25,
+    height_cm: 178,
+    weight_kg: 78,
+    target_weight_kg: 74,
+    activity_level: 1.55,
+    goal_type: 'cut',
+    weekly_rate_kg: 0.5,
+    protein_per_kg: 2.0,
+    fat_percent: 28,
+    meals_per_day: 4,
+    eat_back_workouts: true,
+    steps_target: 8000,
+    bmr_kcal: 1760,
+    tdee_kcal: 2728,
+    target_kcal: 2228,
+    target_protein_g: 156,
+    target_carbs_g: 245,
+    target_fat_g: 69,
+    target_fiber_g: 30,
+    target_water_ml: 2730
+  };
+
+  const DEFAULT_SUPPLEMENTS = [
+    { id: 'creatine', name: 'Kreatyna 5g' },
+    { id: 'vitd', name: 'Witamina D3 + K2' },
+    { id: 'omega3', name: 'Omega-3 (EPA/DHA)' },
+    { id: 'magnesium', name: 'Magnez + B6' }
+  ];
+
+  function readJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function writeJson(key, val) {
+    localStorage.setItem(key, JSON.stringify(val));
+  }
+
+  return {
+    isOnboarded() {
+      return localStorage.getItem(KEYS.ONBOARDED) === '1';
+    },
+    setOnboarded() {
+      localStorage.setItem(KEYS.ONBOARDED, '1');
+    },
+    getToken() {
+      return localStorage.getItem(KEYS.TOKEN) || '';
+    },
+    setAuth(token, user) {
+      if (token) {
+        localStorage.setItem(KEYS.TOKEN, token);
+        writeJson(KEYS.USER, user);
+      } else {
+        localStorage.removeItem(KEYS.TOKEN);
+        localStorage.removeItem(KEYS.USER);
+      }
+    },
+    getUser() {
+      return readJson(KEYS.USER, null);
+    },
+    getProfile() {
+      return { ...DEFAULT_PROFILE, ...readJson(KEYS.PROFILE, {}) };
+    },
+    saveProfile(profile) {
+      writeJson(KEYS.PROFILE, { ...DEFAULT_PROFILE, ...profile });
+    },
+    getDiaryByDate(date) {
+      const all = readJson(KEYS.DIARY, {});
+      return Array.isArray(all[date]) ? all[date] : [];
+    },
+    saveDiaryByDate(date, entries) {
+      const all = readJson(KEYS.DIARY, {});
+      all[date] = entries;
+      writeJson(KEYS.DIARY, all);
+    },
+    getAllDiary() {
+      return readJson(KEYS.DIARY, {});
+    },
+    getWaterByDate(date) {
+      const all = readJson(KEYS.WATER, {});
+      return Number(all[date] || 0);
+    },
+    saveWaterByDate(date, ml) {
+      const all = readJson(KEYS.WATER, {});
+      all[date] = Math.max(0, Math.round(ml));
+      writeJson(KEYS.WATER, all);
+      return all[date];
+    },
+    getWorkoutsByDate(date) {
+      const all = readJson(KEYS.WORKOUTS, {});
+      return Array.isArray(all[date]) ? all[date] : [];
+    },
+    saveWorkoutsByDate(date, list) {
+      const all = readJson(KEYS.WORKOUTS, {});
+      all[date] = list;
+      writeJson(KEYS.WORKOUTS, all);
+      return list;
+    },
+    getStepsByDate(date) {
+      const all = readJson(KEYS.STEPS, {});
+      return Number(all[date] || 0);
+    },
+    saveStepsByDate(date, steps) {
+      const all = readJson(KEYS.STEPS, {});
+      all[date] = Math.max(0, Math.round(steps));
+      writeJson(KEYS.STEPS, all);
+      return all[date];
+    },
+    getSupplementCatalog() {
+      return readJson(KEYS.SUPP_LIST, DEFAULT_SUPPLEMENTS);
+    },
+    saveSupplementCatalog(list) {
+      writeJson(KEYS.SUPP_LIST, list);
+    },
+    getSupplementsByDate(date) {
+      const all = readJson(KEYS.SUPPLEMENTS, {});
+      return Array.isArray(all[date]) ? all[date] : [];
+    },
+    toggleSupplementForDate(date, id) {
+      const all = readJson(KEYS.SUPPLEMENTS, {});
+      const list = Array.isArray(all[date]) ? all[date] : [];
+      const exists = list.includes(id);
+      all[date] = exists ? list.filter((x) => x !== id) : [...list, id];
+      writeJson(KEYS.SUPPLEMENTS, all);
+      return all[date];
+    },
+    getWeights() {
+      return readJson(KEYS.WEIGHT, []);
+    },
+    saveWeight(date, weightKg, note = '') {
+      const list = readJson(KEYS.WEIGHT, []);
+      const idx = list.findIndex((item) => item.log_date === date);
+      const record = { log_date: date, weight_kg: Number(weightKg), note };
+      if (idx >= 0) list[idx] = record;
+      else list.push(record);
+      list.sort((a, b) => a.log_date.localeCompare(b.log_date));
+      writeJson(KEYS.WEIGHT, list);
+      return list;
+    },
+    getMeasurements() {
+      return readJson(KEYS.MEASUREMENTS, []);
+    },
+    saveMeasurement(record) {
+      const list = readJson(KEYS.MEASUREMENTS, []);
+      const idx = list.findIndex((m) => m.date === record.date);
+      if (idx >= 0) list[idx] = record;
+      else list.push(record);
+      list.sort((a, b) => a.date.localeCompare(b.date));
+      writeJson(KEYS.MEASUREMENTS, list);
+      return list;
+    },
+    getWeeklyPlan() {
+      return readJson(KEYS.WEEKLY_PLAN, null);
+    },
+    saveWeeklyPlan(plan) {
+      writeJson(KEYS.WEEKLY_PLAN, plan);
+    },
+    getScanHistory() {
+      return readJson(KEYS.SCAN_HISTORY, []);
+    },
+    addScanHistory(food) {
+      const list = readJson(KEYS.SCAN_HISTORY, []);
+      const filtered = list.filter((x) => x.barcode !== food.barcode || x.name !== food.name);
+      filtered.unshift({ ...food, scannedAt: new Date().toISOString() });
+      writeJson(KEYS.SCAN_HISTORY, filtered.slice(0, 20));
+    },
+    getCustomMeals() {
+      return readJson(KEYS.CUSTOM_MEALS, []);
+    },
+    saveCustomMeals(meals) {
+      writeJson(KEYS.CUSTOM_MEALS, meals);
+    },
+    getCustomFoods() {
+      return readJson(KEYS.CUSTOM_FOODS, []);
+    },
+    saveCustomFood(food) {
+      const list = readJson(KEYS.CUSTOM_FOODS, []);
+      const idx = list.findIndex((f) => (f.barcode && f.barcode === food.barcode) || f.name === food.name);
+      if (idx >= 0) list[idx] = food;
+      else list.unshift(food);
+      writeJson(KEYS.CUSTOM_FOODS, list.slice(0, 150));
+    },
+    deleteCustomFood(idx) {
+      const list = readJson(KEYS.CUSTOM_FOODS, []);
+      list.splice(idx, 1);
+      writeJson(KEYS.CUSTOM_FOODS, list);
+      return list;
+    },
+    getFavoriteMeals() {
+      return readJson(KEYS.FAVORITE_MEALS, []);
+    },
+    toggleFavoriteMeal(slug) {
+      const favs = readJson(KEYS.FAVORITE_MEALS, []);
+      const exists = favs.includes(slug);
+      const next = exists ? favs.filter((s) => s !== slug) : [slug, ...favs];
+      writeJson(KEYS.FAVORITE_MEALS, next);
+      return !exists;
+    },
+    getRecentFoods() {
+      return readJson(KEYS.RECENT_FOODS, []);
+    },
+    addRecentFood(entry) {
+      const list = readJson(KEYS.RECENT_FOODS, []);
+      const g = Math.max(1, Number(entry.grams || 100));
+      const factor = 100 / g;
+      const snapshot = {
+        barcode: entry.barcode || '',
+        name: entry.name,
+        brand: entry.brand || '',
+        kcal_100g: Math.round(Number(entry.kcal || 0) * factor * 10) / 10,
+        protein_100g: Math.round(Number(entry.protein_g || 0) * factor * 10) / 10,
+        carbs_100g: Math.round(Number(entry.carbs_g || 0) * factor * 10) / 10,
+        sugar_100g: Math.round(Number(entry.sugar_g || 0) * factor * 10) / 10,
+        fat_100g: Math.round(Number(entry.fat_g || 0) * factor * 10) / 10,
+        fiber_100g: Math.round(Number(entry.fiber_g || 0) * factor * 10) / 10,
+        salt_100g: Math.round(Number(entry.salt_g || 0) * factor * 100) / 100,
+        serving_g: g
+      };
+      const filtered = list.filter((x) => x.name !== snapshot.name);
+      filtered.unshift(snapshot);
+      writeJson(KEYS.RECENT_FOODS, filtered.slice(0, 15));
+    },
+    getShoppingList() {
+      return readJson(KEYS.SHOPPING, []);
+    },
+    saveShoppingList(items) {
+      writeJson(KEYS.SHOPPING, items);
+      return items;
+    },
+    addShoppingItems(newItems) {
+      const list = readJson(KEYS.SHOPPING, []);
+      newItems.forEach((item) => {
+        const unit = item.unit || 'g';
+        const existing = list.find(
+          (x) => !x.done && x.name.toLowerCase() === item.name.toLowerCase() && x.unit === unit
+        );
+        if (existing) {
+          existing.grams = Math.round((Number(existing.grams || 0) + Number(item.grams || 0)) * 10) / 10;
+        } else {
+          list.push({
+            id: Date.now() + Math.random(),
+            name: item.name,
+            grams: Number(item.grams || 0),
+            unit,
+            done: false
+          });
+        }
+      });
+      writeJson(KEYS.SHOPPING, list);
+      return list;
+    },
+    exportAll() {
+      return {
+        app: 'FitBestia',
+        exportedAt: new Date().toISOString(),
+        profile: this.getProfile(),
+        diary: this.getAllDiary(),
+        water: readJson(KEYS.WATER, {}),
+        workouts: readJson(KEYS.WORKOUTS, {}),
+        steps: readJson(KEYS.STEPS, {}),
+        supplements: readJson(KEYS.SUPPLEMENTS, {}),
+        supplementCatalog: this.getSupplementCatalog(),
+        weights: this.getWeights(),
+        measurements: this.getMeasurements(),
+        weeklyPlan: this.getWeeklyPlan(),
+        customMeals: this.getCustomMeals(),
+        customFoods: this.getCustomFoods(),
+        favorites: this.getFavoriteMeals(),
+        shopping: this.getShoppingList()
+      };
+    },
+    importAll(data) {
+      if (!data || data.app !== 'FitBestia') {
+        throw new Error('Nieprawidłowy plik kopii zapasowej FitBestia.');
+      }
+      if (data.profile) this.saveProfile(data.profile);
+      if (data.diary) writeJson(KEYS.DIARY, data.diary);
+      if (data.water) writeJson(KEYS.WATER, data.water);
+      if (data.workouts) writeJson(KEYS.WORKOUTS, data.workouts);
+      if (data.steps) writeJson(KEYS.STEPS, data.steps);
+      if (data.supplements) writeJson(KEYS.SUPPLEMENTS, data.supplements);
+      if (data.supplementCatalog) writeJson(KEYS.SUPP_LIST, data.supplementCatalog);
+      if (data.weights) writeJson(KEYS.WEIGHT, data.weights);
+      if (data.measurements) writeJson(KEYS.MEASUREMENTS, data.measurements);
+      if (data.weeklyPlan) writeJson(KEYS.WEEKLY_PLAN, data.weeklyPlan);
+      if (data.customMeals) writeJson(KEYS.CUSTOM_MEALS, data.customMeals);
+      if (data.customFoods) writeJson(KEYS.CUSTOM_FOODS, data.customFoods);
+      if (data.favorites) writeJson(KEYS.FAVORITE_MEALS, data.favorites);
+      if (data.shopping) writeJson(KEYS.SHOPPING, data.shopping);
+    }
+  };
+})();

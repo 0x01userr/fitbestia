@@ -1,0 +1,749 @@
+﻿<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>FitBestia — Kalorie, Makro, Plan Kcal, Skaner QR & Posiłki</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#050608">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FitBestia">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/app.css">
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+
+        <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo-frame">
+          <img src="assets/img/logo.jpg" alt="FitBestia Logo" class="brand-logo-img">
+        </div>
+        <div>
+          <div class="brand-name">FIT<span class="bestia">BESTIA</span></div>
+          <div class="sync-row">
+            <span class="sync-dot" id="syncDot"></span>
+            <span id="syncBadge" class="sync-badge">Łączenie…</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="installBtn" class="pill-btn hidden" type="button" title="Zainstaluj na telefonie">
+          <span data-icon="download" data-icon-size="13"></span>
+          <span>Instaluj</span>
+        </button>
+        <button id="shoppingBtn" class="glass-icon-btn" type="button" title="Lista zakupów">
+          <span data-icon="cart" data-icon-size="16"></span>
+          <span id="shoppingCountBadge" class="cart-badge">0</span>
+        </button>
+        <button id="accountBtn" class="avatar-btn" type="button" aria-label="Profil i konto">
+          <span id="accountInitials">FB</span>
+        </button>
+      </div>
+    </header>
+
+        <main class="main-content">
+
+            <section id="tab-diary" class="tab-view active" aria-label="Dziennik kalorii">
+
+                <div class="card hero-cockpit">
+          <div class="cockpit-top">
+            <div class="date-pill">
+              <button id="prevDayBtn" class="date-arrow" type="button" aria-label="Poprzedni dzień">
+                <span data-icon="chevLeft" data-icon-size="15"></span>
+              </button>
+              <div class="date-center">
+                <input id="diaryDateInput" type="date" class="date-input" aria-label="Wybierz datę">
+                <span id="diaryDateLabel" class="date-label">Dzisiaj</span>
+              </div>
+              <button id="nextDayBtn" class="date-arrow" type="button" aria-label="Następny dzień">
+                <span data-icon="chevRight" data-icon-size="15"></span>
+              </button>
+            </div>
+
+            <div class="cockpit-badges">
+              <div class="telemetry-pill" title="Ocena dnia">
+                <span data-icon="trophy" data-icon-size="13" class="accent-brand"></span>
+                <strong id="dayScoreValue">0</strong><span class="muted-xs">/100</span>
+                <span id="dayScoreLabel" class="hidden"></span>
+              </div>
+              <div class="telemetry-pill" title="Passa dni">
+                <span data-icon="flame" data-icon-size="13" class="accent-brand"></span>
+                <strong id="streakValue">0 dni</strong>
+              </div>
+            </div>
+          </div>
+
+                    <div class="hero-gauge-area">
+            <div class="ring-wrap">
+              <div class="ring-ambient-glow"></div>
+              <svg class="kcal-ring" viewBox="0 0 160 160">
+                <defs>
+                  <linearGradient id="fbRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ff3b4e"/>
+                    <stop offset="100%" stop-color="#c81020"/>
+                  </linearGradient>
+                </defs>
+                <circle class="ring-ticks" cx="80" cy="80" r="74"></circle>
+                <circle class="ring-track" cx="80" cy="80" r="66"></circle>
+                <circle id="kcalRingProgress" class="ring-progress" cx="80" cy="80" r="66"></circle>
+              </svg>
+              <div class="ring-center">
+                <span id="kcalRemaining" class="ring-value">2228</span>
+                <span id="kcalRemainingLabel" class="ring-sub">kcal zostało</span>
+              </div>
+            </div>
+
+            <div class="hero-telemetry-grid">
+              <div class="telemetry-item">
+                <span class="telemetry-label">Budżet</span>
+                <strong id="kcalTargetDisplay" class="telemetry-val">2228 kcal</strong>
+              </div>
+              <div class="telemetry-item">
+                <span class="telemetry-label">Zjedzone</span>
+                <strong id="kcalEatenDisplay" class="telemetry-val accent-brand">0 kcal</strong>
+              </div>
+              <div class="telemetry-item">
+                <span class="telemetry-label">Spalone</span>
+                <strong id="kcalBurnedDisplay" class="telemetry-val emerald">0 kcal</strong>
+              </div>
+              <div class="telemetry-item">
+                <span class="telemetry-label">Rozkład</span>
+                <span id="macroRatioDisplay" class="telemetry-sub">B 0% · W 0% · T 0%</span>
+              </div>
+            </div>
+          </div>
+
+                    <div class="macro-grid">
+            <div class="macro-box protein-box">
+              <div class="macro-head">
+                <span class="macro-name">Białko</span>
+                <span id="proteinVal" class="macro-num">0 / 165 g</span>
+              </div>
+              <div class="bar-track"><div id="proteinBar" class="bar-fill protein"></div></div>
+            </div>
+            <div class="macro-box carbs-box">
+              <div class="macro-head">
+                <span class="macro-name">Węgle</span>
+                <span id="carbsVal" class="macro-num">0 / 225 g</span>
+              </div>
+              <div class="bar-track"><div id="carbsBar" class="bar-fill carbs"></div></div>
+            </div>
+            <div class="macro-box fat-box">
+              <div class="macro-head">
+                <span class="macro-name">Tłuszcze</span>
+                <span id="fatVal" class="macro-num">0 / 72 g</span>
+              </div>
+              <div class="bar-track"><div id="fatBar" class="bar-fill fat"></div></div>
+            </div>
+          </div>
+
+          <div class="micro-strip">
+            <span>Błonnik: <strong id="fiberVal">0</strong>/<span id="fiberTarget">30</span> g</span>
+            <span>Cukry: <strong id="sugarVal">0</strong> g</span>
+            <span>Sól: <strong id="saltVal">0</strong> g</span>
+          </div>
+
+                    <div class="cockpit-actions">
+            <button id="quickScanFromDiary" class="action-tile primary" type="button">
+              <span data-icon="scan" data-icon-size="16"></span>
+              <span>Skanuj</span>
+            </button>
+            <button id="quickWizardBtn" class="action-tile" type="button">
+              <span data-icon="bolt" data-icon-size="16"></span>
+              <span>Plan Kcal</span>
+            </button>
+            <button id="autoPlanFromDiary" class="action-tile" type="button">
+              <span data-icon="target" data-icon-size="16"></span>
+              <span>Jadłospis</span>
+            </button>
+            <button id="copyYesterdayBtn" class="action-tile" type="button">
+              <span data-icon="copy" data-icon-size="16"></span>
+              <span>Kopiuj</span>
+            </button>
+          </div>
+        </div>
+
+                <div class="bento-two">
+                    <div class="card bento-tile water-tile">
+            <div id="diaryWaterFill" class="bento-water-fill"></div>
+            <div class="bento-head">
+              <span class="ico-badge water" data-icon="droplet" data-icon-size="16"></span>
+              <span class="bento-title">Nawodnienie</span>
+            </div>
+            <div class="bento-metric">
+              <strong id="diaryWaterCurrent">0</strong>
+              <span class="muted-small">/ <span id="diaryWaterTarget">2700</span> ml</span>
+            </div>
+            <div class="bento-actions">
+              <button class="chip-btn" data-add-water="250" type="button">+250</button>
+              <button class="chip-btn" data-add-water="500" type="button">+500</button>
+            </div>
+          </div>
+
+                    <div class="card bento-tile activity-tile">
+            <div class="bento-head">
+              <span class="ico-badge brand" data-icon="dumbbell" data-icon-size="16"></span>
+              <span class="bento-title">Aktywność</span>
+            </div>
+            <div class="bento-metric">
+              <strong id="diaryStepsDisplay">0</strong>
+              <span class="muted-small">/ <span id="diaryStepsTarget">8000</span> kroków</span>
+            </div>
+            <div class="bento-actions">
+              <button id="addStepsBtn" class="chip-btn" type="button">+2k</button>
+              <button id="openWorkoutModalBtn" class="chip-btn brand-chip" type="button">+ Trening</button>
+            </div>
+          </div>
+        </div>
+
+                <div id="diaryWorkoutsList" class="workouts-compact-wrap"></div>
+
+                <div id="smartRecommendBtn" class="smart-fit-strip" role="button" tabindex="0">
+          <div class="ico-inline">
+            <span class="ico-badge brand" data-icon="sparkles" data-icon-size="17"></span>
+            <div>
+              <div class="card-title-sm">Co jeszcze zjeść dzisiaj?</div>
+              <div id="smartRecommendHint" class="muted-small">Dobierz posiłek lub przekąskę pod pozostałe makro</div>
+            </div>
+          </div>
+          <span data-icon="chevRight" data-icon-size="16" class="accent-brand"></span>
+        </div>
+
+                <div class="card compact-card">
+          <div class="section-head">
+            <h3>
+              <span data-icon="pill" data-icon-size="15" class="accent-brand"></span>
+              <span>Suplementacja</span>
+            </h3>
+            <button id="manageSuppBtn" class="ghost-link-btn" type="button">
+              <span data-icon="plus" data-icon-size="13"></span>
+              <span>Edytuj</span>
+            </button>
+          </div>
+          <div id="supplementsStrip" class="supp-grid"></div>
+        </div>
+
+                <div id="mealSlotsContainer" class="slots-list"></div>
+      </section>
+
+            <section id="tab-scanner" class="tab-view" aria-label="Skaner kodów kreskowych i QR">
+        <div class="card scanner-hero">
+          <div class="section-head">
+            <div>
+              <h2>
+                <span data-icon="scan" data-icon-size="19" class="accent-brand"></span>
+                <span>Skaner Kodów & QR</span>
+              </h2>
+              <p class="muted-small">Natychmiastowe odczytywanie etykiet EAN/UPC oraz kodów QR posiłków.</p>
+            </div>
+          </div>
+
+          <div class="scanner-viewfinder-idle">
+            <div class="reticle tl"></div>
+            <div class="reticle tr"></div>
+            <div class="reticle bl"></div>
+            <div class="reticle br"></div>
+            <div class="scanner-idle-inner">
+              <span class="ico-badge brand lg" data-icon="scan" data-icon-size="26"></span>
+              <div class="scanner-idle-title">Gotowy do skanowania</div>
+              <p class="muted-small">Obsługa iPhone Safari & Android Chrome (HTTPS)</p>
+              <button id="startScanBtn" class="btn-primary" type="button" style="margin-top:8px;">
+                <span data-icon="scan" data-icon-size="16"></span>
+                <span>Uruchom kamerę</span>
+              </button>
+              <button id="stopScanBtn" class="btn-secondary hidden" type="button" style="margin-top:8px;">
+                <span data-icon="stop" data-icon-size="15"></span>
+                <span>Zatrzymaj kamerę</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="qrReaderWrap" class="qr-reader-wrap hidden">
+            <div id="qrReader"></div>
+            <p class="scanner-hint">Skieruj aparat na kod kreskowy lub QR. Potwierdź dostęp do kamery.</p>
+          </div>
+
+          <div id="scannerNotice" class="notice-box hidden"></div>
+
+          <div class="divider-text">lub wyszukaj po numerze kodu</div>
+
+          <form id="manualBarcodeForm" class="inline-form">
+            <input id="manualBarcodeInput" type="text" inputmode="numeric" placeholder="Wpisz kod kreskowy np. 5900512320114" required>
+            <button class="btn-primary" type="submit">Szukaj</button>
+          </form>
+
+          <div class="sample-codes">
+            <span class="muted-small">Szybki test bazy:</span>
+            <div class="chips-row">
+              <button class="chip-btn" type="button" data-sample-code="5900512320114">Skyr naturalny</button>
+              <button class="chip-btn" type="button" data-sample-code="5900084201112">Płatki owsiane</button>
+              <button class="chip-btn brand-chip" type="button" data-sample-qr="fitbestia://meal/kurczak-teriyaki-ryz">
+                <span data-icon="qr" data-icon-size="12"></span>
+                <span>QR: Kurczak Teriyaki</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="scanResultCard" class="card hidden"></div>
+
+        <div class="card">
+          <h3>
+            <span data-icon="clock" data-icon-size="15" class="accent-brand"></span>
+            <span>Historia skanowania</span>
+          </h3>
+          <div id="scanHistoryList" class="recipe-steps" style="margin-top:8px;"></div>
+        </div>
+      </section>
+
+            <section id="tab-meals" class="tab-view" aria-label="Gotowe posiłki i plan tygodniowy">
+        <div class="segmented-bar">
+          <button id="mealsSubTabRecipes" class="seg-btn active" type="button">
+            <span data-icon="utensils" data-icon-size="15"></span>
+            <span>Przepisy (36+)</span>
+          </button>
+          <button id="mealsSubTabWeekPlan" class="seg-btn" type="button">
+            <span data-icon="calendar" data-icon-size="15"></span>
+            <span>Plan 7 dni</span>
+          </button>
+        </div>
+
+        <div id="mealsRecipesPane" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="meals-header">
+            <div>
+              <h2>Księga Posiłków</h2>
+              <p class="muted-small">Makro, skalowanie porcji, timer i instrukcje krok po kroku.</p>
+            </div>
+            <div class="meals-toolbar-btns">
+              <button id="autoPlanMealsBtn" class="mini-btn" type="button">
+                <span data-icon="target" data-icon-size="14"></span>
+                <span>Dobierz</span>
+              </button>
+              <button id="openCustomMealBtn" class="mini-btn primary" type="button">
+                <span data-icon="plus" data-icon-size="14"></span>
+                <span>Własny</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="search-wrap">
+            <input id="mealSearchInput" type="search" placeholder="Szukaj dania lub składnika (np. kurczak, skyr, łosoś)…">
+          </div>
+
+          <div id="mealCategoryPills" class="pills-scroll">
+            <button class="pill active" data-meal-cat="all" type="button">Wszystkie</button>
+            <button class="pill" data-meal-cat="fav" type="button">
+              <span data-icon="heart" data-icon-size="13"></span>
+              <span>Ulubione</span>
+            </button>
+            <button class="pill" data-meal-cat="breakfast" type="button">Śniadania</button>
+            <button class="pill" data-meal-cat="lunch" type="button">Obiady</button>
+            <button class="pill" data-meal-cat="dinner" type="button">Kolacje</button>
+            <button class="pill" data-meal-cat="snack" type="button">Przekąski</button>
+            <button class="pill" data-meal-cat="shake" type="button">Koktajle</button>
+            <button class="pill" data-meal-cat="custom" type="button">Moje</button>
+          </div>
+
+          <div id="mealTagChips" class="pills-scroll">
+            <button class="tag-chip active" data-meal-tag="all" type="button">Wszystkie cele</button>
+            <button class="tag-chip" data-meal-tag="quick" type="button">Szybkie (&le;10 min)</button>
+            <button class="tag-chip" data-meal-tag="highp" type="button">Białko 40g+</button>
+            <button class="tag-chip" data-meal-tag="cut" type="button">Redukcja (&le;460 kcal)</button>
+            <button class="tag-chip" data-meal-tag="bulk" type="button">Masa (580+ kcal)</button>
+            <button class="tag-chip" data-meal-tag="prep" type="button">Meal Prep</button>
+          </div>
+
+          <div id="mealsGrid" class="meals-grid"></div>
+        </div>
+
+        <div id="mealsWeekPlanPane" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card hero-card">
+            <div class="section-head">
+              <div>
+                <h2>
+                  <span data-icon="calendar" data-icon-size="18" class="accent-brand"></span>
+                  <span>Plan żywieniowy na 7 dni</span>
+                </h2>
+                <p class="muted-small">Skalowany automatycznie pod Twój cel (<strong id="weekPlanTargetKcal">2228</strong> kcal/dzień).</p>
+              </div>
+            </div>
+            <div class="form-row two-col" style="margin-top:12px;">
+              <button id="regenWeekPlanBtn" class="btn-primary" type="button">
+                <span data-icon="shuffle" data-icon-size="15"></span>
+                <span>Nowy tydzień</span>
+              </button>
+              <button id="shopWholeWeekBtn" class="btn-secondary" type="button">
+                <span data-icon="cart" data-icon-size="15"></span>
+                <span>Zakupy (7 dni)</span>
+              </button>
+            </div>
+            <div style="margin-top:12px;">
+              <div class="muted-small" style="font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">Gotowe szablony planów</div>
+              <div id="planTemplatesGrid" class="template-grid"></div>
+            </div>
+          </div>
+          <div id="weekPlanDaysList" class="slots-list"></div>
+        </div>
+      </section>
+
+            <section id="tab-calculator" class="tab-view" aria-label="Kreator planu kcal i kalkulatory">
+        <div class="card hero-card">
+          <h2>
+            <span data-icon="bolt" data-icon-size="19" class="accent-brand"></span>
+            <span>Kreator Planu Kcal</span>
+          </h2>
+          <p class="muted-small">Wpisz wzrost, wiek, wagę i wybierz cel — otrzymasz kompletny plan kaloryczny i podział posiłków.</p>
+
+          <form id="quickPlanForm" class="calc-form">
+            <div class="gender-switch">
+              <button type="button" class="pill active" data-qp-gender="male">
+                <span data-icon="male" data-icon-size="14"></span>
+                <span>Mężczyzna</span>
+              </button>
+              <button type="button" class="pill" data-qp-gender="female">
+                <span data-icon="female" data-icon-size="14"></span>
+                <span>Kobieta</span>
+              </button>
+            </div>
+
+            <div class="form-row three-col">
+              <label class="field">
+                <span>Wzrost (cm)</span>
+                <input id="qpHeight" type="number" min="120" max="230" step="0.5" value="178" required>
+              </label>
+              <label class="field">
+                <span>Wiek (lata)</span>
+                <input id="qpAge" type="number" min="14" max="95" value="25" required>
+              </label>
+              <label class="field">
+                <span>Waga (kg)</span>
+                <input id="qpWeight" type="number" min="35" max="250" step="0.1" value="78" required>
+              </label>
+            </div>
+
+            <div class="goal-tiles">
+              <button type="button" class="goal-tile active" data-qp-goal="lose">
+                <span class="ico-badge brand" data-icon="flame" data-icon-size="18"></span>
+                <span class="goal-tile-title">Schudnąć</span>
+                <span class="goal-tile-sub">Redukcja</span>
+              </button>
+              <button type="button" class="goal-tile" data-qp-goal="maintain">
+                <span class="ico-badge" data-icon="scale" data-icon-size="18"></span>
+                <span class="goal-tile-title">Przytrzymać</span>
+                <span class="goal-tile-sub">Utrzymanie</span>
+              </button>
+              <button type="button" class="goal-tile" data-qp-goal="gain">
+                <span class="ico-badge" data-icon="dumbbell" data-icon-size="18"></span>
+                <span class="goal-tile-title">Przytyć</span>
+                <span class="goal-tile-sub">Masa</span>
+              </button>
+            </div>
+
+            <div class="form-row two-col">
+              <label class="field">
+                <span>Aktywność w tygodniu</span>
+                <select id="qpActivity">
+                  <option value="1.2">Niska (praca siedząca)</option>
+                  <option value="1.375">Lekka (1–2 treningi)</option>
+                  <option value="1.55" selected>Średnia (3–4 treningi)</option>
+                  <option value="1.725">Wysoka (5–6 treningów)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Liczba posiłków</span>
+                <select id="qpMealsCount">
+                  <option value="4" selected>4 posiłki / dzień</option>
+                  <option value="5">5 posiłków / dzień</option>
+                </select>
+              </label>
+            </div>
+
+            <button class="btn-primary full" type="submit">
+              <span data-icon="bolt" data-icon-size="16"></span>
+              <span>Generuj profesjonalny plan kcal</span>
+            </button>
+          </form>
+
+          <div id="quickPlanResultBox" class="calc-preview hidden" style="margin-top:14px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span data-icon="sliders" data-icon-size="18" class="accent-brand"></span>
+            <span>Zaawansowane Makro & BMR/TDEE</span>
+          </h2>
+          <p class="muted-small">Precyzyjne strojenie tempa, białka na kg i udziału tłuszczów.</p>
+
+          <form id="calculatorForm" class="calc-form">
+            <div class="form-row two-col">
+              <label class="field">
+                <span>Płeć</span>
+                <select id="calcGender">
+                  <option value="male">Mężczyzna</option>
+                  <option value="female">Kobieta</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Wiek (lata)</span>
+                <input id="calcAge" type="number" min="14" max="95" value="25" required>
+              </label>
+            </div>
+
+            <div class="form-row three-col">
+              <label class="field">
+                <span>Wzrost (cm)</span>
+                <input id="calcHeight" type="number" min="120" max="230" step="0.5" value="178" required>
+              </label>
+              <label class="field">
+                <span>Waga (kg)</span>
+                <input id="calcWeight" type="number" min="35" max="250" step="0.1" value="78" required>
+              </label>
+              <label class="field">
+                <span>Cel wagi (kg)</span>
+                <input id="calcTargetWeight" type="number" min="35" max="250" step="0.1" value="74" required>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Poziom aktywności (PAL)</span>
+              <select id="calcActivity">
+                <option value="1.2">1.2 — Praca siedząca, brak treningów</option>
+                <option value="1.375">1.375 — Lekka aktywność (1–2 treningi/tydz.)</option>
+                <option value="1.55" selected>1.55 — Umiarkowana (3–4 treningi/tydz.)</option>
+                <option value="1.725">1.725 — Wysoka (5–6 treningów/tydz.)</option>
+                <option value="1.9">1.9 — Bardzo wysoka (2 treningi/dzień, praca fizyczna)</option>
+              </select>
+            </label>
+
+            <div class="form-row two-col">
+              <label class="field">
+                <span>Cel sylwetkowy</span>
+                <select id="calcGoal">
+                  <option value="cut">Redukcja tkanki tłuszczowej</option>
+                  <option value="recomp">Rekompozycja (lekki deficyt)</option>
+                  <option value="maintain">Utrzymanie wagi</option>
+                  <option value="bulk">Budowa masy mięśniowej</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Tempo (kg / tydzień)</span>
+                <select id="calcRate">
+                  <option value="0.25">0.25 kg / tydz. (łagodnie)</option>
+                  <option value="0.5" selected>0.50 kg / tydz. (optymalnie)</option>
+                  <option value="0.75">0.75 kg / tydz. (ambitnie)</option>
+                  <option value="1.0">1.00 kg / tydz. (agresywnie)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="form-row two-col">
+              <label class="field">
+                <span>Białko (g / kg masy ciała)</span>
+                <input id="calcProteinPerKg" type="number" min="1.2" max="3.0" step="0.1" value="2.0">
+              </label>
+              <label class="field">
+                <span>Tłuszcze (% kalorii)</span>
+                <input id="calcFatPercent" type="number" min="15" max="45" step="1" value="28">
+              </label>
+            </div>
+
+            <div id="calcPreviewBox" class="calc-preview"></div>
+
+            <button class="btn-primary full" type="submit">Zapisz zaawansowane ustawienia</button>
+          </form>
+        </div>
+
+        <div class="bento-two" style="grid-template-columns:1fr;">
+          <div class="card">
+            <h2>
+              <span data-icon="dumbbell" data-icon-size="18" class="accent-brand"></span>
+              <span>Kalkulator 1RM (Siłownia)</span>
+            </h2>
+            <p class="muted-small">Szacowany rekord na 1 powtórzenie i strefy ciężaru roboczego.</p>
+            <div class="form-row two-col" style="margin-top:10px;">
+              <label class="field"><span>Ciężar (kg)</span><input id="rmWeight" type="number" min="5" step="0.5" value="80"></label>
+              <label class="field"><span>Powtórzenia</span><input id="rmReps" type="number" min="1" max="20" value="6"></label>
+            </div>
+            <div id="rmResultBox" class="calc-preview" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="card">
+            <h2>
+              <span data-icon="ruler" data-icon-size="18" class="accent-brand"></span>
+              <span>BMI & % Tkanki Tłuszczowej (US Navy)</span>
+            </h2>
+            <p class="muted-small">Oszacuj poziom tkanki tłuszczowej i beztłuszczowej masy ciała (LBM).</p>
+            <div class="form-row two-col" style="margin-top:10px;">
+              <label class="field"><span>Obwód pasa (cm)</span><input id="bfWaist" type="number" min="45" max="180" step="0.5" value="82"></label>
+              <label class="field"><span>Obwód szyi (cm)</span><input id="bfNeck" type="number" min="25" max="65" step="0.5" value="39"></label>
+            </div>
+            <div id="bfHipWrap" class="hidden" style="margin-top:10px;">
+              <label class="field"><span>Obwód bioder (cm)</span><input id="bfHip" type="number" min="55" max="180" step="0.5" value="96"></label>
+            </div>
+            <div id="bfResultBox" class="calc-preview" style="margin-top:10px;"></div>
+          </div>
+        </div>
+      </section>
+
+            <section id="tab-progress" class="tab-view" aria-label="Postępy, woda i wykresy">
+        <div class="card brand-banner-card">
+          <img src="assets/img/logo.jpg" alt="FitBestia" class="brand-banner-logo">
+          <div style="flex:1;">
+            <h2 style="margin-bottom:2px;">FIT<span class="accent-brand">BESTIA</span> PROGRES</h2>
+            <p class="muted-small">Telemetria sylwetki, regularność i wykresy postępów.</p>
+          </div>
+          <button id="openWeeklyReportBtn" class="mini-btn primary" type="button">
+            <span data-icon="barChart" data-icon-size="14"></span>
+            <span>Raport</span>
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2>
+              <span data-icon="calendar" data-icon-size="17" class="accent-brand"></span>
+              <span>Regularność (14 dni)</span>
+            </h2>
+            <span id="progressStreakBadge" class="badge kcal">0 dni</span>
+          </div>
+          <p class="muted-small">Zielony = trafiony cel kcal · Czerwony = przekroczenie.</p>
+          <div id="consistencyHeatmap" class="heatmap-grid"></div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span data-icon="droplet" data-icon-size="17" style="color:#38bdf8;"></span>
+            <span>Nawodnienie</span>
+          </h2>
+          <div class="hydration-visual">
+            <div class="water-meter">
+              <div id="waterMeterFill" class="water-meter-fill"></div>
+              <div class="water-meter-text">
+                <strong id="progressWaterCurrent">0 ml</strong>
+                <span class="muted-small">Cel: <span id="progressWaterTarget">2700</span> ml</span>
+              </div>
+            </div>
+            <div class="water-actions-grid">
+              <button class="chip-btn" data-add-water="250" type="button">+250 ml (szklanka)</button>
+              <button class="chip-btn" data-add-water="330" type="button">+330 ml (puszka)</button>
+              <button class="chip-btn" data-add-water="500" type="button">+500 ml (butelka)</button>
+              <button class="chip-btn danger-soft" data-add-water="-250" type="button">-250 ml (cofnij)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span data-icon="scale" data-icon-size="17" class="accent-brand"></span>
+            <span>Pomiar wagi</span>
+          </h2>
+          <form id="weightForm" class="inline-form">
+            <input id="weightInput" type="number" step="0.1" min="25" max="300" placeholder="Waga w kg (np. 77.4)" required>
+            <input id="weightDateInput" type="date">
+            <button class="btn-primary" type="submit">Zapisz</button>
+          </form>
+          <div id="weightStatsRow" class="weight-stats-row"></div>
+          <div id="weightChartContainer" class="chart-box"></div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span data-icon="ruler" data-icon-size="17" class="accent-brand"></span>
+            <span>Pomiary obwodów ciała (cm)</span>
+          </h2>
+          <form id="measurementsForm" class="calc-form">
+            <div class="form-row three-col">
+              <label class="field"><span>Pas / Talia</span><input id="mWaist" type="number" step="0.5" placeholder="82"></label>
+              <label class="field"><span>Klatka</span><input id="mChest" type="number" step="0.5" placeholder="102"></label>
+              <label class="field"><span>Biceps</span><input id="mArm" type="number" step="0.5" placeholder="38"></label>
+            </div>
+            <div class="form-row two-col">
+              <label class="field"><span>Udo</span><input id="mThigh" type="number" step="0.5" placeholder="58"></label>
+              <label class="field"><span>Biodra</span><input id="mHips" type="number" step="0.5" placeholder="98"></label>
+            </div>
+            <button class="btn-secondary full" type="submit">Zapisz dzisiejsze obwody</button>
+          </form>
+          <div id="measurementsSummary" class="recipe-steps" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2>
+              <span data-icon="barChart" data-icon-size="17" class="accent-brand"></span>
+              <span>Bilans kalorii</span>
+            </h2>
+            <select id="chartRangeSelect" class="compact-select">
+              <option value="7">7 dni</option>
+              <option value="14" selected>14 dni</option>
+              <option value="30">30 dni</option>
+            </select>
+          </div>
+          <div id="caloriesChartContainer" class="chart-box"></div>
+          <div id="avgMacrosSummary" class="micro-strip"></div>
+        </div>
+      </section>
+
+    </main>
+
+        <nav class="bottom-nav" aria-label="Główna nawigacja">
+      <button class="nav-item active" data-tab="diary" type="button">
+        <span class="nav-icon" data-icon="flame" data-icon-size="19"></span>
+        <span class="nav-label">Dziennik</span>
+      </button>
+      <button class="nav-item" data-tab="scanner" type="button">
+        <span class="nav-icon" data-icon="scan" data-icon-size="19"></span>
+        <span class="nav-label">Skaner</span>
+      </button>
+      <button class="nav-item" data-tab="meals" type="button">
+        <span class="nav-icon" data-icon="utensils" data-icon-size="19"></span>
+        <span class="nav-label">Posiłki</span>
+      </button>
+      <button class="nav-item" data-tab="calculator" type="button">
+        <span class="nav-icon" data-icon="bolt" data-icon-size="19"></span>
+        <span class="nav-label">Plan Kcal</span>
+      </button>
+      <button class="nav-item" data-tab="progress" type="button">
+        <span class="nav-icon" data-icon="trend" data-icon-size="19"></span>
+        <span class="nav-label">Postępy</span>
+      </button>
+    </nav>
+  </div>
+
+    <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modalSheet" class="modal-sheet">
+      <div class="modal-handle"></div>
+      <button id="modalCloseBtn" class="modal-close" type="button" aria-label="Zamknij">
+        <span data-icon="close" data-icon-size="16"></span>
+      </button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script src="assets/js/icons.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/meals_data.js"></script>
+  <script src="assets/js/calculator.js"></script>
+  <script src="assets/js/planner.js"></script>
+  <script src="assets/js/scanner.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
