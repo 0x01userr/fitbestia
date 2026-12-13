@@ -1,4 +1,4 @@
-﻿window.FitStorage = (function () {
+window.FitStorage = (function () {
   const KEYS = {
     TOKEN: 'fb_auth_token',
     USER: 'fb_auth_user',
@@ -22,7 +22,8 @@
     FAVORITE_MEALS: 'fb_fav_meals_v1',
     RECENT_FOODS: 'fb_recent_foods_v1',
     SHOPPING: 'fb_shopping_v1',
-    ONBOARDED: 'fb_onboarded_v1'
+    ONBOARDED: 'fb_onboarded_v1',
+    UI_STATE: 'fb_ui_state_v1'
   };
 
   const DEFAULT_PROFILE = {
@@ -75,6 +76,23 @@
     },
     setOnboarded() {
       localStorage.setItem(KEYS.ONBOARDED, '1');
+    },
+    getUiState() {
+      return readJson(KEYS.UI_STATE, {});
+    },
+    saveUiState(patch) {
+      const current = readJson(KEYS.UI_STATE, {});
+      const next = { ...current, ...patch };
+      writeJson(KEYS.UI_STATE, next);
+      return next;
+    },
+    requestPersistence() {
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          navigator.storage.persist().catch(() => {});
+        }
+      } catch {
+      }
     },
     getToken() {
       return localStorage.getItem(KEYS.TOKEN) || '';
@@ -357,7 +375,11 @@
         customMeals: this.getCustomMeals(),
         customFoods: this.getCustomFoods(),
         favorites: this.getFavoriteMeals(),
-        shopping: this.getShoppingList()
+        shopping: this.getShoppingList(),
+        scanHistory: this.getScanHistory(),
+        recentFoods: this.getRecentFoods(),
+        onboarded: this.isOnboarded(),
+        uiState: this.getUiState()
       };
     },
     importAll(data) {
@@ -382,6 +404,10 @@
       if (data.customFoods) writeJson(KEYS.CUSTOM_FOODS, data.customFoods);
       if (data.favorites) writeJson(KEYS.FAVORITE_MEALS, data.favorites);
       if (data.shopping) writeJson(KEYS.SHOPPING, data.shopping);
+      if (data.scanHistory) writeJson(KEYS.SCAN_HISTORY, data.scanHistory);
+      if (data.recentFoods) writeJson(KEYS.RECENT_FOODS, data.recentFoods);
+      if (data.onboarded) this.setOnboarded();
+      if (data.uiState) writeJson(KEYS.UI_STATE, data.uiState);
     }
   };
 })();

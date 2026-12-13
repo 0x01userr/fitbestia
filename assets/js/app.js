@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   const SLOTS = [
     { key: 'breakfast', label: 'Śniadanie', icon: 'sun' },
     { key: 'lunch', label: 'Obiad', icon: 'bowl' },
@@ -129,6 +129,7 @@
 
   function switchTab(tab) {
     state.activeTab = tab;
+    FitStorage.saveUiState({ activeTab: tab });
     if (tab !== 'scanner') {
       FitScanner.stop();
     }
@@ -183,6 +184,7 @@
     if (!badge) return;
     const activeCount = FitStorage.getShoppingList().filter((x) => !x.done).length;
     badge.textContent = activeCount;
+    badge.classList.toggle('hidden', activeCount === 0);
   }
 
   function openAccountModal() {
@@ -467,6 +469,7 @@
     state.profile = await FitAPI.saveProfile({ ...state.profile, ...blueprint.profile });
     state.qpGender = state.profile.gender;
     state.qpGoal = state.profile.goal_type === 'bulk' ? 'gain' : state.profile.goal_type === 'maintain' ? 'maintain' : 'lose';
+    FitStorage.saveUiState({ qpDraft: null, calcDraft: null });
     syncCalculatorInputs();
     renderQuickBlueprintBox(blueprint);
     if (alsoGenerateWeekPlan) {
@@ -898,16 +901,20 @@
     document.getElementById('streakValue').textContent = `${streak} ${streak === 1 ? 'dzień' : 'dni'}`;
 
     const ring = document.getElementById('kcalRingProgress');
-    const circumference = 2 * Math.PI * 66;
-    const pct = Math.min(1, eaten / effectiveBudget);
+    const circumference = 2 * Math.PI * 40;
+    const pct = Math.min(1, Math.max(0, eaten / effectiveBudget));
+    ring.style.strokeDasharray = circumference.toFixed(2);
     ring.style.strokeDashoffset = (circumference * (1 - pct)).toFixed(2);
+    ring.style.opacity = pct > 0 ? '1' : '0';
     ring.classList.toggle('over', eaten > effectiveBudget);
+    const ringPctEl = document.getElementById('kcalRingPct');
+    if (ringPctEl) ringPctEl.textContent = `${Math.round((eaten / effectiveBudget) * 100)}%`;
 
     animateNumber(document.getElementById('kcalRemaining'), Math.abs(diff));
     document.getElementById('kcalRemainingLabel').textContent = diff >= 0 ? 'kcal zostało' : 'kcal ponad cel';
-    document.getElementById('kcalTargetDisplay').textContent = `${effectiveBudget} kcal`;
-    document.getElementById('kcalEatenDisplay').textContent = `${eaten} kcal`;
-    document.getElementById('kcalBurnedDisplay').textContent = `${burnedKcal} kcal`;
+    document.getElementById('kcalTargetDisplay').textContent = effectiveBudget;
+    document.getElementById('kcalEatenDisplay').textContent = eaten;
+    document.getElementById('kcalBurnedDisplay').textContent = burnedKcal;
 
     const macroKcal = totals.protein * 4 + totals.carbs * 4 + totals.fat * 9;
     const rP = document.getElementById('ribbonP');
@@ -951,8 +958,11 @@
 
     renderWater();
 
+    const stepsTarget = Math.max(1000, Number(p.steps_target || 8000));
     document.getElementById('diaryStepsDisplay').textContent = state.steps;
-    document.getElementById('diaryStepsTarget').textContent = p.steps_target || 8000;
+    document.getElementById('diaryStepsTarget').textContent = stepsTarget;
+    const stepsFill = document.getElementById('diaryStepsFill');
+    if (stepsFill) stepsFill.style.height = `${Math.min(100, (state.steps / stepsTarget) * 100)}%`;
     const woListEl = document.getElementById('diaryWorkoutsList');
     if (state.workouts.length === 0) {
       woListEl.innerHTML = '';
@@ -993,21 +1003,20 @@
       const items = state.entries.filter((e) => e.meal_slot === slot.key);
       const slotKcal = Math.round(items.reduce((s, i) => s + Number(i.kcal || 0), 0));
       return `
-        <div class="slot-card">
+        <div class="slot-card ${items.length > 0 ? 'has-items' : ''}">
           <div class="slot-header">
             <div class="slot-title-wrap">
-              <span class="ico-badge">${FitIcons.svg(slot.icon, 16)}</span>
+              <span class="slot-ico">${FitIcons.svg(slot.icon, 16)}</span>
               <h3>${slot.label}</h3>
-              <span class="slot-kcal">${slotKcal} kcal</span>
             </div>
-            <button class="mini-btn primary" type="button" data-add-slot="${slot.key}">
-              ${FitIcons.svg('plus', 13)} <span>Dodaj</span>
-            </button>
+            <div class="slot-right-wrap">
+              <span class="slot-kcal ${slotKcal > 0 ? 'has-kcal' : ''}">${slotKcal} kcal</span>
+              <button class="slot-add-btn" type="button" aria-label="Dodaj do ${slot.label}" data-add-slot="${slot.key}">
+                ${FitIcons.svg('plus', 14)}
+              </button>
+            </div>
           </div>
-          <div class="slot-entries">
-            ${items.length === 0
-              ? '<div class="slot-empty">Brak wpisów — dodaj produkt, zeskanuj kod lub wybierz posiłek.</div>'
-              : items.map((item) => `
+          <div class="slot-entries">${items.map((item) => `
                   <div class="entry-row">
                     <div class="entry-info">
                       <div class="entry-name">${escapeHtml(item.name)}</div>
@@ -1021,8 +1030,7 @@
                       <button class="icon-mini-btn" type="button" title="Usuń" data-del-entry="${item.id}">${FitIcons.svg('trash', 13)}</button>
                     </div>
                   </div>
-                `).join('')}
-          </div>
+                `).join('')}</div>
         </div>
       `;
     }).join('');
@@ -1045,7 +1053,7 @@
   function setBar(name, val, target) {
     const safeTarget = Math.max(1, Number(target || 1));
     const rounded = Math.round(val * 10) / 10;
-    document.getElementById(name + 'Val').textContent = `${rounded} / ${safeTarget} g`;
+    document.getElementById(name + 'Val').innerHTML = `${rounded} <span class="macro-cap">/ ${safeTarget} g</span>`;
     document.getElementById(name + 'Bar').style.width = `${Math.min(100, (val / safeTarget) * 100)}%`;
   }
 
@@ -1441,6 +1449,7 @@
   }
 
   function openMealsSubTab(mode) {
+    FitStorage.saveUiState({ mealsSubTab: mode });
     const isRecipes = mode === 'recipes';
     document.getElementById('mealsSubTabRecipes').classList.toggle('active', isRecipes);
     document.getElementById('mealsSubTabWeekPlan').classList.toggle('active', !isRecipes);
@@ -1683,7 +1692,6 @@
           <div class="muted-small" style="margin-top:8px; text-align:center;">Błonnik: ${fib} g</div>
         </div>
 
-        <!-- Timer kuchenny -->
         <div class="timer-box">
           <div>
             <div class="muted-small ico-inline">${FitIcons.svg('clock', 12)} <span>Timer kuchenny</span></div>
@@ -1952,26 +1960,38 @@
 
   function syncCalculatorInputs() {
     const p = state.profile;
-    state.qpGender = p.gender || 'male';
-    state.qpGoal = p.goal_type === 'bulk' ? 'gain' : p.goal_type === 'maintain' ? 'maintain' : 'lose';
-    document.getElementById('qpHeight').value = p.height_cm;
-    document.getElementById('qpAge').value = p.age;
-    document.getElementById('qpWeight').value = p.weight_kg;
-    document.getElementById('qpActivity').value = String(p.activity_level);
-    document.getElementById('qpMealsCount').value = String(p.meals_per_day || 4);
+    const ui = FitStorage.getUiState();
+    const qp = ui.qpDraft || {};
+    const cd = ui.calcDraft || {};
+    const tools = ui.calcTools || {};
+
+    state.qpGender = qp.gender || p.gender || 'male';
+    state.qpGoal = qp.goal || (p.goal_type === 'bulk' ? 'gain' : p.goal_type === 'maintain' ? 'maintain' : 'lose');
+    document.getElementById('qpHeight').value = qp.height ?? p.height_cm;
+    document.getElementById('qpAge').value = qp.age ?? p.age;
+    document.getElementById('qpWeight').value = qp.weight ?? p.weight_kg;
+    document.getElementById('qpActivity').value = String(qp.activity ?? p.activity_level);
+    document.getElementById('qpMealsCount').value = String(qp.meals ?? (p.meals_per_day || 4));
     document.querySelectorAll('[data-qp-gender]').forEach((b) => b.classList.toggle('active', b.dataset.qpGender === state.qpGender));
     document.querySelectorAll('[data-qp-goal]').forEach((b) => b.classList.toggle('active', b.dataset.qpGoal === state.qpGoal));
 
-    document.getElementById('calcGender').value = p.gender;
-    document.getElementById('calcAge').value = p.age;
-    document.getElementById('calcHeight').value = p.height_cm;
-    document.getElementById('calcWeight').value = p.weight_kg;
-    document.getElementById('calcTargetWeight').value = p.target_weight_kg;
-    document.getElementById('calcActivity').value = String(p.activity_level);
-    document.getElementById('calcGoal').value = p.goal_type;
-    document.getElementById('calcRate').value = String(p.weekly_rate_kg);
-    document.getElementById('calcProteinPerKg').value = p.protein_per_kg || 2.0;
-    document.getElementById('calcFatPercent').value = p.fat_percent || 28;
+    document.getElementById('calcGender').value = cd.gender ?? p.gender;
+    document.getElementById('calcAge').value = cd.age ?? p.age;
+    document.getElementById('calcHeight').value = cd.height ?? p.height_cm;
+    document.getElementById('calcWeight').value = cd.weight ?? p.weight_kg;
+    document.getElementById('calcTargetWeight').value = cd.targetWeight ?? p.target_weight_kg;
+    document.getElementById('calcActivity').value = String(cd.activity ?? p.activity_level);
+    document.getElementById('calcGoal').value = cd.goal ?? p.goal_type;
+    document.getElementById('calcRate').value = String(cd.rate ?? p.weekly_rate_kg);
+    document.getElementById('calcProteinPerKg').value = cd.proteinPerKg ?? (p.protein_per_kg || 2.0);
+    document.getElementById('calcFatPercent').value = cd.fatPercent ?? (p.fat_percent || 28);
+
+    if (tools.rmWeight) document.getElementById('rmWeight').value = tools.rmWeight;
+    if (tools.rmReps) document.getElementById('rmReps').value = tools.rmReps;
+    if (tools.bfWaist) document.getElementById('bfWaist').value = tools.bfWaist;
+    if (tools.bfNeck) document.getElementById('bfNeck').value = tools.bfNeck;
+    if (tools.bfHip) document.getElementById('bfHip').value = tools.bfHip;
+
     updateCalcPreview();
     update1RMPreview();
     updateBFPreview();
@@ -2200,6 +2220,14 @@
 
   async function init() {
     FitIcons.injectStaticIcons();
+    FitStorage.requestPersistence();
+    const initialUi = FitStorage.getUiState();
+    if (initialUi.selectedDate && /^\d{4}-\d{2}-\d{2}$/.test(initialUi.selectedDate)) {
+      state.selectedDate = initialUi.selectedDate;
+    }
+    if (initialUi.mealFilter) state.mealFilter = initialUi.mealFilter;
+    if (initialUi.mealTag) state.mealTag = initialUi.mealTag;
+    if (typeof initialUi.mealSearch === 'string') state.mealSearch = initialUi.mealSearch;
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -2235,15 +2263,18 @@
 
     document.getElementById('prevDayBtn').addEventListener('click', () => {
       state.selectedDate = shiftDate(state.selectedDate, -1);
+      FitStorage.saveUiState({ selectedDate: state.selectedDate });
       loadDiary();
     });
     document.getElementById('nextDayBtn').addEventListener('click', () => {
       state.selectedDate = shiftDate(state.selectedDate, 1);
+      FitStorage.saveUiState({ selectedDate: state.selectedDate });
       loadDiary();
     });
     document.getElementById('diaryDateInput').addEventListener('change', (e) => {
       if (e.target.value) {
         state.selectedDate = e.target.value;
+        FitStorage.saveUiState({ selectedDate: state.selectedDate });
         loadDiary();
       }
     });
@@ -2253,6 +2284,14 @@
     document.getElementById('autoPlanFromDiary').addEventListener('click', openAutoPlanModal);
     document.getElementById('autoPlanMealsBtn').addEventListener('click', openAutoPlanModal);
     document.getElementById('smartRecommendBtn').addEventListener('click', openSmartRecommendModal);
+    const quickAddBtn = document.getElementById('quickAddFoodBtn');
+    if (quickAddBtn) {
+      quickAddBtn.addEventListener('click', () => {
+        const h = new Date().getHours();
+        const slot = h < 11 ? 'breakfast' : h < 13 ? 'second_breakfast' : h < 17 ? 'lunch' : h < 20 ? 'snack' : 'dinner';
+        openAddFoodModal(slot);
+      });
+    }
 
     document.getElementById('copyYesterdayBtn').addEventListener('click', async () => {
       const yesterday = shiftDate(state.selectedDate, -1);
@@ -2292,13 +2331,22 @@
     document.getElementById('openRawCookedBtn').addEventListener('click', () => {
       FitWorkouts.openRawCookedModal(openModal);
     });
-    document.getElementById('checkinForm').addEventListener('submit', (e) => {
-      e.preventDefault();
+    const saveCheckinLive = (notify) => {
       const sleep = Number(document.getElementById('ciSleep').value || 7.5);
       const energy = Number(document.getElementById('ciEnergy').value || 4);
       FitStorage.saveCheckinByDate(todayIso(), { sleep, energy });
-      refreshProgress();
-      showToast('Zapisano check-in regeneracji!');
+      const ciStatus = document.getElementById('checkinStatusText');
+      if (ciStatus) ciStatus.textContent = `Dzisiejszy zapis: ${sleep}h snu · Energia ${energy}/5`;
+      if (notify) {
+        refreshProgress();
+        showToast('Zapisano check-in regeneracji!');
+      }
+    };
+    document.getElementById('ciSleep')?.addEventListener('input', () => saveCheckinLive(false));
+    document.getElementById('ciEnergy')?.addEventListener('change', () => saveCheckinLive(false));
+    document.getElementById('checkinForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      saveCheckinLive(true);
     });
     document.getElementById('addStepsBtn').addEventListener('click', () => {
       state.steps = FitStorage.saveStepsByDate(state.selectedDate, state.steps + 2000);
@@ -2323,8 +2371,14 @@
       showToast('Dodano zakupy na cały tydzień!');
     });
 
+    const searchInput = document.getElementById('mealSearchInput');
+    if (searchInput && state.mealSearch) searchInput.value = state.mealSearch;
+    document.querySelectorAll('[data-meal-cat]').forEach((x) => x.classList.toggle('active', x.dataset.mealCat === state.mealFilter));
+    document.querySelectorAll('[data-meal-tag]').forEach((x) => x.classList.toggle('active', x.dataset.mealTag === state.mealTag));
+
     document.getElementById('mealSearchInput').addEventListener('input', (e) => {
       state.mealSearch = e.target.value;
+      FitStorage.saveUiState({ mealSearch: state.mealSearch });
       renderMeals();
     });
     document.querySelectorAll('[data-meal-cat]').forEach((pill) => {
@@ -2332,6 +2386,7 @@
         document.querySelectorAll('[data-meal-cat]').forEach((x) => x.classList.remove('active'));
         pill.classList.add('active');
         state.mealFilter = pill.dataset.mealCat;
+        FitStorage.saveUiState({ mealFilter: state.mealFilter });
         renderMeals();
       });
     });
@@ -2340,23 +2395,50 @@
         document.querySelectorAll('[data-meal-tag]').forEach((x) => x.classList.remove('active'));
         chip.classList.add('active');
         state.mealTag = chip.dataset.mealTag;
+        FitStorage.saveUiState({ mealTag: state.mealTag });
         renderMeals();
       });
     });
     document.getElementById('openCustomMealBtn').addEventListener('click', openCustomMealModal);
 
+    const saveQpDraft = () => {
+      const qpDraft = {
+        gender: state.qpGender,
+        goal: state.qpGoal,
+        height: document.getElementById('qpHeight').value,
+        age: document.getElementById('qpAge').value,
+        weight: document.getElementById('qpWeight').value,
+        activity: document.getElementById('qpActivity').value,
+        meals: document.getElementById('qpMealsCount').value
+      };
+      FitStorage.saveUiState({ qpDraft });
+      renderQuickBlueprintBox(FitCalculator.buildQuickBlueprint({
+        height_cm: qpDraft.height,
+        age: qpDraft.age,
+        weight_kg: qpDraft.weight,
+        gender: qpDraft.gender,
+        simpleGoal: qpDraft.goal,
+        activity_level: qpDraft.activity,
+        meals_per_day: qpDraft.meals
+      }));
+    };
+
     document.querySelectorAll('[data-qp-gender]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.qpGender = btn.dataset.qpGender;
         document.querySelectorAll('[data-qp-gender]').forEach((x) => x.classList.toggle('active', x === btn));
+        saveQpDraft();
       });
     });
     document.querySelectorAll('[data-qp-goal]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.qpGoal = btn.dataset.qpGoal;
         document.querySelectorAll('[data-qp-goal]').forEach((x) => x.classList.toggle('active', x === btn));
+        saveQpDraft();
       });
     });
+    document.getElementById('quickPlanForm').addEventListener('input', saveQpDraft);
+    document.getElementById('quickPlanForm').addEventListener('change', saveQpDraft);
     document.getElementById('quickPlanForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const blueprint = FitCalculator.buildQuickBlueprint({
@@ -2373,34 +2455,83 @@
       showToast(`Zapisano plan: ${blueprint.profile.target_kcal} kcal!`);
     });
 
+    const saveCalcDraft = () => {
+      FitStorage.saveUiState({
+        calcDraft: {
+          gender: document.getElementById('calcGender').value,
+          age: document.getElementById('calcAge').value,
+          height: document.getElementById('calcHeight').value,
+          weight: document.getElementById('calcWeight').value,
+          targetWeight: document.getElementById('calcTargetWeight').value,
+          activity: document.getElementById('calcActivity').value,
+          goal: document.getElementById('calcGoal').value,
+          rate: document.getElementById('calcRate').value,
+          proteinPerKg: document.getElementById('calcProteinPerKg').value,
+          fatPercent: document.getElementById('calcFatPercent').value
+        }
+      });
+    };
+
     document.getElementById('calculatorForm').addEventListener('input', () => {
+      saveCalcDraft();
       updateCalcPreview();
       updateBFPreview();
     });
+    document.getElementById('calculatorForm').addEventListener('change', saveCalcDraft);
     document.getElementById('calculatorForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const nextProfile = readCalcFormValues();
       state.profile = await FitAPI.saveProfile({ ...state.profile, ...nextProfile });
+      FitStorage.saveUiState({ calcDraft: null });
       renderDiary();
       showToast(`Zapisano cel: ${state.profile.target_kcal} kcal!`);
       switchTab('diary');
     });
 
+    const saveCalcToolsDraft = () => {
+      FitStorage.saveUiState({
+        calcTools: {
+          rmWeight: document.getElementById('rmWeight')?.value,
+          rmReps: document.getElementById('rmReps')?.value,
+          bfWaist: document.getElementById('bfWaist')?.value,
+          bfNeck: document.getElementById('bfNeck')?.value,
+          bfHip: document.getElementById('bfHip')?.value
+        }
+      });
+    };
     ['rmWeight', 'rmReps'].forEach((id) => {
-      document.getElementById(id)?.addEventListener('input', update1RMPreview);
+      document.getElementById(id)?.addEventListener('input', () => {
+        saveCalcToolsDraft();
+        update1RMPreview();
+      });
     });
     ['bfWaist', 'bfNeck', 'bfHip'].forEach((id) => {
-      document.getElementById(id)?.addEventListener('input', updateBFPreview);
+      document.getElementById(id)?.addEventListener('input', () => {
+        saveCalcToolsDraft();
+        updateBFPreview();
+      });
     });
 
-    document.getElementById('weightDateInput').value = todayIso();
+    const manualBarcodeEl = document.getElementById('manualBarcodeInput');
+    if (manualBarcodeEl) {
+      if (initialUi.manualBarcode) manualBarcodeEl.value = initialUi.manualBarcode;
+      manualBarcodeEl.addEventListener('input', (e) => FitStorage.saveUiState({ manualBarcode: e.target.value }));
+    }
+
+    const weightDateEl = document.getElementById('weightDateInput');
+    const weightInEl = document.getElementById('weightInput');
+    weightDateEl.value = initialUi.weightDate || todayIso();
+    if (initialUi.weightDraft) weightInEl.value = initialUi.weightDraft;
+    weightInEl.addEventListener('input', (e) => FitStorage.saveUiState({ weightDraft: e.target.value }));
+    weightDateEl.addEventListener('change', (e) => FitStorage.saveUiState({ weightDate: e.target.value }));
     document.getElementById('weightForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const w = Number(document.getElementById('weightInput').value);
-      const d = document.getElementById('weightDateInput').value || todayIso();
+      const w = Number(weightInEl.value);
+      const d = weightDateEl.value || todayIso();
       if (!w) return;
       await FitAPI.logWeight(d, w);
-      document.getElementById('weightInput').value = '';
+      weightInEl.value = '';
+      FitStorage.saveUiState({ weightDraft: '' });
       if (d === todayIso()) {
         state.profile.weight_kg = w;
         FitStorage.saveProfile(state.profile);
@@ -2409,6 +2540,21 @@
       showToast(`Zapisano wagę: ${w} kg`);
     });
 
+    const measFields = ['mWaist', 'mChest', 'mArm', 'mThigh', 'mHips'];
+    const measKeys = ['waist', 'chest', 'arm', 'thigh', 'hips'];
+    const savedMeas = FitStorage.getMeasurements();
+    const latestMeas = savedMeas.length ? savedMeas[savedMeas.length - 1] : {};
+    const measDraft = initialUi.measDraft || {};
+    measFields.forEach((fid, idx) => {
+      const el = document.getElementById(fid);
+      const val = measDraft[fid] ?? (latestMeas[measKeys[idx]] > 0 ? latestMeas[measKeys[idx]] : '');
+      if (el && val !== '') el.value = val;
+      el?.addEventListener('input', () => {
+        const nextDraft = {};
+        measFields.forEach((k) => { nextDraft[k] = document.getElementById(k)?.value || ''; });
+        FitStorage.saveUiState({ measDraft: nextDraft });
+      });
+    });
     document.getElementById('measurementsForm').addEventListener('submit', (e) => {
       e.preventDefault();
       FitStorage.saveMeasurement({
@@ -2419,12 +2565,18 @@
         thigh: Number(document.getElementById('mThigh').value || 0),
         hips: Number(document.getElementById('mHips').value || 0)
       });
+      FitStorage.saveUiState({ measDraft: null });
       renderMeasurementsSummary();
       showToast('Zapisano dzisiejsze obwody ciała!');
     });
 
+    const chartSel = document.getElementById('chartRangeSelect');
+    if (initialUi.chartRange) chartSel.value = String(initialUi.chartRange);
     document.getElementById('openWeeklyReportBtn').addEventListener('click', openWeeklyReportModal);
-    document.getElementById('chartRangeSelect').addEventListener('change', refreshProgress);
+    chartSel.addEventListener('change', () => {
+      FitStorage.saveUiState({ chartRange: chartSel.value });
+      refreshProgress();
+    });
 
     FitScanner.init({
       getSelectedDate: () => state.selectedDate,
@@ -2468,17 +2620,22 @@
     state.profile = await FitAPI.getProfile();
     state.customMeals = await FitAPI.getCustomMeals();
     syncCalculatorInputs();
+    const qpDraft = initialUi.qpDraft || {};
     renderQuickBlueprintBox(FitCalculator.buildQuickBlueprint({
-      height_cm: state.profile.height_cm,
-      age: state.profile.age,
-      weight_kg: state.profile.weight_kg,
-      gender: state.profile.gender,
-      simpleGoal: state.profile.goal_type === 'bulk' ? 'gain' : state.profile.goal_type === 'maintain' ? 'maintain' : 'lose',
-      activity_level: state.profile.activity_level,
-      meals_per_day: state.profile.meals_per_day || 4
+      height_cm: qpDraft.height ?? state.profile.height_cm,
+      age: qpDraft.age ?? state.profile.age,
+      weight_kg: qpDraft.weight ?? state.profile.weight_kg,
+      gender: qpDraft.gender ?? state.profile.gender,
+      simpleGoal: qpDraft.goal ?? (state.profile.goal_type === 'bulk' ? 'gain' : state.profile.goal_type === 'maintain' ? 'maintain' : 'lose'),
+      activity_level: qpDraft.activity ?? state.profile.activity_level,
+      meals_per_day: qpDraft.meals ?? (state.profile.meals_per_day || 4)
     }));
     await loadDiary();
     renderMeals();
+    if (initialUi.mealsSubTab) openMealsSubTab(initialUi.mealsSubTab);
+    if (initialUi.activeTab && ['diary', 'scanner', 'meals', 'calculator', 'progress'].includes(initialUi.activeTab)) {
+      switchTab(initialUi.activeTab);
+    }
 
     if (!FitStorage.isOnboarded()) {
       openQuickWizardModal();

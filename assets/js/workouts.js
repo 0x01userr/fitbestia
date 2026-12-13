@@ -80,12 +80,18 @@ window.FitWorkouts = (function () {
       </div>
     `);
 
-    let dir = 'cookedToRaw';
+    const ui = FitStorage.getUiState();
+    const rcSaved = ui.rawCooked || {};
+    let dir = rcSaved.dir || 'cookedToRaw';
     const sel = document.getElementById('rcItemSelect');
     const gramsIn = document.getElementById('rcGramsInput');
+    if (rcSaved.item) sel.value = rcSaved.item;
+    if (rcSaved.grams) gramsIn.value = rcSaved.grams;
+    document.querySelectorAll('[data-rc-dir]').forEach((x) => x.classList.toggle('active', x.dataset.rcDir === dir));
     const box = document.getElementById('rcResultBox');
 
     function update() {
+      FitStorage.saveUiState({ rawCooked: { dir, item: sel.value, grams: gramsIn.value } });
       const item = RAW_COOKED_ITEMS.find((x) => x.id === sel.value) || RAW_COOKED_ITEMS[0];
       const g = Math.max(1, Number(gramsIn.value || 100));
       const out = dir === 'cookedToRaw' ? Math.round(g / item.ratio) : Math.round(g * item.ratio);
@@ -198,6 +204,26 @@ window.FitWorkouts = (function () {
 
       const clockEl = document.getElementById('restClock');
       const toggleBtn = document.getElementById('restToggleBtn');
+      const stUi = FitStorage.getUiState().strengthDraft || {};
+      const exIn = document.getElementById('stExerciseInput');
+      const setsIn = document.getElementById('stSets');
+      const repsIn = document.getElementById('stReps');
+      const wtIn = document.getElementById('stWeight');
+      if (stUi.exercise && exIn) exIn.value = stUi.exercise;
+      if (stUi.sets && setsIn) setsIn.value = stUi.sets;
+      if (stUi.reps && repsIn) repsIn.value = stUi.reps;
+      if (stUi.weight && wtIn) wtIn.value = stUi.weight;
+      const saveStrengthDraft = () => {
+        FitStorage.saveUiState({
+          strengthDraft: {
+            exercise: exIn?.value || '',
+            sets: setsIn?.value || '4',
+            reps: repsIn?.value || '8',
+            weight: wtIn?.value || '80'
+          }
+        });
+      };
+      [exIn, setsIn, repsIn, wtIn].forEach((el) => el?.addEventListener('input', saveStrengthDraft));
 
       document.querySelectorAll('[data-rest-sec]').forEach((b) => {
         b.addEventListener('click', () => {
@@ -234,6 +260,7 @@ window.FitWorkouts = (function () {
           const tpl = TEMPLATES[btn.dataset.stTpl];
           if (!tpl) return;
           document.getElementById('stExerciseInput').value = tpl.exercises[0];
+          saveStrengthDraft();
           showToast(`Wybrano szablon ${tpl.title} — wpisz serię i dodaj`);
         });
       });

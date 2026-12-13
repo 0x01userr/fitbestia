@@ -1,4 +1,4 @@
-﻿window.FitCharts = (function () {
+window.FitCharts = (function () {
   function renderWeightChart(container, weights, targetWeight) {
     if (!container) return;
     if (!weights || weights.length === 0) {

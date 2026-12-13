@@ -48,7 +48,7 @@
         </button>
         <button id="shoppingBtn" class="glass-icon-btn" type="button" title="Lista zakupów">
           <span data-icon="cart" data-icon-size="16"></span>
-          <span id="shoppingCountBadge" class="cart-badge">0</span>
+          <span id="shoppingCountBadge" class="cart-badge hidden">0</span>
         </button>
         <button id="accountBtn" class="avatar-btn" type="button" aria-label="Profil i konto">
           <span id="accountInitials">FB</span>
@@ -60,136 +60,129 @@
 
             <section id="tab-diary" class="tab-view active" aria-label="Dziennik kalorii">
 
-                <div class="card hero-cockpit">
-          <div class="cockpit-top">
-            <div class="date-pill">
-              <button id="prevDayBtn" class="date-arrow" type="button" aria-label="Poprzedni dzień">
-                <span data-icon="chevLeft" data-icon-size="15"></span>
-              </button>
-              <div class="date-center">
-                <input id="diaryDateInput" type="date" class="date-input" aria-label="Wybierz datę">
-                <span id="diaryDateLabel" class="date-label">Dzisiaj</span>
-              </div>
-              <button id="nextDayBtn" class="date-arrow" type="button" aria-label="Następny dzień">
-                <span data-icon="chevRight" data-icon-size="15"></span>
-              </button>
+        <div class="diary-top-row">
+          <div class="date-pill">
+            <button id="prevDayBtn" class="date-arrow" type="button" aria-label="Poprzedni dzień">
+              <span data-icon="chevLeft" data-icon-size="15"></span>
+            </button>
+            <div class="date-center">
+              <input id="diaryDateInput" type="date" class="date-input" aria-label="Wybierz datę">
+              <span id="diaryDateLabel" class="date-label">Dzisiaj</span>
             </div>
-
-            <div class="cockpit-badges">
-              <div class="telemetry-pill" title="Ocena dnia">
-                <span data-icon="trophy" data-icon-size="13" class="accent-brand"></span>
-                <strong id="dayScoreValue">0</strong><span class="muted-xs">/100</span>
-                <span id="dayScoreLabel" class="hidden"></span>
-              </div>
-              <div class="telemetry-pill" title="Passa dni">
-                <span data-icon="flame" data-icon-size="13" class="accent-brand"></span>
-                <strong id="streakValue">0 dni</strong>
-              </div>
-            </div>
+            <button id="nextDayBtn" class="date-arrow" type="button" aria-label="Następny dzień">
+              <span data-icon="chevRight" data-icon-size="15"></span>
+            </button>
           </div>
 
-                    <div class="hero-gauge-area">
-            <div class="ring-wrap">
-              <div class="ring-ambient-glow"></div>
-              <svg class="kcal-ring" viewBox="0 0 160 160">
-                <defs>
-                  <linearGradient id="fbRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#ff3b4e"/>
-                    <stop offset="100%" stop-color="#c81020"/>
-                  </linearGradient>
-                </defs>
-                <circle class="ring-ticks" cx="80" cy="80" r="74"></circle>
-                <circle class="ring-track" cx="80" cy="80" r="66"></circle>
-                <circle id="kcalRingProgress" class="ring-progress" cx="80" cy="80" r="66"></circle>
-              </svg>
-              <div class="ring-center">
+          <div class="cockpit-badges">
+            <div class="telemetry-pill" title="Ocena dnia">
+              <span data-icon="trophy" data-icon-size="13" class="accent-brand"></span>
+              <strong id="dayScoreValue">0</strong><span class="muted-xs">/100</span>
+              <span id="dayScoreLabel" class="hidden"></span>
+            </div>
+            <div class="telemetry-pill" title="Passa dni">
+              <span data-icon="flame" data-icon-size="13" class="accent-brand"></span>
+              <strong id="streakValue">0 dni</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card hero-cockpit">
+          <div class="hero-main-row">
+            <div class="hero-main-copy">
+              <div class="hero-big-num">
                 <span id="kcalRemaining" class="ring-value">2228</span>
                 <span id="kcalRemainingLabel" class="ring-sub">kcal zostało</span>
               </div>
+              <div class="hero-sub-telemetry">
+                <span>Cel <strong id="kcalTargetDisplay">2228</strong></span>
+                <span class="dot-sep">·</span>
+                <span>Zjedzone <strong id="kcalEatenDisplay">0</strong></span>
+                <span class="dot-sep">·</span>
+                <span>Spalone <strong id="kcalBurnedDisplay">0</strong></span>
+              </div>
             </div>
 
-            <div class="hero-telemetry-grid">
-              <div class="telemetry-item">
-                <span class="telemetry-label">Budżet</span>
-                <strong id="kcalTargetDisplay" class="telemetry-val">2228 kcal</strong>
-              </div>
-              <div class="telemetry-item">
-                <span class="telemetry-label">Zjedzone</span>
-                <strong id="kcalEatenDisplay" class="telemetry-val accent-brand">0 kcal</strong>
-              </div>
-              <div class="telemetry-item">
-                <span class="telemetry-label">Spalone</span>
-                <strong id="kcalBurnedDisplay" class="telemetry-val emerald">0 kcal</strong>
-              </div>
-              <div class="telemetry-item">
-                <span class="telemetry-label">Rozkład</span>
-                <span id="macroRatioDisplay" class="telemetry-sub">B 0% · W 0% · T 0%</span>
+            <div class="ring-wrap">
+              <svg class="kcal-ring" viewBox="0 0 96 96">
+                <defs>
+                  <linearGradient id="fbRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ff3b4e"/>
+                    <stop offset="100%" stop-color="#e1192b"/>
+                  </linearGradient>
+                </defs>
+                <circle class="ring-track" cx="48" cy="48" r="40"></circle>
+                <circle id="kcalRingProgress" class="ring-progress" cx="48" cy="48" r="40"></circle>
+              </svg>
+              <div class="ring-center">
+                <span id="kcalRingPct" class="ring-pct">0%</span>
               </div>
             </div>
           </div>
 
-                    <div class="macro-grid">
-            <div class="macro-box protein-box">
+          <div class="macro-grid">
+            <div class="macro-box">
               <div class="macro-head">
-                <span class="macro-name">Białko</span>
-                <span id="proteinVal" class="macro-num">0 / 165 g</span>
+                <span class="macro-name"><i class="macro-dot protein"></i>Białko</span>
+                <span id="proteinVal" class="macro-num">0 <span class="macro-cap">/ 165 g</span></span>
               </div>
               <div class="bar-track"><div id="proteinBar" class="bar-fill protein"></div></div>
             </div>
-            <div class="macro-box carbs-box">
+            <div class="macro-box">
               <div class="macro-head">
-                <span class="macro-name">Węgle</span>
-                <span id="carbsVal" class="macro-num">0 / 225 g</span>
+                <span class="macro-name"><i class="macro-dot carbs"></i>Węgle</span>
+                <span id="carbsVal" class="macro-num">0 <span class="macro-cap">/ 225 g</span></span>
               </div>
               <div class="bar-track"><div id="carbsBar" class="bar-fill carbs"></div></div>
             </div>
-            <div class="macro-box fat-box">
+            <div class="macro-box">
               <div class="macro-head">
-                <span class="macro-name">Tłuszcze</span>
-                <span id="fatVal" class="macro-num">0 / 72 g</span>
+                <span class="macro-name"><i class="macro-dot fat"></i>Tłuszcze</span>
+                <span id="fatVal" class="macro-num">0 <span class="macro-cap">/ 72 g</span></span>
               </div>
               <div class="bar-track"><div id="fatBar" class="bar-fill fat"></div></div>
             </div>
           </div>
 
-          <div id="heroMacroRibbon" class="hero-macro-ribbon" aria-hidden="true">
-            <div id="ribbonP" style="width:33%; background:var(--protein);"></div>
-            <div id="ribbonC" style="width:34%; background:var(--carbs);"></div>
-            <div id="ribbonF" style="width:33%; background:var(--fat);"></div>
-          </div>
-
           <div class="micro-strip">
-            <span>Błonnik: <strong id="fiberVal">0</strong>/<span id="fiberTarget">30</span> g</span>
-            <span>Cukry: <strong id="sugarVal">0</strong> g</span>
-            <span>Sól: <strong id="saltVal">0</strong> g</span>
+            <span>Błonnik <strong id="fiberVal">0</strong>/<span id="fiberTarget">30</span>g</span>
+            <span>Cukry <strong id="sugarVal">0</strong>g</span>
+            <span>Sól <strong id="saltVal">0</strong>g</span>
+            <span id="macroRatioDisplay" class="macro-ratio-tag">B 0% · W 0% · T 0%</span>
           </div>
 
-                    <div class="cockpit-actions">
-            <button id="quickScanFromDiary" class="action-tile primary" type="button">
-              <span data-icon="scan" data-icon-size="18"></span>
-              <span>Skanuj</span>
-            </button>
-            <button id="quickWizardBtn" class="action-tile" type="button">
-              <span data-icon="bolt" data-icon-size="18"></span>
-              <span>Plan Kcal</span>
-            </button>
-            <button id="autoPlanFromDiary" class="action-tile" type="button">
-              <span data-icon="target" data-icon-size="18"></span>
-              <span>Jadłospis</span>
-            </button>
-            <button id="copyYesterdayBtn" class="action-tile" type="button">
-              <span data-icon="copy" data-icon-size="18"></span>
-              <span>Kopiuj</span>
-            </button>
+          <div id="heroMacroRibbon" class="hidden">
+            <div id="ribbonP"></div>
+            <div id="ribbonC"></div>
+            <div id="ribbonF"></div>
           </div>
+        </div>
+
+        <div class="cockpit-actions">
+          <button id="quickScanFromDiary" class="action-tile primary" type="button">
+            <span data-icon="scan" data-icon-size="14"></span>
+            <span>Skanuj</span>
+          </button>
+          <button id="quickWizardBtn" class="action-tile" type="button">
+            <span data-icon="bolt" data-icon-size="14"></span>
+            <span>Plan</span>
+          </button>
+          <button id="autoPlanFromDiary" class="action-tile" type="button">
+            <span data-icon="target" data-icon-size="14"></span>
+            <span>Jadłospis</span>
+          </button>
+          <button id="copyYesterdayBtn" class="action-tile" type="button">
+            <span data-icon="copy" data-icon-size="14"></span>
+            <span>Kopiuj</span>
+          </button>
         </div>
 
         <div class="bento-two">
           <div class="card bento-tile water-tile">
             <div id="diaryWaterFill" class="bento-water-fill"></div>
             <div class="bento-head">
-              <span class="ico-badge water" data-icon="droplet" data-icon-size="16"></span>
-              <span class="bento-title">Nawodnienie</span>
+              <span class="ico-badge water" data-icon="droplet" data-icon-size="15"></span>
+              <span class="bento-title">Woda</span>
             </div>
             <div class="bento-metric">
               <strong id="diaryWaterCurrent">0</strong>
@@ -202,19 +195,22 @@
           </div>
 
           <div class="card bento-tile activity-tile">
-            <div class="bento-head">
-              <span class="ico-badge brand" data-icon="dumbbell" data-icon-size="16"></span>
-              <span class="bento-title">Aktywność</span>
+            <div id="diaryStepsFill" class="bento-steps-fill"></div>
+            <div class="bento-head" style="justify-content:space-between;">
+              <div class="ico-inline">
+                <span class="ico-badge brand" data-icon="dumbbell" data-icon-size="15"></span>
+                <span class="bento-title">Trening</span>
+              </div>
+              <button id="openWorkoutModalBtn" class="ghost-link-btn" style="font-size:11px;" type="button">+ Cardio</button>
             </div>
             <div class="bento-metric">
               <strong id="diaryStepsDisplay">0</strong>
-              <span class="muted-small">/ <span id="diaryStepsTarget">8000</span> kroków</span>
+              <span class="muted-small">/ <span id="diaryStepsTarget">8000</span> kr.</span>
             </div>
             <div class="bento-actions">
-              <button id="addStepsBtn" class="chip-btn" type="button">+2k</button>
+              <button id="addStepsBtn" class="chip-btn" type="button">+2k kr.</button>
               <button id="openStrengthModalBtn" class="chip-btn brand-chip" type="button">Siłownia</button>
             </div>
-            <button id="openWorkoutModalBtn" class="ghost-link-btn" style="font-size:11px; justify-content:center; padding-top:2px;" type="button">+ Cardio / inny trening</button>
           </div>
         </div>
 
@@ -222,19 +218,19 @@
 
         <div id="smartRecommendBtn" class="smart-fit-strip" role="button" tabindex="0">
           <div class="ico-inline">
-            <span class="ico-badge brand" data-icon="sparkles" data-icon-size="17"></span>
+            <span class="accent-brand" data-icon="sparkles" data-icon-size="16"></span>
             <div>
               <div class="card-title-sm">Co jeszcze zjeść dzisiaj?</div>
               <div id="smartRecommendHint" class="muted-small">Dobierz posiłek lub przekąskę pod pozostałe makro</div>
             </div>
           </div>
-          <span data-icon="chevRight" data-icon-size="16" class="accent-brand"></span>
+          <span data-icon="chevRight" data-icon-size="15" class="muted-small"></span>
         </div>
 
-        <div class="card compact-card">
+        <div class="diary-section">
           <div class="section-head">
             <h3>
-              <span data-icon="pill" data-icon-size="15" class="accent-brand"></span>
+              <span data-icon="pill" data-icon-size="14" class="muted-small"></span>
               <span>Suplementacja</span>
             </h3>
             <div class="chips-row">
@@ -251,7 +247,20 @@
           <div id="supplementsStrip" class="supp-grid"></div>
         </div>
 
-                <div id="mealSlotsContainer" class="slots-list"></div>
+        <div class="diary-section">
+          <div class="section-head">
+            <h3>
+              <span data-icon="utensils" data-icon-size="14" class="muted-small"></span>
+              <span>Dzisiejsze posiłki</span>
+            </h3>
+            <button id="quickAddFoodBtn" class="ghost-link-btn" type="button">
+              <span data-icon="plus" data-icon-size="13"></span>
+              <span>Dodaj produkt</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="mealSlotsContainer" class="slots-list"></div>
       </section>
 
             <section id="tab-scanner" class="tab-view" aria-label="Skaner kodów kreskowych i QR">
