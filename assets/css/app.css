@@ -1960,55 +1960,50 @@ input:focus, select:focus, textarea:focus {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-.pr-mini-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.pr-mini-card {
-  text-align: left;
-  border: 1px solid var(--border);
-  background: var(--bg-elevated);
-  border-radius: 14px;
-  padding: 11px 12px;
+.pr-hero-head {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
-  color: var(--text);
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-.pr-mini-card.active {
-  border-color: rgba(255, 59, 78, 0.55);
-  background: rgba(255, 59, 78, 0.09);
+.pr-hero-val-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0 3px;
 }
 
-.pr-mini-name {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.pr-mini-val {
-  font-size: 20px;
+.pr-hero-val {
+  font-size: 38px;
   font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  letter-spacing: -0.04em;
+  line-height: 1;
 }
 
-.pr-mini-meta {
-  font-size: 11px;
-  color: var(--muted);
+.pr-hero-delta {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pr-lift-select {
+  max-width: 155px;
+  background: var(--bg-elevated);
+}
+
+.pr-chart-plain {
+  margin-top: 14px;
+  min-height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .pr-zones-row {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .pr-zone-chip {
@@ -2038,21 +2033,21 @@ input:focus, select:focus, textarea:focus {
 .mannequin-stage {
   display: flex;
   justify-content: center;
-  padding: 10px 0 8px;
+  padding: 12px 0 8px;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 59, 78, 0.06), transparent 65%);
 }
 
 .mannequin-svg {
-  width: 196px;
+  width: 214px;
   height: auto;
-  max-height: 290px;
+  max-height: 315px;
   overflow: visible;
 }
 
-.mq-base path,
-.mq-base ellipse {
-  fill: #1d1d22;
-  stroke: rgba(255, 255, 255, 0.08);
-  stroke-width: 1.2;
+.mq-body-shell {
+  fill: #18181d;
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 1.4;
 }
 
 .mq-zone {
@@ -2061,22 +2056,21 @@ input:focus, select:focus, textarea:focus {
 
 .mq-zone path,
 .mq-zone rect {
-  fill: #26262e;
-  stroke: rgba(255, 255, 255, 0.12);
-  stroke-width: 1.3;
+  fill: #24242b;
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 1.1;
   transition: fill 0.16s ease, stroke 0.16s ease;
 }
 
 .mq-zone:hover path,
 .mq-zone:hover rect {
-  fill: #343440;
+  fill: #32323c;
 }
 
 .mq-zone.is-active path,
 .mq-zone.is-active rect {
   fill: #ff3b4e;
-  stroke: #ff8a95;
-  filter: drop-shadow(0 0 8px rgba(255, 59, 78, 0.45));
+  stroke: rgba(255, 160, 170, 0.75);
 }
 
 .atlas-ex-card {
@@ -2088,8 +2082,8 @@ input:focus, select:focus, textarea:focus {
 }
 
 .atlas-ex-thumb {
-  width: 78px;
-  height: 54px;
+  width: 84px;
+  height: 56px;
   border-radius: 12px;
   background: #0d0d10;
   border: 1px solid var(--border);
@@ -2100,8 +2094,8 @@ input:focus, select:focus, textarea:focus {
 }
 
 .atlas-ex-thumb .demo-svg {
-  width: 76px;
-  height: 50px;
+  width: 82px;
+  height: 52px;
 }
 
 .atlas-ex-info {
@@ -2137,7 +2131,7 @@ input:focus, select:focus, textarea:focus {
 
 .demo-svg {
   width: 100%;
-  max-width: 260px;
+  max-width: 280px;
   height: auto;
   overflow: visible;
 }
@@ -2163,105 +2157,11 @@ input:focus, select:focus, textarea:focus {
   background: #ff3b4e;
 }
 
-.anim-press-v { animation: animPressV 2.2s ease-in-out infinite; }
-.anim-curl { transform-origin: 114px 84px; animation: animCurl 2s ease-in-out infinite; }
-.anim-pushdown { transform-origin: 128px 76px; animation: animPushdown 2s ease-in-out infinite; }
-.anim-skull { transform-origin: 90px 54px; animation: animSkull 2.2s ease-in-out infinite; }
-.anim-lat-l { transform-origin: 112px 51px; animation: animLatL 2.1s ease-in-out infinite; }
-.anim-lat-r { transform-origin: 148px 51px; animation: animLatR 2.1s ease-in-out infinite; }
-.anim-fly-l { transform-origin: 114px 60px; animation: animFlyL 2.2s ease-in-out infinite; }
-.anim-fly-r { transform-origin: 146px 60px; animation: animFlyR 2.2s ease-in-out infinite; }
-.anim-row-h { animation: animRowH 2s ease-in-out infinite; }
-.anim-wrist { transform-origin: 148px 83px; animation: animWrist 1.7s ease-in-out infinite; }
-.anim-crunch { transform-origin: 124px 98px; animation: animCrunch 2.1s ease-in-out infinite; }
-.anim-legraise { transform-origin: 130px 82px; animation: animLegraise 2.2s ease-in-out infinite; }
-.anim-squat { animation: animSquat 2.4s ease-in-out infinite; }
-.anim-hinge { transform-origin: 142px 84px; animation: animHinge 2.4s ease-in-out infinite; }
-.anim-hip { transform-origin: 78px 72px; animation: animHip 2.1s ease-in-out infinite; }
-.anim-calf { animation: animCalf 2.1s ease-in-out infinite; }
-.anim-pulse { animation: animPulse 1.8s ease-in-out infinite; }
-
-@keyframes animPressV {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(20px); }
-}
-
-@keyframes animCurl {
-  0%, 100% { transform: rotate(52deg); }
-  50% { transform: rotate(-54deg); }
-}
-
-@keyframes animPushdown {
-  0%, 100% { transform: rotate(-28deg); }
-  50% { transform: rotate(56deg); }
-}
-
-@keyframes animSkull {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-68deg); }
-}
-
-@keyframes animLatL {
-  0%, 100% { transform: rotate(-62deg); }
-  50% { transform: rotate(4deg); }
-}
-
-@keyframes animLatR {
-  0%, 100% { transform: rotate(62deg); }
-  50% { transform: rotate(-4deg); }
-}
-
-@keyframes animFlyL {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(52deg); }
-}
-
-@keyframes animFlyR {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-52deg); }
-}
-
-@keyframes animRowH {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(-16px); }
-}
-
-@keyframes animWrist {
-  0%, 100% { transform: rotate(22deg); }
-  50% { transform: rotate(-32deg); }
-}
-
-@keyframes animCrunch {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(34deg); }
-}
-
-@keyframes animLegraise {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-88deg); }
-}
-
-@keyframes animSquat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(22px); }
-}
-
-@keyframes animHinge {
-  0%, 100% { transform: rotate(44deg); }
-  50% { transform: rotate(-16deg); }
-}
-
-@keyframes animHip {
-  0%, 100% { transform: rotate(22deg); }
-  50% { transform: rotate(-10deg); }
-}
-
-@keyframes animCalf {
-  0%, 100% { transform: translateY(4px); }
-  45% { transform: translateY(-13px); }
+.anim-pulse {
+  animation: animPulse 1.8s ease-in-out infinite;
 }
 
 @keyframes animPulse {
-  0%, 100% { opacity: 0.75; }
+  0%, 100% { opacity: 0.72; }
   50% { opacity: 1; }
 }

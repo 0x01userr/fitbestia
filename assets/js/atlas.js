@@ -1,15 +1,15 @@
 window.FitAtlas = (function () {
   const MUSCLE_GROUPS = [
-    { id: 'chest', name: 'Klatka', fullName: 'Klatka piersiowa', side: 'front', focus: 'Wyciskania poziome, skos górny oraz rozciąganie w rozpiętkach.' },
-    { id: 'shoulders', name: 'Barki', fullName: 'Mięśnie naramienne', side: 'front', focus: 'Akton przedni, środkowy (szerokość barków) i tylny dla stabilizacji.' },
-    { id: 'biceps', name: 'Biceps', fullName: 'Dwugłowy ramienia', side: 'front', focus: 'Pełne zgięcie łokcia ze stabilnym barkiem i supinacją nadgarstka.' },
-    { id: 'triceps', name: 'Triceps', fullName: 'Trójgłowy ramienia', side: 'back', focus: 'Rozciągnięcie głowy długiej nad głową oraz pełny wyprost przy tułowiu.' },
-    { id: 'forearms', name: 'Przedramiona', fullName: 'Przedramiona i chwyt', side: 'front', focus: 'Zginacze, prostowniki nadgarstka i mięsień ramienno-promieniowy.' },
-    { id: 'back', name: 'Plecy', fullName: 'Grzbiet i najszerszy', side: 'back', focus: 'Ściąganie pionowe (szerokość) oraz wiosłowanie poziome (grubość).' },
-    { id: 'abs', name: 'Brzuch', fullName: 'Brzuch i Core', side: 'front', focus: 'Zgięcie kręgosłupa pod obciążeniem i antyrotacyjna stabilizacja.' },
-    { id: 'quads', name: 'Uda przód', fullName: 'Czworogłowe uda', side: 'front', focus: 'Głębokie zgięcie kolana z kontrolą ekscentryczną i stabilną stopą.' },
-    { id: 'hamstrings', name: 'Uda tył', fullName: 'Dwugłowe i pośladki', side: 'back', focus: 'Zawias biodrowy (hip hinge) oraz kontrolowane zgięcie kolana.' },
-    { id: 'calves', name: 'Łydki', fullName: 'Łydki (brzuchaty i płaszczkowaty)', side: 'back', focus: 'Pełne rozciągnięcie na dole ruchu i wyraźna pauza na szczycie.' }
+    { id: 'chest', name: 'Klatka', fullName: 'Klatka piersiowa', side: 'front', focus: 'Wyciskania poziome, skos górny oraz pełne rozciąganie w rozpiętkach.' },
+    { id: 'shoulders', name: 'Barki', fullName: 'Mięśnie naramienne', side: 'front', focus: 'Akton przedni, środkowy (szerokość obręczy) i tylny dla zdrowych stawów.' },
+    { id: 'biceps', name: 'Biceps', fullName: 'Dwugłowy ramienia', side: 'front', focus: 'Pełne zgięcie łokcia ze stabilnym barkiem i kontrolowanym opuszczaniem.' },
+    { id: 'triceps', name: 'Triceps', fullName: 'Trójgłowy ramienia', side: 'back', focus: 'Głowa długa w rozciągnięciu za głową oraz pełny wyprost przy tułowiu.' },
+    { id: 'forearms', name: 'Przedramiona', fullName: 'Przedramiona i chwyt', side: 'front', focus: 'Zginacze, prostowniki nadgarstka oraz mięsień ramienno-promieniowy.' },
+    { id: 'back', name: 'Plecy', fullName: 'Grzbiet i najszerszy', side: 'back', focus: 'Ściąganie pionowe (szerokość V) oraz wiosłowanie poziome (grubość).' },
+    { id: 'abs', name: 'Brzuch', fullName: 'Brzuch i Core', side: 'front', focus: 'Zwijanie kręgosłupa pod obciążeniem i izometryczna stabilizacja core.' },
+    { id: 'quads', name: 'Uda przód', fullName: 'Czworogłowe uda', side: 'front', focus: 'Głębokie zgięcie kolana pod pełną kontrolą i stabilną stopą.' },
+    { id: 'hamstrings', name: 'Uda tył', fullName: 'Dwugłowe i pośladki', side: 'back', focus: 'Mocny zawias biodrowy (hip hinge) i dopięcie pośladka bez przeprostu.' },
+    { id: 'calves', name: 'Łydki', fullName: 'Łydki', side: 'back', focus: 'Pełna pauza na dole w rozciągnięciu (2s) bez odbijania ze ścięgna.' }
   ];
 
   const EXERCISES = {
@@ -22,31 +22,31 @@ window.FitAtlas = (function () {
         demo: 'bench',
         tempo: '3-1-1-0',
         reps: '5–8 powt.',
-        target: 'Środek klatki, przedni akton barków, triceps',
-        setup: 'Połóż się tak, aby oczy były pod sztangą. Ściągnij łopatki w dół i do siebie (lekki mostek), stopy wbij mocno w podłogę, chwyt nieco szerzej niż barki.',
+        target: 'Środek klatki, przedni bark, triceps',
+        setup: 'Oczy dokładnie pod gryfem. Łopatki ściągnięte w dół i do siebie, lekki mostek piersiowy, stopy mocno w podłodze.',
         steps: [
-          'Zdejmij sztangę nad linię barków i zablokuj łokcie bez unoszenia barków do uszu.',
-          'Opuszczaj sztangę pod kontrolą (ok. 3 sekundy) na dolną część mostka — łokcie pod kątem ok. 45° do tułowia.',
-          'Zrób krótką pauzę na klatce bez odbijania ciężaru i wypchnij dynamicznie w górę po lekkim łuku w stronę stojaków.'
+          'Zdejmij sztangę nad linię barków i ustabilizuj nadgarstki pionowo nad przedramionami.',
+          'Opuszczaj sztangę przez 3 sekundy na dolną część mostka — łokcie prowadź pod kątem ok. 45° do tułowia.',
+          'Zatrzymaj na ułamek sekundy na klatce bez odbijania i wypchnij dynamicznie w górę lekko w stronę stojaków.'
         ],
-        mistakes: 'Odbijanie sztangi od mostka, rozstawianie łokci na 90° (przeciąża barki) oraz odrywanie pośladków od ławki.'
+        mistakes: 'Odbijanie gryfu od klatki, rozkładanie łokci na 90° (ból barków) i odrywanie pośladków od ławki.'
       },
       {
         id: 'incline-db-press',
-        name: 'Wyciskanie hantli na ławce skośnej (30°)',
+        name: 'Wyciskanie hantli na skosie 30°',
         tier: 'S-Tier',
         trackLift: 'Wyciskanie hantli skos górny',
         demo: 'incline',
         tempo: '3-1-1-0',
         reps: '8–12 powt.',
         target: 'Górna część klatki (obojczykowa)',
-        setup: 'Ustaw oparcie ławki na 30°. Wyższy kąt (45°+) przenosi pracę na barki. Ściągnij łopatki i ustaw hantle na skos ok. 45° względem tułowia.',
+        setup: 'Kąt oparcia 30° (wyższy zabiera pracę na barki). Łopatki dociśnięte do oparcia, łokcie pod kątem 45°.',
         steps: [
-          'Opuść hantle głęboko po bokach górnej klatki, czując wyraźne rozciągnięcie mięśni piersiowych.',
-          'Utrzymuj przedramiona pionowo przez całą fazę opuszczania.',
-          'Wypchnij hantle w górę i lekko do środka, ale nie zderzaj ich ze sobą u góry, żeby nie tracić napięcia.'
+          'Opuść hantle głęboko po bokach górnej klatki, utrzymując przedramiona pionowo do ziemi.',
+          'Poczuj pełne rozciągnięcie górnych włókien na dole i zatrzymaj na chwilę bez zapadania barków.',
+          'Wypchnij w górę po lekkim łuku do środka, nie obijając hantli o siebie.'
         ],
-        mistakes: 'Zbyt duży kąt oparcia ławki, opuszczanie hantli za płytko oraz wypychanie barkami do przodu.'
+        mistakes: 'Zbyt stromy skos ławki (45–60°), płytkie zejście oraz wysuwanie barków do przodu.'
       },
       {
         id: 'cable-fly',
@@ -57,13 +57,13 @@ window.FitAtlas = (function () {
         tempo: '3-0-1-1',
         reps: '12–15 powt.',
         target: 'Przywodzenie ramion, pełne dopięcie klatki',
-        setup: 'Ustaw bloczki na wysokości barków. Zrób pół kroku do przodu, lekko ugnij kolana i zablokuj delikatne ugięcie w łokciach (ok. 15°).',
+        setup: 'Bloczki na wysokości barków. Pół kroku w przód, lekko ugięte kolana i zablokowane łokcie pod kątem ok. 15°.',
         steps: [
-          'Rozłóż ramiona szeroko w tył po łuku, rozciągając klatkę bez wypychania barków do przodu.',
-          'Przyciągaj dłonie do siebie tak, jakbyś chciał zbliżyć do siebie bicepsy i łokcie.',
-          'Przytrzymaj 1 sekundę maksymalnego napięcia z przodu i wróć powoli do pozycji wyjściowej.'
+          'Otwórz ramiona szeroko w tył po szerokim łuku, utrzymując klatkę wypiętą.',
+          'Przyciągaj dłonie do przodu tak, jakbyś chciał zbliżyć do siebie wewnętrzne części bicepsów.',
+          'Przytrzymaj 1 sekundę mocnego spięcia z przodu i wróć powoli do rozciągnięcia.'
         ],
-        mistakes: 'Uginanie łokci w wyciskanie przy zbyt dużym ciężarze zamiast ruchu objęciowego po łuku.'
+        mistakes: 'Zginanie rąk i wypychanie jak na wyciskaniu zamiast czystego ruchu łukowego.'
       }
     ],
     shoulders: [
@@ -75,14 +75,14 @@ window.FitAtlas = (function () {
         demo: 'ohp',
         tempo: '2-1-1-0',
         reps: '5–8 powt.',
-        target: 'Przedni i boczny akton barków, górna klatka, core',
-        setup: 'Chwyt na szerokość nieco większą niż barki, przedramiona idealnie pionowe. Napnij mocno pośladki i brzuch, żeby odcinek lędźwiowy się nie wyginał.',
+        target: 'Przedni i boczny bark, stabilizacja core',
+        setup: 'Chwyt minimalnie szerzej niż barki, przedramiona pionowo. Napnij pośladki i brzuch jak do deski.',
         steps: [
-          'Cofnij lekko brodę, aby zrobić miejsce dla pionowego toru sztangi tuż przy nosie.',
-          'Wypchnij sztangę pionowo nad środek głowy i delikatnie wypchnij tułów do przodu po minięciu czoła.',
-          'Opuść pod kontrolą z powrotem na obojczyki z łokciami minimalnie przed gryfem.'
+          'Cofnij lekko głowę, aby gryf przeszedł pionowo tuż obok nosa.',
+          'Wypchnij sztangę nad środek głowy i po minięciu czoła wypchnij tułów minimalnie pod gryf.',
+          'Opuść pod kontrolą na obojczyki z łokciami lekko przed linią sztangi.'
         ],
-        mistakes: 'Przeprost w lędźwiach przy braku napięcia brzucha, wypychanie sztangi łukiem przed siebie zamiast nad głowę.'
+        mistakes: 'Przeprost w odcinku lędźwiowym oraz wypychanie sztangi daleko przed siebie.'
       },
       {
         id: 'lateral-raise',
@@ -92,31 +92,31 @@ window.FitAtlas = (function () {
         demo: 'lateral',
         tempo: '2-0-1-1',
         reps: '12–20 powt.',
-        target: 'Środkowy akton mięśnia naramiennego',
-        setup: 'Stań prosto, pochyl tułów minimalnie w przód (ok. 10°), hantle trzymaj lekko przed udami. Nie blokuj łokci na sztywno.',
+        target: 'Środkowy akton naramiennego',
+        setup: 'Lekkie pochylenie tułowia (ok. 10°), hantle przed udami. Barki opuszczone w dół (bez podciągania kapturami).',
         steps: [
-          'Unoś ramiona na boki w płaszczyźnie łopatki (ok. 20–30° przed linią ciała), prowadząc ruch łokciami i zewnętrzną krawędzią dłoni.',
-          'Zatrzymaj ruch tuż przed poziomem barków (ok. 85–90°), bez unoszenia kapturów do uszu.',
-          'Opuszczaj powoli przez 2 sekundy i zatrzymaj hantle kilka centymetrów przed ciałem, żeby utrzymać ciągłe napięcie.'
+          'Unoś ramiona na boki w płaszczyźnie łopatki (20–30° przed linią ciała), prowadząc łokcie w górę i na zewnątrz.',
+          'Zatrzymaj dłonie tuż poniżej wysokości barków.',
+          'Opuszczaj wolno przez 2 sekundy i zatrzymaj kilka centymetrów przed udami.'
         ],
-        mistakes: 'Machanie całym tułowiem, szarpanie ciężaru kapturami oraz wznoszenie wyżej niż barki z rotacją wewnętrzną.'
+        mistakes: 'Bujanie całym tułowiem i unoszenie barków w stronę uszu.'
       },
       {
         id: 'face-pull',
-        name: 'Face Pull na wyciągu (tył barków + stożek rotatorów)',
+        name: 'Face Pull na wyciągu (tył barków)',
         tier: 'S-Tier',
         trackLift: 'Face Pull',
         demo: 'facepull',
         tempo: '2-1-1-1',
         reps: '12–16 powt.',
         target: 'Tylny akton barków, równoległoboczny, rotatory',
-        setup: 'Ustaw linę wyciągu na wysokości górnej części klatki lub oczu. Chwyć końce liny z kciukami skierowanymi do tyłu.',
+        setup: 'Lina na wysokości oczu. Chwyć końce liny z kciukami skierowanymi w tył.',
         steps: [
-          'Przyciągaj linę w stronę czoła/oczu, jednocześnie rozrywając oba końce na boki.',
-          'W końcowej fazie dłonie znajdują się obok uszu, a przedramiona ustawiają się pionowo (pozycja podwójnego bicepsa).',
-          'Przytrzymaj 1 sekundę mocnego spięcia tyłu barków i wróć kontrolowanie w przód.'
+          'Ciągnij linę w stronę czoła, jednocześnie rozrywając jej końce na boki.',
+          'Na końcu przedramiona stoją pionowo obok uszu (rotacja zewnętrzna barku).',
+          'Przytrzymaj 1 sekundę napięcia tyłu barków i wróć powoli w przód.'
         ],
-        mistakes: 'Ciągnięcie do klatki zamiast w okolice twarzy lub odchylanie tułowia jak w wiosłowaniu.'
+        mistakes: 'Ciągnięcie do klatki zamiast twarzy oraz odchylanie pleców do tyłu.'
       }
     ],
     biceps: [
@@ -129,47 +129,47 @@ window.FitAtlas = (function () {
         tempo: '3-0-1-1',
         reps: '8–12 powt.',
         target: 'Obie głowy bicepsa',
-        setup: 'Stań stabilnie z napiętym brzuchem i pośladkami. Chwyt na szerokość barków podchwytem, łokcie przyklejone lekko przed linią boków tułowia.',
+        setup: 'Sylwetka sztywna (napięty brzuch i pośladki). Chwyt podchwytem na szerokość barków, łokcie przyklejone przy żebrach.',
         steps: [
-          'Zegnij przedramiona płynnie w górę bez wysuwania łokci do przodu i bez bujania plecami.',
-          'Dopinaj biceps w szczytowym punkcie na wysokości górnej klatki przez 1 sekundę.',
-          'Opuszczaj sztangę wolno (3 sekundy) do prawie pełnego wyprostu łokci.'
+          'Zegnij przedramiona płynnie w górę, pilnując żeby łokcie nie uciekały mocno w przód ani w tył.',
+          'Dopinaj mocno biceps na szczycie ruchu przez 1 sekundę.',
+          'Opuszczaj sztangę pod kontrolą (3 sekundy) prawie do pełnego wyprostu.'
         ],
-        mistakes: 'Bujanie biodrami (cheat curl przy pierwszym powtórzeniu), zadzieranie łokci lub skracanie dołu ruchu.'
+        mistakes: 'Zarzucanie ciężaru biodrami i skracanie dolnej fazy rozciągnięcia.'
       },
       {
         id: 'hammer-curl',
-        name: 'Uginanie hantli chwytem młotkowym (Hammer Curl)',
+        name: 'Uginanie hantli młotkowe (Hammer Curl)',
         tier: 'S-Tier',
         trackLift: 'Curl hantlami / młotkowy',
         demo: 'curl',
         tempo: '2-0-1-1',
         reps: '10–14 powt.',
-        target: 'Mięsień ramienny (brachialis), ramienno-promieniowy, biceps',
-        setup: 'Hantle trzymaj neutralnie (kciuki skierowane do przodu/góry). Łokcie stabilnie przy tułowiu.',
+        target: 'Mięsień ramienny (grubość), przedramię, biceps',
+        setup: 'Chwyt neutralny (kciuki patrzą w przód/górę). Łokcie stabilne przy bokach.',
         steps: [
-          'Unieś oba lub naprzemiennie hantle w płaszczyźnie równoległej do ciała, utrzymując kciuk skierowany w górę.',
-          'Mocno napnij ramię i przedramię w górnym punkcie przez ułamek sekundy.',
-          'Opuść pod pełną kontrolą do dołu, nie pozwalając ciężarowi opaść bezwładnie.'
+          'Unieś hantle równolegle do tułowia bez wykręcania nadgarstka.',
+          'Mocno napnij ramię w szczytowym punkcie.',
+          'Wróć wolno w dół pod pełną kontrolą napięcia.'
         ],
-        mistakes: 'Rotacja nadgarstka w połowie ruchu oraz skręcanie tułowia przy podnoszeniu hantli.'
+        mistakes: 'Rotowanie dłoni w połowie ruchu oraz kołysanie tułowiem.'
       },
       {
         id: 'incline-db-curl',
-        name: 'Uginanie hantli na ławce skośnej 45° (Głowa długa)',
+        name: 'Uginanie hantli na ławce skośnej 45°',
         tier: 'A-Tier',
         trackLift: 'Uginanie na ławce skośnej',
         demo: 'curl',
         tempo: '3-1-1-0',
         reps: '10–12 powt.',
         target: 'Głowa długa bicepsa w pełnym rozciągnięciu',
-        setup: 'Ustaw ławkę na 45–60°, oprzyj plecy i głowę, a ramiona puść swobodnie pionowo w dół za linię tułowia.',
+        setup: 'Oparcie pod kątem 45–60°. Ramiona zwisają pionowo w dół lekko za linią tułowia.',
         steps: [
-          'Utrzymując łokcie cofnięte za tułów, ugnij ramiona z jednoczesną supinacją (mały palec lekko wyżej).',
-          'Zatrzymaj u góry z napięciem bez wysuwania łokci do przodu.',
-          'Opuść powoli aż do pełnego rozciągnięcia głowy długiej na dole i zatrzymaj na 1 sekundę.'
+          'Utrzymując łokcie cofnięte za tułów, zegnij przedramiona z jednoczesnym skrętem dłoni małym palcem w górę.',
+          'Zatrzymaj u góry z napięciem bez wysuwania łokcia do przodu.',
+          'Opuść powoli do pełnego rozciągnięcia bicepsa na dole.'
         ],
-        mistakes: 'Przesuwanie łokci do przodu w połowie ruchu — natychmiast zabiera efekt rozciągnięcia.'
+        mistakes: 'Przesuwanie łokci do przodu w trakcie ruchu.'
       }
     ],
     triceps: [
@@ -182,30 +182,30 @@ window.FitAtlas = (function () {
         tempo: '2-1-1-1',
         reps: '10–15 powt.',
         target: 'Głowa boczna i przyśrodkowa tricepsa',
-        setup: 'Pochyl tułów minimalnie w przód, przyklej łokcie do boków żebra i nie poruszaj barkami.',
+        setup: 'Lekkie pochylenie tułowia, łokcie zablokowane sztywno przy bokach żeber.',
         steps: [
-          'Wyprostuj przedramiona w dół aż do pełnego zablokowania łokci i lekkiego rozchylenia liny na zewnątrz.',
-          'Przytrzymaj 1 sekundę maksymalnego spięcia tricepsa.',
-          'Wróć pod kontrolą tylko tak wysoko, by przedramiona lekko minęły kąt prosty bez odrywania łokci.'
+          'Wyprostuj przedramiona w dół do pełnego wyprostu łokci.',
+          'Przytrzymaj 1 sekundę silnego skurczu na dole.',
+          'Wróć powoli tylko trochę powyżej kąta 90°, nie odrywając łokci od tułowia.'
         ],
-        mistakes: 'Wędrówka łokci w górę i w dół oraz pchanie ciężaru barkami i klatką.'
+        mistakes: 'Wędrówka łokci w górę i pchanie ciężaru klatką oraz barkami.'
       },
       {
         id: 'skull-crusher',
-        name: 'Wyciskanie francuskie sztangą łamaną (Skull Crusher)',
+        name: 'Wyciskanie francuskie sztangą łamaną',
         tier: 'S-Tier',
         trackLift: 'Wyciskanie francuskie',
         demo: 'skullcrusher',
         tempo: '3-1-1-0',
         reps: '8–12 powt.',
-        target: 'Głowa długa tricepsa (buduje największą objętość ramienia)',
-        setup: 'Połóż się na ławce, chwyć gryf łamany wąsko i odchyl ramiona lekko za głowę (ok. 15° za pion) dla stałego napięcia.',
+        target: 'Głowa długa tricepsa (klucz do rozmiaru ramienia)',
+        setup: 'Połóż się na ławce i ustaw ramiona lekko za głowę (ok. 15° za pion) dla ciągłego napięcia.',
         steps: [
-          'Utrzymując ramiona nieruchomo pod stałym kątem za głową, zginaj łokcie i opuszczaj gryf tuż za czubek głowy.',
-          'Poczuj głębokie rozciągnięcie tricepsa za głową na dole ruchu.',
-          'Wyprostuj łokcie z powrotem do pozycji lekko za linią oczu.'
+          'Utrzymując ramiona pod stałym kątem za głową, zegnij łokcie i opuść gryf tuż za czubek głowy.',
+          'Poczuj głębokie rozciągnięcie tricepsa na dole.',
+          'Wyprostuj łokcie z powrotem nad linię za głową.'
         ],
-        mistakes: 'Opuszczanie gryfu prosto na czoło przy pionowych ramionach oraz szerokie rozchodzenie się łokci na boki.'
+        mistakes: 'Rozkładanie łokci na boki i opuszczanie gryfu na czoło przy pionowych ramionach.'
       },
       {
         id: 'triceps-dips',
@@ -215,14 +215,14 @@ window.FitAtlas = (function () {
         demo: 'dip',
         tempo: '3-1-1-0',
         reps: '6–12 powt.',
-        target: 'Cały triceps + dolna klatka',
-        setup: 'Utrzymuj tułów możliwie pionowo, łokcie prowadź blisko boków ciała do tyłu, barki opuszczone w dół.',
+        target: 'Wszystkie trzy głowy tricepsa + dolna klatka',
+        setup: 'Tułów niemal pionowo, łokcie blisko ciała skierowane do tyłu, barki opuszczone.',
         steps: [
-          'Opuszczaj ciało powoli aż kąt w łokciach osiągnie ok. 90° (barki na wysokości łokci).',
-          'Nie zapadaj się barkami w stronę uszu na dole ruchu.',
-          'Wypchnij ciało mocno w górę przez wyprost tricepsa.'
+          'Zejdź powoli do kąta ok. 90° w łokciach.',
+          'Utrzymuj barki daleko od uszu w dolnej pozycji.',
+          'Wypchnij ciało mocno w górę wyprostem tricepsa.'
         ],
-        mistakes: 'Płytkie pół-ruchy, za głębokie schodzenie przy słabej mobilności barków i bujanie nogami.'
+        mistakes: 'Płytkie pół-ruchy i zapadanie się w barkach na dole.'
       }
     ],
     forearms: [
@@ -234,14 +234,14 @@ window.FitAtlas = (function () {
         demo: 'wrist',
         tempo: '2-1-1-1',
         reps: '15–25 powt.',
-        target: 'Zginacze przedramion (wewnętrzna strona)',
-        setup: 'Usiądź na ławce, oprzyj przedramiona na udach lub ławce tak, aby same nadgarstki wystawały poza krawędź.',
+        target: 'Zginacze przedramion',
+        setup: 'Przedramiona oparte płasko na ławce lub udach, same dłonie z nadgarstkami wystają poza krawędź.',
         steps: [
-          'Pozwól sztandze zjechać lekko w dół aż w okolicę palców, maksymalnie prostując nadgarstek.',
-          'Zaciśnij palce i zegnij nadgarstki mocno w górę bez odrywania przedramion od podparcia.',
-          'Przytrzymaj 1 sekundę silnego skurczu u góry i opuść powoli.'
+          'Opuść gryf w dół w stronę palców, w pełni otwierając nadgarstek.',
+          'Zaciśnij dłoń i zegnij nadgarstki maksymalnie w górę bez odrywania przedramion.',
+          'Przytrzymaj 1 sekundę u góry i opuść pod kontrolą.'
         ],
-        mistakes: 'Odrywanie całych przedramion, szarpanie ciężaru łokciami oraz brak pełnego rozciągnięcia na dole.'
+        mistakes: 'Podnoszenie całych przedramion z ławki i szarpanie.'
       },
       {
         id: 'reverse-curl',
@@ -251,31 +251,31 @@ window.FitAtlas = (function () {
         demo: 'curl',
         tempo: '3-0-1-1',
         reps: '10–15 powt.',
-        target: 'Mięsień ramienno-promieniowy i prostowniki przedramion',
-        setup: 'Chwyć gryf prosty lub łamany nachwytem (grzbiety dłoni do góry) na szerokość barków.',
+        target: 'Mięsień ramienno-promieniowy i prostowniki',
+        setup: 'Chwyt nachwytem (grzbiety dłoni w górę) na szerokość barków.',
         steps: [
-          'Zginaj łokcie płynnie w górę, utrzymując nadgarstki w jednej linii z przedramionami (nie zginaj ich w tył).',
-          'Dopinaj górę przedramienia tuż poniżej łokcia przez 1 sekundę.',
-          'Opuść powoli przez 3 sekundy do pełnego wyprostu.'
+          'Zegnij łokcie, utrzymując nadgarstki idealnie prosto w przedłużeniu przedramion.',
+          'Dopinaj górę przedramienia przez 1 sekundę u góry.',
+          'Opuść wolno przez 3 sekundy.'
         ],
-        mistakes: 'Za duży ciężar wymuszający wyginanie nadgarstków oraz bujanie tułowiem.'
+        mistakes: 'Zbyt duży ciężar wymuszający zginanie nadgarstków w dół.'
       },
       {
         id: 'farmer-walk',
-        name: 'Spacer farmera z ciężkimi hantlami / ketlami',
+        name: 'Spacer farmera z ciężkimi hantlami',
         tier: 'A-Tier',
         trackLift: 'Spacer farmera',
         demo: 'deadlift',
         tempo: 'Izometria',
         reps: '30–45 sek.',
-        target: 'Siła chwytu, przedramiona, kaptury i core',
-        setup: 'Podnieś ciężkie hantle techniką martwego ciągu, ściągnij łopatki, napnij brzuch i patrz przed siebie.',
+        target: 'Siła chwytu, przedramiona, kaptury, core',
+        setup: 'Podnieś ciężar prostymi plecami, ściągnij łopatki i napnij brzuch.',
         steps: [
-          'Idź pewnym, równym krokiem po linii prostej bez kołysania ciężarami.',
-          'Trzymaj dłonie mocno zaciśnięte wokół środka rączki przez cały czas marszu.',
-          'Odłóż ciężar z ugięciem kolan i prostymi plecami.'
+          'Maszeruj pewnym, krótkim krokiem bez kołysania hantlami.',
+          'Ściskaj rączki z pełną siłą przez cały dystans.',
+          'Odłóż ciężar kontrolując kolana i plecy.'
         ],
-        mistakes: 'Zaokrąglanie barków do przodu, szuranie stopami lub gwałtowne rzucanie hantli.'
+        mistakes: 'Garbienie się i kołysanie ciężarem na boki.'
       }
     ],
     back: [
@@ -287,14 +287,14 @@ window.FitAtlas = (function () {
         demo: 'pullup',
         tempo: '3-1-1-0',
         reps: '6–12 powt.',
-        target: 'Najszerszy grzbietu (szerokość pleców V-taper)',
-        setup: 'Złap drążek nachwytem nieco szerzej niż barki. Rozpocznij od pełnego zwisu bez wybijania nogami.',
+        target: 'Najszerszy grzbietu (szerokość pleców)',
+        setup: 'Chwyt nachwytem nieco szerzej niż barki. Pełny zwis na starcie bez machania nogami.',
         steps: [
-          'Zainicjuj ruch opuszczeniem łopatek w dół (depresja), a następnie ciągnij łokcie w dół i lekko do przodu.',
-          'Wyciągnij górną klatkę w stronę drążka tak, aby broda pewnie przeszła ponad drążek.',
-          'Opuszczaj ciało powoli przez 3 sekundy do pełnego rozciągnięcia najszerszego na dole.'
+          'Ściągnij najpierw łopatki w dół, a następnie ciągnij łokcie w dół w stronę bioder.',
+          'Wyciągnij górę klatki w kierunku drążka ponad linię dłoni.',
+          'Opuszczaj powoli przez 3 sekundy do pełnego rozciągnięcia.'
         ],
-        mistakes: 'Krótkie powtórzenia bez prostowania rąk na dole, szarpanie nogami i zadzieranie samej brody.'
+        mistakes: 'Pół-ruchy bez pełnego zejścia na dół i kopanie nogami.'
       },
       {
         id: 'barbell-row',
@@ -304,50 +304,50 @@ window.FitAtlas = (function () {
         demo: 'row',
         tempo: '2-1-1-1',
         reps: '6–10 powt.',
-        target: 'Środek pleców, czworoboczny, najszerszy, tylny bark',
-        setup: 'Pochyl tułów do ok. 45°, kolana lekko ugięte, plecy idealnie płaskie, brzuch mocno spięty.',
+        target: 'Środek pleców, czworoboczny, najszerszy',
+        setup: 'Pochylenie tułowia ok. 45°, kolana lekko ugięte, proste plecy i napięty brzuch.',
         steps: [
-          'Przyciągaj sztangę łokciami w stronę pępka/dolnych żeber — nie ciągnij samymi bicepsami.',
-          'Ściśnij mocno łopatki w górnym punkcie przez 1 sekundę.',
-          'Opuść sztangę kontrolowanie w dół aż barki lekko się otworzą w zwisie.'
+          'Prowadź łokcie w tył i w górę, przyciągając gryf w stronę pępka/dolnych żeber.',
+          'Ściśnij mocno łopatki u góry przez 1 sekundę.',
+          'Opuść sztangę płynnie w dół do pełnego rozciągnięcia pleców.'
         ],
-        mistakes: 'Prostowanie tułowia przy każdym powtórzeniu i zaokrąglanie dolnego odcinka pleców.'
+        mistakes: 'Prostowanie pleców w trakcie serii (zarzucanie) oraz zaokrąglanie lędźwi.'
       },
       {
         id: 'lat-pulldown',
-        name: 'Ściąganie drążka wyciągu górnego do klatki',
+        name: 'Ściąganie drążka wyciągu górnego',
         tier: 'A-Tier',
         trackLift: 'Ściąganie wyciągu górnego',
         demo: 'pullup',
         tempo: '3-1-1-0',
         reps: '10–12 powt.',
         target: 'Najszerszy grzbietu i obły większy',
-        setup: 'Zablokuj uda pod wałkami, pochyl tułów minimalnie w tył (10–15°) i chwyć drążek szerzej niż barki.',
+        setup: 'Uda zablokowane pod wałkami, lekki odchyl tułowia 10–15°.',
         steps: [
-          'Ściągnij najpierw barki w dół, a potem prowadź łokcie w dół w stronę bioder.',
-          'Dotknij górnej części klatki piersiowej bez odchylania się do poziomu.',
-          'Pozwól drążkowi wrócić powoli aż do pełnego rozciągnięcia ramion u góry.'
+          'Obniż barki i ciągnij łokcie w dół w stronę bioder do dotknięcia górnej klatki.',
+          'Przytrzymaj sekundę spięcia na dole.',
+          'Wróć wolno do pełnego wyprostu rąk u góry.'
         ],
-        mistakes: 'Ciągnięcie za kark, bujanie tułowiem do tyłu i podciąganie barków do uszu.'
+        mistakes: 'Ciągnięcie za kark i mocne bujanie tułowiem do poziomu.'
       }
     ],
     abs: [
       {
         id: 'cable-crunch',
-        name: 'Allachy — brzuszki z liną na wyciągu górnym',
+        name: 'Allachy — brzuszki z liną na wyciągu',
         tier: 'S-Tier',
         trackLift: 'Allachy na wyciągu',
         demo: 'crunch',
         tempo: '2-1-1-1',
         reps: '12–16 powt.',
-        target: 'Mięsień prosty brzucha (możliwość stałej progresji ciężaru)',
-        setup: 'Uklęknij przed wyciągiem, oprzyj dłonie z liną przy skroniach/uszu i zablokuj kąt w biodrach (nie siadaj na pięty!).',
+        target: 'Mięsień prosty brzucha',
+        setup: 'Klęk przed wyciągiem, lina przy skroniach, biodra zablokowane nieruchomo.',
         steps: [
-          'Zwijaj kręgosłup kręg po kręgu w dół, kierując żebra w stronę miednicy (łokcie w kierunku ud).',
-          'Zrób mocny wydech i przytrzymaj pełny skurcz brzucha przez 1 sekundę.',
-          'Wróć kontrolowanie do pełnego wyprostu brzucha bez puszczania napięcia.'
+          'Zwijaj kręgosłup kręg po kręgu w dół, kierując żebra do miednicy.',
+          'Zrób pełny wydech i przytrzymaj spięcie brzucha przez 1 sekundę.',
+          'Wróć kontrolowanie w górę bez utraty napięcia.'
         ],
-        mistakes: 'Skłon z prostymi plecami z samych bioder (pracują wtedy zginacze bioder zamiast brzucha).'
+        mistakes: 'Zginanie się w samych biodrach z prostymi plecami.'
       },
       {
         id: 'hanging-leg-raise',
@@ -357,14 +357,14 @@ window.FitAtlas = (function () {
         demo: 'legraise',
         tempo: '2-1-1-0',
         reps: '10–15 powt.',
-        target: 'Dolna i środkowa część prostego brzucha',
-        setup: 'Zawiśnij stabilnie na drążku bez bujania, lekko napnij brzuch i pośladki.',
+        target: 'Dolna i środkowa część brzucha',
+        setup: 'Spokojny zwis na drążku bez rozbujania ciała.',
         steps: [
-          'Unieś nogi wyżej niż poziom, ale kluczowe jest podwinięcie miednicy w górę w końcowej fazie (kolana w stronę klatki).',
-          'Zatrzymaj ruch na górze bez zamachu.',
-          'Opuść nogi powoli w dół bez rozbujania tułowia.'
+          'Unieś nogi wyżej poziomu, podwijając na końcu miednicę do przodu i w górę.',
+          'Zatrzymaj bez zamachu na górze.',
+          'Opuść powoli w dół, wyhamowując kołysanie.'
         ],
-        mistakes: 'Podnoszenie samych nóg tylko do kąta 90° bez podwinięcia miednicy oraz kołysanie ciałem.'
+        mistakes: 'Machanie samymi nogami bez podwinięcia miednicy.'
       },
       {
         id: 'plank-core',
@@ -374,33 +374,33 @@ window.FitAtlas = (function () {
         demo: 'plank',
         tempo: 'Izometria',
         reps: '30–60 sek.',
-        target: 'Mięsień poprzeczny brzucha, głęboki core',
-        setup: 'Oprzyj przedramiona pod barkami, stopy razem, podwiń miednicę pod siebie i napnij mocno pośladki oraz uda.',
+        target: 'Poprzeczny brzucha i głęboki core',
+        setup: 'Przedramiona pod barkami, podwiń miednicę pod siebie, zepnij pośladki i uda.',
         steps: [
-          'Wyobraź sobie, że przyciągasz łokcie w dół do stóp, a stopy do łokci — wywoła to maksymalny skurcz core.',
-          'Utrzymuj głowę w jednej linii z kręgosłupem i równy oddech.',
-          'Przerwij serię, gdy odcinek lędźwiowy zacznie opadać.'
+          'Przyciągaj izometrycznie łokcie do stóp, a stopy do łokci — daje to 2x mocniejsze napięcie.',
+          'Oddychaj równo i utrzymuj głowę w linii kręgosłupa.',
+          'Zakończ serię, zanim zapadną się lędźwie.'
         ],
-        mistakes: 'Zapadanie się bioder w dół, wypychanie pośladków w górę lub wstrzymywanie oddechu.'
+        mistakes: 'Zapadanie bioder w dół i zadzieranie głowy.'
       }
     ],
     quads: [
       {
         id: 'back-squat',
-        name: 'Przysiad ze sztangą na plecach (High Bar)',
+        name: 'Przysiad ze sztangą na plecach',
         tier: 'S-Tier',
         trackLift: 'Przysiad ze sztangą',
         demo: 'squat',
         tempo: '3-1-1-0',
         reps: '5–8 powt.',
-        target: 'Czworogłowe uda, pośladki, stabilizacja całego ciała',
-        setup: 'Ułóż sztangę na kapturach, stopy na szerokość barków z palcami lekko na zewnątrz (15–25°). Weź głęboki wdech do brzucha (bracing).',
+        target: 'Czworogłowe uda, pośladki, core',
+        setup: 'Sztanga na kapturach, stopy na szerokość barków, palce lekko na zewnątrz. Pełny wdech do przepony.',
         steps: [
-          'Zacznij ruch jednoczesnym ugięciem kolan i bioder, prowadząc kolana zgodnie z kierunkiem stóp.',
-          'Zejdź poniżej równoległej (biodro niżej niż kolano), trzymając ciężar na środku całej stopy.',
-          'Wypchnij podłogę nogami w górę przy stałym kącie pleców aż do pełnego wyprostu.'
+          'Ugnij jednocześnie kolana i biodra, prowadząc kolana dokładnie nad linię stóp.',
+          'Zejdź poniżej linii równoległej z ciężarem na środku stopy.',
+          'Wypchnij podłogę mocno nogami w górę przy stałym kącie pleców.'
         ],
-        mistakes: 'Zapadanie kolan do środka (koślawienie), odrywanie pięt od ziemi i tzw. butt wink z utratą napięcia pleców.'
+        mistakes: 'Schodzenie kolan do środka, odrywanie pięt oraz zaokrąglanie dołu pleców.'
       },
       {
         id: 'bulgarian-split-squat',
@@ -410,14 +410,14 @@ window.FitAtlas = (function () {
         demo: 'lunge',
         tempo: '3-1-1-0',
         reps: '8–12 / noga',
-        target: 'Czworogłowe i pośladki (wyrównuje dysproporcje)',
-        setup: 'Oprzyj tylną stopę na ławce za sobą, przednią ustaw wystarczająco daleko, aby kolano nie traciło stabilności.',
+        target: 'Czworogłowe uda i pośladki (jednonóż)',
+        setup: 'Tylna stopa na ławce, rozstaw szeroko na boki jak szyny kolejowe dla stabilności.',
         steps: [
-          'Opuszczaj ciało pionowo w dół i lekko do przodu na przednią nogę aż kolano minie palce.',
-          'Poczuj pełne obciążenie uda i pośladka przedniej nogi na dole.',
-          'Wypchnij się z całej przedniej stopy bez odbijania z tylnej nogi.'
+          'Schodź kontrolowanie w dół i lekko w przód na przednią nogę.',
+          'Zatrzymaj nisko w pełnym rozciągnięciu uda.',
+          'Wypchnij się mocno całą przednią stopą bez pracy z tylnej nogi.'
         ],
-        mistakes: 'Stawianie stóp w jednej linii jak po linie (brak równowagi) oraz wypychanie ciężaru tylną nogą.'
+        mistakes: 'Stawianie stóp w jednej linii (brak balansu).'
       },
       {
         id: 'leg-press',
@@ -427,14 +427,14 @@ window.FitAtlas = (function () {
         demo: 'squat',
         tempo: '3-1-1-0',
         reps: '10–15 powt.',
-        target: 'Izolowane obciążenie czworogłowych ud',
-        setup: 'Stopy ustaw nisko i na szerokość barków na platformie, pośladki i dół pleców wciśnięte mocno w oparcie.',
+        target: 'Izolowane czworogłowe uda',
+        setup: 'Stopy nisko na platformie, miednica i dolne plecy przyklejone do oparcia.',
         steps: [
-          'Odblokuj platformę i opuszczaj ciężar maksymalnie głęboko, zanim miednica zacznie odrywać się od siedziska.',
-          'Zatrzymaj krótko na dole bez odbicia.',
-          'Wypchnij ciężar płynnie prawie do wyprostu, nie przeprostowując kolan na końcu.'
+          'Opuszczaj platformę maksymalnie głęboko bez podwijania miednicy.',
+          'Krótka pauza na dole.',
+          'Wypychaj do prawie pełnego wyprostu bez blokowania kolan.'
         ],
-        mistakes: 'Odrywanie kości krzyżowej od ławki na dole i blokowanie kolan na „sztywno” u góry.'
+        mistakes: 'Odrywanie pośladków od siedzenia i przeprost kolan u góry.'
       }
     ],
     hamstrings: [
@@ -446,447 +446,640 @@ window.FitAtlas = (function () {
         demo: 'rdl',
         tempo: '3-1-1-0',
         reps: '6–10 powt.',
-        target: 'Dwugłowe uda, pośladki, prostowniki grzbietu',
-        setup: 'Stań ze sztangą na wyprostowanych ramionach, kolana delikatnie ugięte (ok. 15° i zablokowane na tym kącie). Łopatki ściągnięte.',
+        target: 'Dwugłowe uda, pośladki, prostowniki',
+        setup: 'Kolana lekko ugięte na stałym kącie (ok. 15°), łopatki ściągnięte, gryf przy udach.',
         steps: [
-          'Wypychaj same biodra jak najdalej do tyłu (jakbyś zamykał drzwi pośladkami), prowadząc gryf tuż przy nogach.',
-          'Zatrzymaj zejście w momencie, gdy biodra przestają się cofać (zwykle w połowie piszczeli) i czujesz mocne rozciąganie dwugłowych.',
-          'Wróć do pionu, napinając pośladki do przodu bez przeprostu lędźwi.'
+          'Cofaj same biodra jak najdalej do tyłu (zawias biodrowy), ślizgając gryf po nogach.',
+          'Zatrzymaj zejście na wysokości połowy piszczeli, gdy biodra kończą ruch w tył.',
+          'Wróć do pionu, dopinając pośladki w przód.'
         ],
-        mistakes: 'Schodzenie zbyt nisko przez zginanie kręgosłupa zamiast cofania bioder oraz odsuwanie sztangi od nóg.'
+        mistakes: 'Zginanie pleców zamiast cofania bioder i odsuwanie sztangi od nóg.'
       },
       {
         id: 'deadlift-classic',
-        name: 'Martwy ciąg klasyczny (Deadlift)',
+        name: 'Martwy ciąg klasyczny',
         tier: 'S-Tier',
         trackLift: 'Martwy ciąg',
         demo: 'deadlift',
         tempo: '1-1-1-0',
         reps: '3–6 powt.',
-        target: 'Cały łańcuch tylny: dwugłowe, pośladki, plecy',
-        setup: 'Ustaw sztangę dokładnie nad środkiem stopy. Chwyć gryf tuż na zewnątrz kolan, zepnij najszerszy („pomarańcze pod pachami”) i zbuduj napięcie przed oderwaniem.',
+        target: 'Cały łańcuch tylny, dwugłowe, pośladki, plecy',
+        setup: 'Sztanga nad środkiem stopy. Złap tuż obok kolan, napnij najszerszy i wybierz luz z gryfu.',
         steps: [
-          'Wybierz luz ze sztangi („kliknięcie” gryfu o krążki), wbij stopy w podłogę i wypchnij klatkę.',
-          'Podnieś ciężar równym ruchem kolan i bioder — sztanga ma ślizgać się po piszczelach i udach.',
-          'Zablokuj biodra wyprostowane (nie odchylaj się w tył) i odłóż gryf w kontrolowany sposób.'
+          'Wbij nogi w podłogę, wypchnij klatkę i oderwij płynnie sztangę blisko piszczeli.',
+          'Przeprowadź gryf po udach i zablokuj biodra pionowo u góry.',
+          'Odłóż ciężar z pełną kontrolą po tym samym torze.'
         ],
-        mistakes: 'Szarpanie sztangi z ziemi z luźnymi plecami (koci grzbiet) oraz zbyt niskie siadanie biodrami.'
+        mistakes: 'Szarpanie z zaokrąglonymi plecami i zbyt niskie siadanie biodrami.'
       },
       {
         id: 'hip-thrust',
-        name: 'Hip Thrust ze sztangą (Pośladki)',
+        name: 'Hip Thrust ze sztangą',
         tier: 'S-Tier',
         trackLift: 'Hip Thrust',
         demo: 'hipthrust',
         tempo: '2-1-1-1',
         reps: '8–12 powt.',
         target: 'Mięsień pośladkowy wielki',
-        setup: 'Oprzyj dolny brzeg łopatek o ławkę, sztangę z ochraniaczem ułóż na zgięciu bioder, piszczele w górnej pozycji pionowo.',
+        setup: 'Dolny brzeg łopatek na ławce, piszczele w górnej pozycji pod kątem 90°.',
         steps: [
-          'Wypchnij biodra do poziomu, podwijając lekko miednicę (posterior pelvic tilt) i spójrz przed siebie.',
-          'Przytrzymaj 1 sekundę maksymalnego napięcia pośladków na szczycie.',
-          'Opuść biodra z kontrolą razem z górną częścią tułowia jako jedną sztywną dźwignią.'
+          'Wypchnij biodra do poziomu z jednoczesnym podwinięciem miednicy.',
+          'Przytrzymaj 1 sekundę silnego skurczu pośladków u góry.',
+          'Opuść biodra razem z tułowiem w jednej linii.'
         ],
-        mistakes: 'Przeprost w lędźwiach na górze ruchu zamiast podwinięcia miednicy oraz odchylanie głowy w tył.'
+        mistakes: 'Wyginanie dolnych pleców w górze i odchylanie głowy do tyłu.'
       }
     ],
     calves: [
       {
         id: 'standing-calf-raise',
-        name: 'Wspięcia na palce stojąc (na podwyższeniu)',
+        name: 'Wspięcia na palce stojąc',
         tier: 'S-Tier',
         trackLift: 'Wspięcia na łydki',
         demo: 'calf',
         tempo: '3-2-1-1',
         reps: '12–20 powt.',
-        target: 'Mięsień brzuchaty łydki (objętość i kształt)',
-        setup: 'Stań przednią częścią stopy na stopniu/krążku, kolana prawie wyprostowane, stabilne podparcie dłoni.',
+        target: 'Mięsień brzuchaty łydki',
+        setup: 'Przednia część stopy na stopniu, kolana prawie wyprostowane.',
         steps: [
-          'Opuść pięty maksymalnie w dół i ZATRZYMAJ na pełne 2 sekundy w głębokim rozciągnięciu (kluczowe, żeby wyeliminować efekt sprężyny ścięgna Achillesa).',
-          'Wypchnij się mocno w górę na palce i zatrzymaj szczytowe spięcie na 1 sekundę.',
-          'Opuszczaj powoli przez 3 sekundy do kolejnej pauzy na dole.'
+          'Opuść pięty jak najniżej i ZATRZYMAJ na pełne 2 sekundy w rozciągnięciu.',
+          'Wypchnij się wysoko na palce i zatrzymaj na 1 sekundę.',
+          'Schodź powoli przez 3 sekundy do kolejnej pauzy.'
         ],
-        mistakes: 'Szybkie podskakiwanie góra-dół bez pauzy na dole — wtedy całą pracę wykonuje sprężyna ścięgna, a nie mięsień.'
+        mistakes: 'Odbijanie się z dołu jak na sprężynie bez pauzy.'
       },
       {
         id: 'seated-calf-raise',
-        name: 'Wspięcia na palce siedząc (kolano ugięte 90°)',
+        name: 'Wspięcia na palce siedząc',
         tier: 'A-Tier',
         trackLift: 'Łydki siedząc',
         demo: 'calf',
         tempo: '3-2-1-1',
         reps: '15–20 powt.',
-        target: 'Mięsień płaszczkowaty (szerokość dolnej części łydki)',
-        setup: 'Usiądź z kolanami ugiętymi pod kątem prostym i ciężarem opartym tuż nad kolanami.',
+        target: 'Mięsień płaszczkowaty łydki',
+        setup: 'Kolana ugięte 90°, ciężar stabilnie tuż nad kolanami.',
         steps: [
-          'Zejdź piętami jak najniżej i wytrzymaj 2 sekundy pełnego rozciągnięcia.',
-          'Unieś ciężar maksymalnie wysoko na palce, przytrzymując skurcz 1 sekundę.',
-          'Kontroluj każde zejście aż do pełnego zakresu.'
+          'Zejdź piętami maksymalnie w dół i wytrzymaj 2 sekundy.',
+          'Unieś ciężar do pełnego spięcia łydki na 1 sekundę.',
+          'Kontroluj każde zejście.'
         ],
-        mistakes: 'Zbyt szybkie tempo i ślizganie się stóp na stopniu.'
+        mistakes: 'Szybkie szarpane ruchy o krótkim zakresie.'
       }
     ]
   };
 
-  function isHighlighted(activeMuscle, targetList) {
-    return targetList.includes(activeMuscle) ? 'is-active' : '';
+  function isActive(activeMuscle, id) {
+    return activeMuscle === id ? 'is-active' : '';
   }
 
   function renderMannequin(side, activeMuscle) {
     if (side === 'back') {
       return `
-        <svg class="mannequin-svg" viewBox="0 0 220 350" role="img" aria-label="Anatomia tył ciała">
-          <g class="mq-base">
-            <ellipse cx="110" cy="28" rx="17" ry="20"/>
-            <path d="M98 46h24l6 14H92z"/>
+        <svg class="mannequin-svg" viewBox="0 0 240 400" role="img" aria-label="Anatomia tył ciała">
+          <path class="mq-body-shell" d="M120 14 C108 14 101 23 101 35 C101 44 106 50 109 53 L107 62 C91 64 74 69 65 79 C58 88 55 104 51 124 L42 178 C39 190 36 202 35 212 C34 221 43 224 47 216 L58 175 L69 124 L74 168 L71 215 C70 232 71 264 74 282 L75 344 L72 374 L94 377 L99 342 L105 282 L117 224 L123 224 L135 282 L141 342 L146 377 L168 374 L165 344 L166 282 C169 264 170 232 169 215 L166 168 L171 124 L182 175 L193 216 C197 224 206 221 205 212 C204 202 201 190 198 178 L189 124 C185 104 182 88 175 79 C166 69 149 64 133 62 L131 53 C134 50 139 44 139 35 C139 23 132 14 120 14 Z"/>
+          <g class="mq-zone ${isActive(activeMuscle, 'back')}" data-muscle="back">
+            <path d="M107 60 Q120 55 133 60 L146 76 Q120 84 94 76 Z"/>
+            <path d="M78 79 Q120 88 162 79 Q157 124 143 162 Q120 172 97 162 Q83 124 78 79 Z"/>
           </g>
-          <g class="mq-zone ${isHighlighted(activeMuscle, ['back'])}" data-muscle="back">
-            <path d="M92 56 L110 50 L128 56 L142 72 L110 82 L78 72 Z"/>
-            <path d="M74 74 L110 84 L146 74 L136 146 L110 156 L84 146 Z"/>
+          <g class="mq-zone ${isActive(activeMuscle, 'shoulders')}" data-muscle="shoulders">
+            <path d="M62 79 C55 88 55 102 64 109 Q75 102 80 81 C73 75 66 75 62 79 Z"/>
+            <path d="M178 79 C185 88 185 102 176 109 Q165 102 160 81 C167 75 174 75 178 79 Z"/>
           </g>
-          <g class="mq-zone ${isHighlighted(activeMuscle, ['shoulders'])}" data-muscle="shoulders">
-            <path d="M62 68 C58 76 58 92 68 98 L78 86 L78 66 Z"/>
-            <path d="M158 68 C162 76 162 92 152 98 L142 86 L142 66 Z"/>
+          <g class="mq-zone ${isActive(activeMuscle, 'triceps')}" data-muscle="triceps">
+            <path d="M58 109 Q68 106 72 118 L66 154 Q55 153 52 142 Z"/>
+            <path d="M182 109 Q172 106 168 118 L174 154 Q185 153 188 142 Z"/>
           </g>
-          <g class="mq-zone ${isHighlighted(activeMuscle, ['triceps'])}" data-muscle="triceps">
-            <path d="M59 98 L72 98 L69 140 L53 136 Z"/>
-            <path d="M161 98 L148 98 L151 140 L167 136 Z"/>
+          <g class="mq-zone ${isActive(activeMuscle, 'forearms')}" data-muscle="forearms">
+            <path d="M51 156 Q61 154 64 166 L54 206 Q44 205 42 195 Z"/>
+            <path d="M189 156 Q179 154 176 166 L186 206 Q196 205 198 195 Z"/>
           </g>
-          <g class="mq-zone ${isHighlighted(activeMuscle, ['forearms'])}" data-muscle="forearms">
-            <path d="M52 141 L67 144 L58 192 L43 188 Z"/>
-            <path d="M168 141 L153 144 L162 192 L177 188 Z"/>
+          <g class="mq-zone ${isActive(activeMuscle, 'hamstrings')}" data-muscle="hamstrings">
+            <path d="M81 174 Q100 180 118 176 C119 198 115 215 95 214 C78 213 76 192 81 174 Z"/>
+            <path d="M159 174 Q140 180 122 176 C121 198 125 215 145 214 C162 213 164 192 159 174 Z"/>
+            <path d="M77 218 Q98 220 112 218 L106 276 Q89 278 79 272 Z"/>
+            <path d="M163 218 Q142 220 128 218 L134 276 Q151 278 161 272 Z"/>
           </g>
-          <g class="mq-zone ${isHighlighted(activeMuscle, ['hamstrings'])}" data-muscle="hamstrings">
-            <path d="M80 156 L109 162 L108 196 L75 190 Z"/>
-            <path d="M140 156 L111 162 L112 196 L145 190 Z"/>
-            <path d="M76 194 L107 198 L104 252 L77 248 Z"/>
-            <path d="M144 194 L113 198 L116 252 L143 248 Z"/>
-          </g>
-          <g class="mq-zone ${isHighlighted(activeMuscle, ['calves'])}" data-muscle="calves">
-            <path d="M77 256 L102 256 L98 318 L79 318 Z"/>
-            <path d="M143 256 L118 256 L122 318 L141 318 Z"/>
-          </g>
-          <g class="mq-base">
-            <path d="M43 192h14l-2 14H42z"/>
-            <path d="M177 192h-14l2 14h13z"/>
-            <path d="M79 322h19l2 13H74z"/>
-            <path d="M141 322h-19l-2 13h26z"/>
+          <g class="mq-zone ${isActive(activeMuscle, 'calves')}" data-muscle="calves">
+            <path d="M78 286 Q93 282 105 289 Q106 318 96 346 L81 346 Q74 316 78 286 Z"/>
+            <path d="M162 286 Q147 282 135 289 Q134 318 144 346 L159 346 Q166 316 162 286 Z"/>
           </g>
         </svg>
       `;
     }
 
     return `
-      <svg class="mannequin-svg" viewBox="0 0 220 350" role="img" aria-label="Anatomia przód ciała">
-        <g class="mq-base">
-          <ellipse cx="110" cy="28" rx="17" ry="20"/>
-          <path d="M98 46h24l6 12H92z"/>
+      <svg class="mannequin-svg" viewBox="0 0 240 400" role="img" aria-label="Anatomia przód ciała">
+        <path class="mq-body-shell" d="M120 14 C108 14 101 23 101 35 C101 44 106 50 109 53 L107 62 C91 64 74 69 65 79 C58 88 55 104 51 124 L42 178 C39 190 36 202 35 212 C34 221 43 224 47 216 L58 175 L69 124 L75 168 L71 215 C70 232 71 264 74 282 L75 344 L72 374 L94 377 L99 342 L105 282 L117 224 L123 224 L135 282 L141 342 L146 377 L168 374 L165 344 L166 282 C169 264 170 232 169 215 L165 168 L171 124 L182 175 L193 216 C197 224 206 221 205 212 C204 202 201 190 198 178 L189 124 C185 104 182 88 175 79 C166 69 149 64 133 62 L131 53 C134 50 139 44 139 35 C139 23 132 14 120 14 Z"/>
+        <g class="mq-zone ${isActive(activeMuscle, 'shoulders')}" data-muscle="shoulders">
+          <path d="M62 77 C54 87 54 102 64 109 Q76 101 80 79 C73 73 66 74 62 77 Z"/>
+          <path d="M178 77 C186 87 186 102 176 109 Q164 101 160 79 C167 73 174 74 178 77 Z"/>
         </g>
-        <g class="mq-zone ${isHighlighted(activeMuscle, ['shoulders'])}" data-muscle="shoulders">
-          <path d="M62 66 C56 76 57 92 67 98 L77 84 L78 64 Z"/>
-          <path d="M158 66 C164 76 163 92 153 98 L143 84 L142 64 Z"/>
+        <g class="mq-zone ${isActive(activeMuscle, 'chest')}" data-muscle="chest">
+          <path d="M81 74 Q100 72 118 81 L117 114 Q95 117 78 106 Q75 90 81 74 Z"/>
+          <path d="M159 74 Q140 72 122 81 L123 114 Q145 117 162 106 Q165 90 159 74 Z"/>
         </g>
-        <g class="mq-zone ${isHighlighted(activeMuscle, ['chest'])}" data-muscle="chest">
-          <path d="M79 66 L108 69 L108 104 L76 98 Z"/>
-          <path d="M141 66 L112 69 L112 104 L144 98 Z"/>
+        <g class="mq-zone ${isActive(activeMuscle, 'biceps')}" data-muscle="biceps">
+          <path d="M58 109 Q69 107 72 119 L65 153 Q54 152 52 140 Z"/>
+          <path d="M182 109 Q171 107 168 119 L175 153 Q186 152 188 140 Z"/>
         </g>
-        <g class="mq-zone ${isHighlighted(activeMuscle, ['biceps'])}" data-muscle="biceps">
-          <path d="M58 98 L72 99 L69 138 L53 135 Z"/>
-          <path d="M162 98 L148 99 L151 138 L167 135 Z"/>
+        <g class="mq-zone ${isActive(activeMuscle, 'forearms')}" data-muscle="forearms">
+          <path d="M51 156 Q61 154 64 166 L54 206 Q44 205 42 195 Z"/>
+          <path d="M189 156 Q179 154 176 166 L186 206 Q196 205 198 195 Z"/>
         </g>
-        <g class="mq-zone ${isHighlighted(activeMuscle, ['forearms'])}" data-muscle="forearms">
-          <path d="M52 140 L67 143 L58 191 L43 188 Z"/>
-          <path d="M168 140 L153 143 L162 191 L177 188 Z"/>
+        <g class="mq-zone ${isActive(activeMuscle, 'abs')}" data-muscle="abs">
+          <rect x="102" y="120" width="16" height="14" rx="5"/>
+          <rect x="122" y="120" width="16" height="14" rx="5"/>
+          <rect x="102" y="137" width="16" height="14" rx="5"/>
+          <rect x="122" y="137" width="16" height="14" rx="5"/>
+          <path d="M103 154 H118 V173 Q110 176 103 169 Z"/>
+          <path d="M122 154 H137 V169 Q130 176 122 173 Z"/>
         </g>
-        <g class="mq-zone ${isHighlighted(activeMuscle, ['abs'])}" data-muscle="abs">
-          <rect x="92" y="108" width="16" height="14" rx="4"/>
-          <rect x="112" y="108" width="16" height="14" rx="4"/>
-          <rect x="92" y="125" width="16" height="14" rx="4"/>
-          <rect x="112" y="125" width="16" height="14" rx="4"/>
-          <rect x="93" y="142" width="15" height="17" rx="4"/>
-          <rect x="112" y="142" width="15" height="17" rx="4"/>
+        <g class="mq-zone ${isActive(activeMuscle, 'quads')}" data-muscle="quads">
+          <path d="M77 182 Q98 186 115 204 L106 274 Q88 278 77 268 Q71 224 77 182 Z"/>
+          <path d="M163 182 Q142 186 125 204 L134 274 Q152 278 163 268 Q169 224 163 182 Z"/>
         </g>
-        <g class="mq-zone ${isHighlighted(activeMuscle, ['quads'])}" data-muscle="quads">
-          <path d="M75 166 L107 170 L105 248 L78 244 Z"/>
-          <path d="M145 166 L113 170 L115 248 L142 244 Z"/>
-        </g>
-        <g class="mq-zone ${isHighlighted(activeMuscle, ['calves'])}" data-muscle="calves">
-          <path d="M78 256 L102 256 L98 318 L79 318 Z"/>
-          <path d="M142 256 L118 256 L122 318 L141 318 Z"/>
-        </g>
-        <g class="mq-base">
-          <path d="M43 192h14l-2 14H42z"/>
-          <path d="M177 192h-14l2 14h13z"/>
-          <path d="M79 322h19l2 13H74z"/>
-          <path d="M141 322h-19l-2 13h26z"/>
+        <g class="mq-zone ${isActive(activeMuscle, 'calves')}" data-muscle="calves">
+          <path d="M78 290 Q91 286 101 295 L95 344 L80 344 Q74 316 78 290 Z"/>
+          <path d="M162 290 Q149 286 139 295 L145 344 L160 344 Q166 316 162 290 Z"/>
         </g>
       </svg>
     `;
   }
 
+  function animAttr(attr, vals, dur = '2.3s') {
+    return `<animate attributeName="${attr}" values="${vals}" keyTimes="0;0.44;0.56;1" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1" dur="${dur}" repeatCount="indefinite"/>`;
+  }
+
+  function rigLine(p0, p1, stroke, width, dur = '2.3s') {
+    const [x1a, y1a] = p0[0];
+    const [x1b, y1b] = p0[1];
+    const [x2a, y2a] = p1[0];
+    const [x2b, y2b] = p1[1];
+    return `
+      <line x1="${x1a}" y1="${y1a}" x2="${x2a}" y2="${y2a}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round">
+        ${x1a !== x1b ? animAttr('x1', `${x1a};${x1b};${x1b};${x1a}`, dur) : ''}
+        ${y1a !== y1b ? animAttr('y1', `${y1a};${y1b};${y1b};${y1a}`, dur) : ''}
+        ${x2a !== x2b ? animAttr('x2', `${x2a};${x2b};${x2b};${x2a}`, dur) : ''}
+        ${y2a !== y2b ? animAttr('y2', `${y2a};${y2b};${y2b};${y2a}`, dur) : ''}
+      </line>
+    `;
+  }
+
+  function rigCircle(p, r, fill, dur = '2.3s') {
+    const [xa, ya] = p[0];
+    const [xb, yb] = p[1];
+    return `
+      <circle cx="${xa}" cy="${ya}" r="${r}" fill="${fill}">
+        ${xa !== xb ? animAttr('cx', `${xa};${xb};${xb};${xa}`, dur) : ''}
+        ${ya !== yb ? animAttr('cy', `${ya};${yb};${yb};${ya}`, dur) : ''}
+      </circle>
+    `;
+  }
+
   function renderDemoSvg(demo) {
-    const scenes = {
-      bench: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <rect x="46" y="106" width="168" height="10" rx="4" fill="#23232a"/>
-          <line x1="68" y1="116" x2="68" y2="136" stroke="#32323b" stroke-width="6" stroke-linecap="round"/>
-          <line x1="192" y1="116" x2="192" y2="136" stroke="#32323b" stroke-width="6" stroke-linecap="round"/>
-          <circle cx="70" cy="92" r="11" fill="#32323b"/>
-          <rect x="82" y="88" width="90" height="14" rx="7" fill="#32323b"/>
-          <rect x="92" y="85" width="34" height="10" rx="5" fill="#ff3b4e"/>
-          <path d="M170 96 L204 128" stroke="#32323b" stroke-width="11" stroke-linecap="round"/>
-          <g class="anim-press-v">
-            <line x1="108" y1="90" x2="108" y2="48" stroke="#e4e4e7" stroke-width="7" stroke-linecap="round"/>
-            <line x1="66" y1="48" x2="152" y2="48" stroke="#fafafa" stroke-width="4" stroke-linecap="round"/>
-            <rect x="62" y="34" width="10" height="28" rx="3" fill="#ff3b4e"/>
-            <rect x="146" y="34" width="10" height="28" rx="3" fill="#ff3b4e"/>
-          </g>
-          <path d="M222 44 L222 86" stroke="#8e8e93" stroke-width="2" stroke-dasharray="3 3"/>
-          <polyline points="217 50 222 42 227 50" fill="none" stroke="#ff3b4e" stroke-width="2"/>
-          <polyline points="217 80 222 88 227 80" fill="none" stroke="#8e8e93" stroke-width="2"/>
-        </svg>`,
-      incline: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <path d="M58 64 L132 106 L192 106" fill="none" stroke="#23232a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="88" y1="84" x2="88" y2="136" stroke="#32323b" stroke-width="5" stroke-linecap="round"/>
-          <line x1="180" y1="106" x2="180" y2="136" stroke="#32323b" stroke-width="5" stroke-linecap="round"/>
-          <circle cx="72" cy="54" r="10" fill="#32323b"/>
-          <path d="M82 64 L130 96" stroke="#32323b" stroke-width="14" stroke-linecap="round"/>
-          <path d="M88 62 L114 78" stroke="#ff3b4e" stroke-width="9" stroke-linecap="round"/>
-          <g class="anim-press-v">
-            <line x1="106" y1="72" x2="112" y2="30" stroke="#e4e4e7" stroke-width="6.5" stroke-linecap="round"/>
-            <rect x="98" y="24" width="28" height="10" rx="4" fill="#ff3b4e"/>
-          </g>
-        </svg>`,
-      fly: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <circle cx="130" cy="36" r="11" fill="#32323b"/>
-          <rect x="114" y="52" width="32" height="54" rx="10" fill="#32323b"/>
-          <rect x="117" y="56" width="26" height="18" rx="6" fill="#ff3b4e"/>
-          <line x1="30" y1="68" x2="88" y2="68" stroke="#3f3f46" stroke-width="1.5" stroke-dasharray="3 3"/>
-          <line x1="230" y1="68" x2="172" y2="68" stroke="#3f3f46" stroke-width="1.5" stroke-dasharray="3 3"/>
-          <g class="anim-fly-l">
-            <path d="M114 60 L74 66" stroke="#e4e4e7" stroke-width="6.5" stroke-linecap="round"/>
-            <circle cx="72" cy="66" r="5" fill="#ff3b4e"/>
-          </g>
-          <g class="anim-fly-r">
-            <path d="M146 60 L186 66" stroke="#e4e4e7" stroke-width="6.5" stroke-linecap="round"/>
-            <circle cx="188" cy="66" r="5" fill="#ff3b4e"/>
-          </g>
-        </svg>`,
-      curl: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <circle cx="110" cy="28" r="11" fill="#32323b"/>
-          <rect x="98" y="42" width="24" height="58" rx="9" fill="#32323b"/>
-          <path d="M102 100 L98 138 M118 100 L122 138" stroke="#32323b" stroke-width="10" stroke-linecap="round"/>
-          <line x1="112" y1="48" x2="114" y2="84" stroke="#ff3b4e" stroke-width="8" stroke-linecap="round"/>
-          <g class="anim-curl">
-            <line x1="114" y1="84" x2="156" y2="86" stroke="#e4e4e7" stroke-width="6.5" stroke-linecap="round"/>
-            <rect x="148" y="76" width="16" height="18" rx="5" fill="#ff3b4e"/>
-          </g>
-        </svg>`,
-      pushdown: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <line x1="168" y1="12" x2="168" y2="62" stroke="#52525b" stroke-width="2" stroke-dasharray="3 3"/>
-          <circle cx="110" cy="30" r="11" fill="#32323b"/>
-          <path d="M100 44 L118 44 L122 98 L98 98 Z" fill="#32323b"/>
-          <path d="M102 98 L96 138 M118 98 L124 138" stroke="#32323b" stroke-width="9.5" stroke-linecap="round"/>
-          <line x1="116" y1="50" x2="128" y2="76" stroke="#ff3b4e" stroke-width="8" stroke-linecap="round"/>
-          <g class="anim-pushdown">
-            <line x1="128" y1="76" x2="168" y2="74" stroke="#e4e4e7" stroke-width="6.5" stroke-linecap="round"/>
-            <rect x="160" y="68" width="14" height="12" rx="4" fill="#ff3b4e"/>
-          </g>
-        </svg>`,
-      skullcrusher: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <rect x="48" y="106" width="164" height="10" rx="4" fill="#23232a"/>
-          <circle cx="76" cy="92" r="10" fill="#32323b"/>
-          <rect x="88" y="88" width="84" height="14" rx="7" fill="#32323b"/>
-          <line x1="100" y1="88" x2="90" y2="54" stroke="#ff3b4e" stroke-width="8" stroke-linecap="round"/>
-          <g class="anim-skull">
-            <line x1="90" y1="54" x2="112" y2="28" stroke="#e4e4e7" stroke-width="6.5" stroke-linecap="round"/>
-            <rect x="104" y="20" width="16" height="14" rx="4" fill="#ff3b4e"/>
-          </g>
-        </svg>`,
-      dip: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <line x1="76" y1="76" x2="184" y2="76" stroke="#27272a" stroke-width="6" stroke-linecap="round"/>
-          <line x1="90" y1="76" x2="90" y2="140" stroke="#27272a" stroke-width="5"/>
-          <line x1="170" y1="76" x2="170" y2="140" stroke="#27272a" stroke-width="5"/>
-          <g class="anim-press-v">
-            <circle cx="130" cy="26" r="10" fill="#32323b"/>
-            <rect x="118" y="38" width="24" height="48" rx="8" fill="#32323b"/>
-            <path d="M122 86 L120 124 M138 86 L140 124" stroke="#32323b" stroke-width="8.5" stroke-linecap="round"/>
-            <path d="M116 44 L104 64 L106 76" fill="none" stroke="#ff3b4e" stroke-width="7" stroke-linecap="round"/>
-            <path d="M144 44 L156 64 L154 76" fill="none" stroke="#ff3b4e" stroke-width="7" stroke-linecap="round"/>
-          </g>
-        </svg>`,
-      ohp: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <circle cx="130" cy="48" r="10" fill="#32323b"/>
-          <rect x="116" y="62" width="28" height="48" rx="9" fill="#32323b"/>
-          <path d="M120 110 L116 142 M140 110 L144 142" stroke="#32323b" stroke-width="9" stroke-linecap="round"/>
-          <circle cx="114" cy="66" r="7" fill="#ff3b4e"/>
-          <circle cx="146" cy="66" r="7" fill="#ff3b4e"/>
-          <g class="anim-press-v">
-            <path d="M112 66 L104 34 M148 66 L156 34" stroke="#e4e4e7" stroke-width="6.5" stroke-linecap="round"/>
-            <line x1="80" y1="34" x2="180" y2="34" stroke="#fafafa" stroke-width="4" stroke-linecap="round"/>
-            <rect x="74" y="24" width="10" height="20" rx="3" fill="#ff3b4e"/>
-            <rect x="176" y="24" width="10" height="20" rx="3" fill="#ff3b4e"/>
-          </g>
-        </svg>`,
-      lateral: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <circle cx="130" cy="30" r="11" fill="#32323b"/>
-          <rect x="115" y="45" width="30" height="54" rx="10" fill="#32323b"/>
-          <path d="M121 99 L117 140 M139 99 L143 140" stroke="#32323b" stroke-width="9.5" stroke-linecap="round"/>
-          <circle cx="112" cy="51" r="7.5" fill="#ff3b4e"/>
-          <circle cx="148" cy="51" r="7.5" fill="#ff3b4e"/>
-          <g class="anim-lat-l">
-            <line x1="112" y1="51" x2="66" y2="54" stroke="#e4e4e7" stroke-width="6" stroke-linecap="round"/>
-            <rect x="56" y="48" width="12" height="12" rx="4" fill="#ff3b4e"/>
-          </g>
-          <g class="anim-lat-r">
-            <line x1="148" y1="51" x2="194" y2="54" stroke="#e4e4e7" stroke-width="6" stroke-linecap="round"/>
-            <rect x="192" y="48" width="12" height="12" rx="4" fill="#ff3b4e"/>
-          </g>
-        </svg>`,
-      facepull: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <line x1="36" y1="42" x2="112" y2="42" stroke="#52525b" stroke-width="2" stroke-dasharray="3 3"/>
-          <circle cx="164" cy="34" r="10" fill="#32323b"/>
-          <rect x="152" y="47" width="24" height="52" rx="8" fill="#32323b"/>
-          <path d="M158 99 L146 140 M170 99 L180 140" stroke="#32323b" stroke-width="9" stroke-linecap="round"/>
-          <circle cx="154" cy="52" r="7" fill="#ff3b4e"/>
-          <g class="anim-row-h">
-            <path d="M154 52 L116 44" stroke="#e4e4e7" stroke-width="6.5" stroke-linecap="round"/>
-            <circle cx="114" cy="42" r="5.5" fill="#ff3b4e"/>
-          </g>
-        </svg>`,
-      wrist: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <rect x="44" y="92" width="110" height="14" rx="5" fill="#23232a"/>
-          <rect x="64" y="76" width="84" height="14" rx="7" fill="#ff3b4e"/>
-          <g class="anim-wrist">
-            <line x1="148" y1="83" x2="178" y2="74" stroke="#e4e4e7" stroke-width="7" stroke-linecap="round"/>
-            <circle cx="182" cy="72" r="11" fill="#ff3b4e"/>
-          </g>
-        </svg>`,
-      pullup: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <line x1="56" y1="18" x2="204" y2="18" stroke="#fafafa" stroke-width="5" stroke-linecap="round"/>
-          <g class="anim-press-v">
-            <path d="M90 18 L112 56 M170 18 L148 56" stroke="#e4e4e7" stroke-width="6.5" stroke-linecap="round"/>
-            <circle cx="130" cy="40" r="10" fill="#32323b"/>
-            <path d="M108 54 L152 54 L142 96 L118 96 Z" fill="#ff3b4e"/>
-            <path d="M122 96 L120 132 M138 96 L140 132" stroke="#32323b" stroke-width="8.5" stroke-linecap="round"/>
-          </g>
-        </svg>`,
-      row: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <circle cx="80" cy="54" r="10" fill="#32323b"/>
-          <path d="M90 62 L154 78" stroke="#ff3b4e" stroke-width="15" stroke-linecap="round"/>
-          <path d="M150 78 L166 138 M140 78 L152 138" stroke="#32323b" stroke-width="10" stroke-linecap="round"/>
-          <g class="anim-press-v">
-            <line x1="106" y1="68" x2="106" y2="112" stroke="#e4e4e7" stroke-width="6.5" stroke-linecap="round"/>
-            <circle cx="106" cy="116" r="12" fill="#ff3b4e"/>
-          </g>
-        </svg>`,
-      crunch: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <rect x="64" y="130" width="132" height="8" rx="4" fill="#23232a"/>
-          <path d="M124 98 L166 126" stroke="#32323b" stroke-width="12" stroke-linecap="round"/>
-          <g class="anim-crunch">
-            <path d="M124 98 L104 54" stroke="#ff3b4e" stroke-width="14" stroke-linecap="round"/>
-            <circle cx="98" cy="40" r="10" fill="#32323b"/>
-          </g>
-        </svg>`,
-      legraise: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <line x1="86" y1="14" x2="174" y2="14" stroke="#fafafa" stroke-width="4.5" stroke-linecap="round"/>
-          <path d="M118 14 L124 44 M142 14 L136 44" stroke="#e4e4e7" stroke-width="5.5" stroke-linecap="round"/>
-          <circle cx="130" cy="32" r="9" fill="#32323b"/>
-          <rect x="120" y="44" width="20" height="40" rx="7" fill="#ff3b4e"/>
-          <g class="anim-legraise">
-            <path d="M130 82 L130 132" stroke="#e4e4e7" stroke-width="9" stroke-linecap="round"/>
-          </g>
-        </svg>`,
-      plank: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <rect x="34" y="114" width="192" height="8" rx="4" fill="#23232a"/>
-          <circle cx="62" cy="84" r="10" fill="#32323b"/>
-          <path d="M74 88 L156 96 L206 110" fill="none" stroke="#32323b" stroke-width="13" stroke-linecap="round"/>
-          <rect x="92" y="88" width="44" height="12" rx="6" fill="#ff3b4e" class="anim-pulse"/>
-          <path d="M78 90 L76 112 L94 112" fill="none" stroke="#e4e4e7" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>`,
-      squat: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <rect x="52" y="136" width="156" height="6" rx="3" fill="#23232a"/>
-          <g class="anim-squat">
-            <circle cx="130" cy="24" r="10" fill="#32323b"/>
-            <rect x="116" y="37" width="28" height="44" rx="9" fill="#32323b"/>
-            <line x1="82" y1="38" x2="178" y2="38" stroke="#fafafa" stroke-width="4" stroke-linecap="round"/>
-            <rect x="76" y="28" width="10" height="20" rx="3" fill="#ff3b4e"/>
-            <rect x="174" y="28" width="10" height="20" rx="3" fill="#ff3b4e"/>
-            <path d="M122 81 L110 110 L118 136 M138 81 L150 110 L142 136" fill="none" stroke="#ff3b4e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-          </g>
-        </svg>`,
-      lunge: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <rect x="44" y="134" width="172" height="6" rx="3" fill="#23232a"/>
-          <g class="anim-squat">
-            <circle cx="128" cy="28" r="10" fill="#32323b"/>
-            <rect x="118" y="40" width="22" height="42" rx="8" fill="#32323b"/>
-            <path d="M124 82 L94 108 L96 134" fill="none" stroke="#ff3b4e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M134 82 L162 114 L182 116" fill="none" stroke="#52525b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-          </g>
-        </svg>`,
-      rdl: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <rect x="52" y="134" width="156" height="6" rx="3" fill="#23232a"/>
-          <path d="M142 84 L138 134" stroke="#ff3b4e" stroke-width="11" stroke-linecap="round"/>
-          <g class="anim-hinge">
-            <path d="M142 84 L90 54" stroke="#32323b" stroke-width="15" stroke-linecap="round"/>
-            <circle cx="80" cy="46" r="10" fill="#32323b"/>
-            <line x1="98" y1="60" x2="108" y2="108" stroke="#e4e4e7" stroke-width="6" stroke-linecap="round"/>
-            <circle cx="110" cy="112" r="12" fill="#ff3b4e"/>
-          </g>
-        </svg>`,
-      deadlift: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <rect x="46" y="134" width="168" height="6" rx="3" fill="#23232a"/>
-          <g class="anim-squat">
-            <circle cx="130" cy="34" r="10" fill="#32323b"/>
-            <rect x="116" y="46" width="28" height="44" rx="9" fill="#ff3b4e"/>
-            <path d="M122 90 L118 134 M138 90 L142 134" stroke="#32323b" stroke-width="9.5" stroke-linecap="round"/>
-            <line x1="112" y1="54" x2="112" y2="108" stroke="#e4e4e7" stroke-width="5.5" stroke-linecap="round"/>
-            <line x1="148" y1="54" x2="148" y2="108" stroke="#e4e4e7" stroke-width="5.5" stroke-linecap="round"/>
-            <line x1="84" y1="108" x2="176" y2="108" stroke="#fafafa" stroke-width="4" stroke-linecap="round"/>
-            <circle cx="82" cy="108" r="13" fill="#ff3b4e"/>
-            <circle cx="178" cy="108" r="13" fill="#ff3b4e"/>
-          </g>
-        </svg>`,
-      hipthrust: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <rect x="40" y="76" width="44" height="58" rx="6" fill="#23232a"/>
-          <path d="M148 86 L166 132" stroke="#32323b" stroke-width="10" stroke-linecap="round"/>
-          <g class="anim-hip">
-            <circle cx="70" cy="60" r="9.5" fill="#32323b"/>
-            <path d="M78 72 L148 86" stroke="#ff3b4e" stroke-width="15" stroke-linecap="round"/>
-            <circle cx="128" cy="76" r="11" fill="#fafafa"/>
-          </g>
-        </svg>`,
-      calf: `
-        <svg class="demo-svg" viewBox="0 0 260 150">
-          <rect x="82" y="122" width="96" height="16" rx="4" fill="#23232a"/>
-          <g class="anim-calf">
-            <circle cx="130" cy="24" r="10" fill="#32323b"/>
-            <rect x="118" y="36" width="24" height="44" rx="8" fill="#32323b"/>
-            <path d="M123 80 L122 122 M137 80 L138 122" stroke="#ff3b4e" stroke-width="9" stroke-linecap="round"/>
-          </g>
-        </svg>`
-    };
-    return scenes[demo] || scenes.bench;
+    const dur = '2.3s';
+    const skin = '#3f3f46';
+    const limb = '#d4d4d8';
+    const red = '#ff3b4e';
+    const gear = '#232329';
+
+    if (demo === 'bench') {
+      const sh = [[106, 98], [106, 98]];
+      const el = [[106, 70], [92, 108]];
+      const wr = [[106, 38], [106, 86]];
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          <rect x="44" y="106" width="154" height="10" rx="4" fill="${gear}"/>
+          <line x1="66" y1="116" x2="66" y2="142" stroke="${gear}" stroke-width="6" stroke-linecap="round"/>
+          <line x1="176" y1="116" x2="176" y2="142" stroke="${gear}" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="62" cy="94" r="10.5" fill="${skin}"/>
+          <line x1="74" y1="98" x2="156" y2="98" stroke="${skin}" stroke-width="15" stroke-linecap="round"/>
+          <path d="M90 92 C98 86 116 86 122 95 Z" fill="${red}"/>
+          <polyline points="156,98 186,112 198,140" fill="none" stroke="${skin}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="106" y1="36" x2="106" y2="88" stroke="rgba(255,59,78,0.35)" stroke-width="2" stroke-dasharray="3 4"/>
+          ${rigLine(sh, el, limb, 7.5, dur)}
+          ${rigLine(el, wr, limb, 6.5, dur)}
+          ${rigCircle(wr, 11, red, dur)}
+          ${rigCircle(wr, 4, '#fafafa', dur)}
+        </svg>`;
+    }
+
+    if (demo === 'incline') {
+      const sh = [[100, 74], [100, 74]];
+      const el = [[102, 48], [86, 82]];
+      const wr = [[104, 22], [100, 56]];
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          <polyline points="62,62 128,106 184,106" fill="none" stroke="${gear}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="88" y1="84" x2="88" y2="142" stroke="${gear}" stroke-width="5.5" stroke-linecap="round"/>
+          <line x1="172" y1="106" x2="172" y2="142" stroke="${gear}" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="72" cy="52" r="10" fill="${skin}"/>
+          <line x1="82" y1="62" x2="128" y2="96" stroke="${skin}" stroke-width="14" stroke-linecap="round"/>
+          <line x1="88" y1="64" x2="112" y2="79" stroke="${red}" stroke-width="9" stroke-linecap="round"/>
+          <polyline points="130,98 168,110 184,140" fill="none" stroke="${skin}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="104" y1="22" x2="100" y2="56" stroke="rgba(255,59,78,0.35)" stroke-width="2" stroke-dasharray="3 4"/>
+          ${rigLine(sh, el, limb, 7, dur)}
+          ${rigLine(el, wr, limb, 6, dur)}
+          ${rigCircle(wr, 9.5, red, dur)}
+          ${rigCircle(wr, 3.5, '#fafafa', dur)}
+        </svg>`;
+    }
+
+    if (demo === 'fly') {
+      const shL = [[116, 62], [116, 62]];
+      const elL = [[72, 68], [96, 86]];
+      const wrL = [[48, 66], [112, 92]];
+      const shR = [[164, 62], [164, 62]];
+      const elR = [[208, 68], [184, 86]];
+      const wrR = [[232, 66], [168, 92]];
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          <circle cx="140" cy="34" r="11" fill="${skin}"/>
+          <rect x="116" y="49" width="48" height="58" rx="14" fill="${skin}"/>
+          <rect x="120" y="54" width="40" height="22" rx="7" fill="${red}"/>
+          <path d="M128 107 L124 142 M152 107 L156 142" stroke="${skin}" stroke-width="11" stroke-linecap="round"/>
+          ${rigLine(shL, elL, limb, 6.5, dur)}
+          ${rigLine(elL, wrL, limb, 6, dur)}
+          ${rigCircle(wrL, 5.5, red, dur)}
+          ${rigLine(shR, elR, limb, 6.5, dur)}
+          ${rigLine(elR, wrR, limb, 6, dur)}
+          ${rigCircle(wrR, 5.5, red, dur)}
+        </svg>`;
+    }
+
+    if (demo === 'curl') {
+      const sh = [[116, 52], [116, 52]];
+      const el = [[118, 90], [120, 88]];
+      const wr = [[124, 128], [148, 56]];
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          <circle cx="116" cy="26" r="11" fill="${skin}"/>
+          <rect x="103" y="40" width="26" height="58" rx="10" fill="${skin}"/>
+          <line x1="108" y1="98" x2="104" y2="140" stroke="${skin}" stroke-width="10.5" stroke-linecap="round"/>
+          <line x1="124" y1="98" x2="128" y2="140" stroke="${skin}" stroke-width="10.5" stroke-linecap="round"/>
+          <path d="M124 128 A 38 38 0 0 0 148 56" fill="none" stroke="rgba(255,59,78,0.35)" stroke-width="2" stroke-dasharray="3 4"/>
+          ${rigLine(sh, el, red, 8.5, dur)}
+          ${rigLine(el, wr, limb, 6.5, dur)}
+          ${rigCircle(wr, 9.5, red, dur)}
+          ${rigCircle(wr, 3.5, '#fafafa', dur)}
+        </svg>`;
+    }
+
+    if (demo === 'pushdown') {
+      const sh = [[112, 52], [112, 52]];
+      const el = [[126, 84], [126, 84]];
+      const wr = [[154, 62], [134, 122]];
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          <line x1="176" y1="12" x2="176" y2="142" stroke="${gear}" stroke-width="6"/>
+          <line x1="176" y1="12" x2="144" y2="12" stroke="${gear}" stroke-width="5"/>
+          <circle cx="112" cy="28" r="10.5" fill="${skin}"/>
+          <rect x="98" y="42" width="26" height="56" rx="10" fill="${skin}"/>
+          <line x1="104" y1="98" x2="98" y2="140" stroke="${skin}" stroke-width="10" stroke-linecap="round"/>
+          <line x1="118" y1="98" x2="124" y2="140" stroke="${skin}" stroke-width="10" stroke-linecap="round"/>
+          ${rigLine([[148, 14], [148, 14]], wr, '#52525b', 2, dur)}
+          ${rigLine(sh, el, red, 8.5, dur)}
+          ${rigLine(el, wr, limb, 6.5, dur)}
+          ${rigCircle(wr, 6, red, dur)}
+        </svg>`;
+    }
+
+    if (demo === 'skullcrusher') {
+      const sh = [[104, 94], [104, 94]];
+      const el = [[90, 58], [90, 58]];
+      const wr = [[102, 24], [60, 74]];
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          <rect x="52" y="106" width="150" height="10" rx="4" fill="${gear}"/>
+          <line x1="72" y1="116" x2="72" y2="142" stroke="${gear}" stroke-width="6"/>
+          <line x1="180" y1="116" x2="180" y2="142" stroke="${gear}" stroke-width="6"/>
+          <circle cx="72" cy="93" r="10" fill="${skin}"/>
+          <line x1="84" y1="97" x2="158" y2="97" stroke="${skin}" stroke-width="14" stroke-linecap="round"/>
+          <polyline points="158,97 186,112 196,140" fill="none" stroke="${skin}" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${rigLine(sh, el, red, 8.5, dur)}
+          ${rigLine(el, wr, limb, 6.5, dur)}
+          ${rigCircle(wr, 9.5, red, dur)}
+          ${rigCircle(wr, 3.5, '#fafafa', dur)}
+        </svg>`;
+    }
+
+    if (demo === 'dip') {
+      const hd = [[140, 26], [140, 48]];
+      const sh = [[140, 42], [140, 64]];
+      const hp = [[140, 88], [140, 110]];
+      const kn = [[140, 114], [140, 134]];
+      const el = [[118, 60], [106, 62]];
+      const wr = [[116, 80], [116, 80]];
+      const elR = [[162, 60], [174, 62]];
+      const wrR = [[164, 80], [164, 80]];
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          <line x1="82" y1="80" x2="198" y2="80" stroke="${gear}" stroke-width="6" stroke-linecap="round"/>
+          <line x1="94" y1="80" x2="94" y2="142" stroke="${gear}" stroke-width="5"/>
+          <line x1="186" y1="80" x2="186" y2="142" stroke="${gear}" stroke-width="5"/>
+          ${rigCircle(hd, 10, skin, dur)}
+          ${rigLine(sh, hp, skin, 22, dur)}
+          ${rigLine(hp, kn, skin, 11, dur)}
+          ${rigLine(sh, el, red, 7.5, dur)}
+          ${rigLine(el, wr, limb, 6, dur)}
+          ${rigLine(sh, elR, red, 7.5, dur)}
+          ${rigLine(elR, wrR, limb, 6, dur)}
+        </svg>`;
+    }
+
+    if (demo === 'ohp') {
+      const shL = [[118, 58], [118, 58]];
+      const shR = [[162, 58], [162, 58]];
+      const elL = [[112, 82], [112, 40]];
+      const elR = [[168, 82], [168, 40]];
+      const wrL = [[110, 54], [110, 18]];
+      const wrR = [[170, 54], [170, 18]];
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          <circle cx="140" cy="38" r="10" fill="${skin}"/>
+          <rect x="122" y="52" width="36" height="50" rx="11" fill="${skin}"/>
+          <line x1="130" y1="102" x2="126" y2="140" stroke="${skin}" stroke-width="10" stroke-linecap="round"/>
+          <line x1="150" y1="102" x2="154" y2="140" stroke="${skin}" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="118" cy="58" r="7.5" fill="${red}"/>
+          <circle cx="162" cy="58" r="7.5" fill="${red}"/>
+          ${rigLine(shL, elL, limb, 6.5, dur)}
+          ${rigLine(elL, wrL, limb, 6, dur)}
+          ${rigLine(shR, elR, limb, 6.5, dur)}
+          ${rigLine(elR, wrR, limb, 6, dur)}
+          ${rigLine([[84, 54], [84, 18]], [[196, 54], [196, 18]], '#fafafa', 3.5, dur)}
+          ${rigCircle([[82, 54], [82, 18]], 9, red, dur)}
+          ${rigCircle([[198, 54], [198, 18]], 9, red, dur)}
+        </svg>`;
+    }
+
+    if (demo === 'lateral') {
+      const shL = [[120, 56], [120, 56]];
+      const shR = [[160, 56], [160, 56]];
+      const wrL = [[110, 102], [68, 58]];
+      const wrR = [[170, 102], [212, 58]];
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          <circle cx="140" cy="30" r="11" fill="${skin}"/>
+          <rect x="122" y="45" width="36" height="56" rx="11" fill="${skin}"/>
+          <line x1="130" y1="101" x2="126" y2="140" stroke="${skin}" stroke-width="10" stroke-linecap="round"/>
+          <line x1="150" y1="101" x2="154" y2="140" stroke="${skin}" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="118" cy="54" r="8" fill="${red}"/>
+          <circle cx="162" cy="54" r="8" fill="${red}"/>
+          ${rigLine(shL, wrL, limb, 6.5, dur)}
+          ${rigLine(shR, wrR, limb, 6.5, dur)}
+          ${rigCircle(wrL, 7, red, dur)}
+          ${rigCircle(wrR, 7, red, dur)}
+        </svg>`;
+    }
+
+    if (demo === 'facepull') {
+      const sh = [[168, 56], [168, 56]];
+      const el = [[128, 58], [176, 48]];
+      const wr = [[92, 46], [156, 32]];
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          <line x1="36" y1="12" x2="36" y2="142" stroke="${gear}" stroke-width="6"/>
+          <circle cx="176" cy="34" r="10.5" fill="${skin}"/>
+          <rect x="162" y="48" width="26" height="54" rx="10" fill="${skin}"/>
+          <line x1="168" y1="102" x2="154" y2="140" stroke="${skin}" stroke-width="10" stroke-linecap="round"/>
+          <line x1="182" y1="102" x2="196" y2="140" stroke="${skin}" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="168" cy="56" r="8" fill="${red}"/>
+          ${rigLine([[38, 44], [38, 44]], wr, '#52525b', 2, dur)}
+          ${rigLine(sh, el, limb, 7, dur)}
+          ${rigLine(el, wr, limb, 6, dur)}
+          ${rigCircle(wr, 5.5, red, dur)}
+        </svg>`;
+    }
+
+    if (demo === 'wrist') {
+      const wr = [[154, 84], [154, 84]];
+      const hd = [[182, 98], [178, 64]];
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          <rect x="44" y="92" width="118" height="14" rx="5" fill="${gear}"/>
+          <line x1="66" y1="106" x2="66" y2="142" stroke="${gear}" stroke-width="6"/>
+          <line x1="146" y1="106" x2="146" y2="142" stroke="${gear}" stroke-width="6"/>
+          <line x1="64" y1="84" x2="154" y2="84" stroke="${red}" stroke-width="14" stroke-linecap="round"/>
+          ${rigLine(wr, hd, limb, 8, dur)}
+          ${rigCircle(hd, 11, red, dur)}
+          ${rigCircle(hd, 4, '#fafafa', dur)}
+        </svg>`;
+    }
+
+    if (demo === 'pullup') {
+      const shL = [[120, 74], [120, 42]];
+      const shR = [[160, 74], [160, 42]];
+      const elL = [[104, 48], [94, 62]];
+      const elR = [[176, 48], [186, 62]];
+      const wrL = [[98, 20], [98, 20]];
+      const wrR = [[182, 20], [182, 20]];
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          <line x1="68" y1="20" x2="212" y2="20" stroke="#fafafa" stroke-width="4.5" stroke-linecap="round"/>
+          ${rigLine(wrL, elL, limb, 6.5, dur)}
+          ${rigLine(elL, shL, limb, 7, dur)}
+          ${rigLine(wrR, elR, limb, 6.5, dur)}
+          ${rigLine(elR, shR, limb, 7, dur)}
+          ${rigCircle([[140, 56], [140, 24]], 10, skin, dur)}
+          ${rigLine([[140, 72], [140, 40]], [[140, 112], [140, 80]], red, 30, dur)}
+          ${rigLine([[132, 112], [132, 80]], [[130, 140], [130, 114]], skin, 9.5, dur)}
+          ${rigLine([[148, 112], [148, 80]], [[150, 140], [150, 114]], skin, 9.5, dur)}
+        </svg>`;
+    }
+
+    if (demo === 'row') {
+      const sh = [[104, 64], [104, 64]];
+      const el = [[102, 92], [126, 60]];
+      const wr = [[104, 118], [122, 86]];
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          <circle cx="84" cy="52" r="10.5" fill="${skin}"/>
+          <line x1="94" y1="60" x2="156" y2="84" stroke="${red}" stroke-width="18" stroke-linecap="round"/>
+          <polyline points="154,84 146,114 156,140" fill="none" stroke="${skin}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="158,84 166,114 174,140" fill="none" stroke="${skin}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          ${rigLine(sh, el, limb, 7, dur)}
+          ${rigLine(el, wr, limb, 6.5, dur)}
+          ${rigCircle(wr, 11, red, dur)}
+          ${rigCircle(wr, 4, '#fafafa', dur)}
+        </svg>`;
+    }
+
+    if (demo === 'crunch') {
+      const hd = [[108, 36], [106, 78]];
+      const sh = [[116, 52], [116, 86]];
+      const hp = [[132, 102], [132, 102]];
+      const wr = [[104, 40], [104, 84]];
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          <line x1="84" y1="12" x2="84" y2="142" stroke="${gear}" stroke-width="6"/>
+          <polyline points="132,102 162,134 196,134" fill="none" stroke="${skin}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+          ${rigLine([[86, 18], [86, 18]], wr, '#52525b', 2, dur)}
+          ${rigLine(sh, hp, red, 17, dur)}
+          ${rigCircle(hd, 10, skin, dur)}
+          ${rigLine(sh, wr, limb, 6.5, dur)}
+        </svg>`;
+    }
+
+    if (demo === 'legraise') {
+      const hp = [[134, 86], [134, 78]];
+      const kn = [[134, 114], [98, 72]];
+      const an = [[134, 140], [74, 68]];
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          <line x1="92" y1="14" x2="176" y2="14" stroke="#fafafa" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="134" y1="14" x2="134" y2="42" stroke="${limb}" stroke-width="6.5" stroke-linecap="round"/>
+          <circle cx="134" cy="30" r="9.5" fill="${skin}"/>
+          <line x1="134" y1="42" x2="134" y2="84" stroke="${red}" stroke-width="18" stroke-linecap="round"/>
+          ${rigLine(hp, kn, limb, 10, dur)}
+          ${rigLine(kn, an, limb, 8.5, dur)}
+        </svg>`;
+    }
+
+    if (demo === 'plank') {
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          <circle cx="64" cy="84" r="10.5" fill="${skin}"/>
+          <path d="M76 88 L158 96 L214 114" fill="none" stroke="${skin}" stroke-width="14" stroke-linecap="round"/>
+          <rect x="96" y="88" width="46" height="14" rx="7" fill="${red}" class="anim-pulse"/>
+          <polyline points="80,92 78,116 98,116" fill="none" stroke="${limb}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="214" y1="114" x2="214" y2="138" stroke="${limb}" stroke-width="7" stroke-linecap="round"/>
+        </svg>`;
+    }
+
+    if (demo === 'squat') {
+      const hd = [[140, 26], [132, 60]];
+      const sh = [[138, 40], [128, 72]];
+      const hp = [[138, 82], [156, 104]];
+      const kn = [[138, 112], [116, 104]];
+      const an = [[138, 140], [138, 140]];
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          <line x1="138" y1="36" x2="128" y2="70" stroke="rgba(255,59,78,0.35)" stroke-width="2" stroke-dasharray="3 4"/>
+          ${rigLine(hp, kn, red, 11.5, dur)}
+          ${rigLine(kn, an, limb, 9.5, dur)}
+          ${rigLine(sh, hp, skin, 17, dur)}
+          ${rigCircle(hd, 10, skin, dur)}
+          ${rigCircle(sh, 10, red, dur)}
+          ${rigCircle(sh, 4, '#fafafa', dur)}
+        </svg>`;
+    }
+
+    if (demo === 'lunge') {
+      const hd = [[136, 26], [136, 56]];
+      const sh = [[136, 40], [136, 70]];
+      const hp = [[136, 82], [136, 106]];
+      const knF = [[110, 110], [92, 106]];
+      const anF = [[102, 140], [98, 140]];
+      const knB = [[162, 112], [158, 134]];
+      const anB = [[176, 124], [184, 124]];
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          <rect x="172" y="122" width="44" height="20" rx="5" fill="${gear}"/>
+          ${rigLine(hp, knB, '#52525b', 9.5, dur)}
+          ${rigLine(knB, anB, '#52525b', 8, dur)}
+          ${rigLine(hp, knF, red, 11, dur)}
+          ${rigLine(knF, anF, limb, 9, dur)}
+          ${rigLine(sh, hp, skin, 16, dur)}
+          ${rigCircle(hd, 10, skin, dur)}
+          ${rigCircle(hp, 7, red, dur)}
+        </svg>`;
+    }
+
+    if (demo === 'rdl') {
+      const hd = [[132, 28], [80, 56]];
+      const sh = [[132, 44], [92, 62]];
+      const hp = [[138, 86], [156, 88]];
+      const kn = [[136, 114], [138, 114]];
+      const an = [[134, 140], [134, 140]];
+      const wr = [[126, 92], [110, 114]];
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          ${rigLine(hp, kn, red, 11.5, dur)}
+          ${rigLine(kn, an, limb, 9.5, dur)}
+          ${rigLine(sh, hp, skin, 16, dur)}
+          ${rigCircle(hd, 10, skin, dur)}
+          ${rigLine(sh, wr, limb, 6.5, dur)}
+          ${rigCircle(wr, 11, red, dur)}
+          ${rigCircle(wr, 4, '#fafafa', dur)}
+        </svg>`;
+    }
+
+    if (demo === 'deadlift') {
+      const hd = [[132, 64], [134, 28]];
+      const sh = [[130, 74], [134, 42]];
+      const hp = [[156, 96], [136, 86]];
+      const kn = [[120, 108], [134, 114]];
+      const an = [[134, 140], [134, 140]];
+      const wr = [[126, 128], [132, 92]];
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          ${rigLine(hp, kn, skin, 11, dur)}
+          ${rigLine(kn, an, limb, 9.5, dur)}
+          ${rigLine(sh, hp, red, 16, dur)}
+          ${rigCircle(hd, 10, skin, dur)}
+          ${rigLine(sh, wr, limb, 6.5, dur)}
+          ${rigCircle(wr, 12, red, dur)}
+          ${rigCircle(wr, 4, '#fafafa', dur)}
+        </svg>`;
+    }
+
+    if (demo === 'hipthrust') {
+      const hd = [[74, 58], [76, 62]];
+      const sh = [[82, 74], [84, 74]];
+      const hp = [[136, 114], [140, 78]];
+      const kn = [[178, 88], [182, 78]];
+      const an = [[182, 140], [182, 140]];
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          <rect x="42" y="76" width="44" height="66" rx="5" fill="${gear}"/>
+          ${rigLine(hp, kn, skin, 11.5, dur)}
+          ${rigLine(kn, an, limb, 9.5, dur)}
+          ${rigLine(sh, hp, red, 16, dur)}
+          ${rigCircle(hd, 10, skin, dur)}
+          ${rigCircle(hp, 11, red, dur)}
+          ${rigCircle(hp, 4, '#fafafa', dur)}
+        </svg>`;
+    }
+
+    if (demo === 'calf') {
+      const hd = [[140, 32], [140, 18]];
+      const sh = [[140, 46], [140, 32]];
+      const hp = [[140, 88], [140, 74]];
+      const kn = [[140, 112], [140, 98]];
+      const an = [[140, 134], [140, 116]];
+      return `
+        <svg class="demo-svg" viewBox="0 0 280 156">
+          <line x1="20" y1="142" x2="260" y2="142" stroke="#1f1f25" stroke-width="2"/>
+          <rect x="92" y="126" width="96" height="16" rx="4" fill="${gear}"/>
+          ${rigLine(hp, kn, skin, 11, dur)}
+          ${rigLine(kn, an, red, 9.5, dur)}
+          ${rigLine(sh, hp, skin, 18, dur)}
+          ${rigCircle(hd, 10, skin, dur)}
+        </svg>`;
+    }
+
+    return renderDemoSvg('bench');
   }
 
   function getMuscle(id) {

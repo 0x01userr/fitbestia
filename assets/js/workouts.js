@@ -342,17 +342,13 @@ window.FitWorkouts = (function () {
 
     const cardsEl = document.getElementById('prFeaturedGrid');
     if (cardsEl) {
-      cardsEl.innerHTML = FEATURED_LIFTS.slice(0, 6).map((lift) => {
+      cardsEl.innerHTML = FEATURED_LIFTS.map((lift) => {
         const pr = prs[lift.key];
-        const liftHist = history.filter((h) => h.exercise === lift.key);
-        const firstVal = liftHist.length ? Number(liftHist[0].est1RM) : 0;
-        const delta = pr && firstVal > 0 ? Math.round((Number(pr.est1RM) - firstVal) * 10) / 10 : 0;
         const active = selectedLift === lift.key;
         return `
-          <button type="button" class="pr-mini-card ${active ? 'active' : ''}" data-select-lift="${lift.key}">
-            <span class="pr-mini-name">${lift.short}</span>
-            <strong class="pr-mini-val">${pr ? pr.est1RM + ' kg' : '—'}</strong>
-            <span class="pr-mini-meta">${pr ? `${pr.weightKg}x${pr.reps}${delta > 0 ? ' · +' + delta + ' kg' : ''}` : 'Brak wpisu'}</span>
+          <button type="button" class="pill ${active ? 'active' : ''}" data-select-lift="${lift.key}">
+            <span>${lift.short}</span>
+            ${pr ? `<strong style="color:#fafafa;">${pr.est1RM}</strong>` : ''}
           </button>
         `;
       }).join('');
@@ -381,22 +377,18 @@ window.FitWorkouts = (function () {
     const peak1RM = pr ? Number(pr.est1RM) : (liftLogs.length ? Math.max(...liftLogs.map((x) => Number(x.est1RM))) : 0);
     const progDelta = latest && first ? Math.round((Number(latest.est1RM) - Number(first.est1RM)) * 10) / 10 : 0;
 
-    const kpiEl = document.getElementById('prSelectedKpis');
-    if (kpiEl) {
-      kpiEl.innerHTML = `
-        <div class="calc-kpi">
-          <strong>${peak1RM ? peak1RM + ' kg' : '—'}</strong>
-          <span>Rekord PR (1RM)</span>
-        </div>
-        <div class="calc-kpi">
-          <strong>${latest ? latest.weightKg + 'x' + latest.reps : '—'}</strong>
-          <span>Ostatnia seria</span>
-        </div>
-        <div class="calc-kpi">
-          <strong class="${progDelta > 0 ? 'emerald' : ''}">${progDelta > 0 ? '+' + progDelta + ' kg' : progDelta < 0 ? progDelta + ' kg' : '0 kg'}</strong>
-          <span>Progres</span>
-        </div>
-      `;
+    const heroValEl = document.getElementById('prHeroVal');
+    const heroDeltaEl = document.getElementById('prHeroDelta');
+    const heroMetaEl = document.getElementById('prHeroMeta');
+    if (heroValEl) heroValEl.textContent = peak1RM ? `${peak1RM} kg` : '—';
+    if (heroDeltaEl) {
+      heroDeltaEl.textContent = progDelta > 0 ? `+${progDelta} kg` : progDelta < 0 ? `${progDelta} kg` : '';
+      heroDeltaEl.className = `pr-hero-delta ${progDelta > 0 ? 'emerald' : ''}`;
+    }
+    if (heroMetaEl) {
+      heroMetaEl.textContent = latest
+        ? `Ostatnio: ${latest.weightKg} kg x ${latest.reps} · ${latest.date}`
+        : `Wpisz ciężar i powtórzenia poniżej, aby policzyć Max 1RM`;
     }
 
     const zonesEl = document.getElementById('prWorkZones');

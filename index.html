@@ -276,37 +276,29 @@
         </div>
 
         <div id="trainingPrPane" style="display:flex; flex-direction:column; gap:12px;">
+          <div id="prFeaturedGrid" class="pills-scroll"></div>
+
           <div class="card">
-            <div class="section-head">
+            <div class="pr-hero-head">
               <div>
-                <h2>
-                  <span data-icon="trophy" data-icon-size="18" class="accent-brand"></span>
-                  <span>Twoje Maxy PR</span>
-                </h2>
-                <p class="muted-small">Wybierz ćwiczenie lub zapisz nową serię — licznik sam wyznacza Max 1RM i strefy %.</p>
+                <div class="muted-small">Maksymalny ciężar (1RM)</div>
+                <div class="pr-hero-val-row">
+                  <strong id="prHeroVal" class="pr-hero-val">—</strong>
+                  <span id="prHeroDelta" class="pr-hero-delta"></span>
+                </div>
+                <div id="prHeroMeta" class="muted-small">Wybierz ćwiczenie i zapisz serię</div>
               </div>
-            </div>
-            <div id="prFeaturedGrid" class="pr-mini-grid"></div>
-          </div>
-
-          <div class="card">
-            <label class="field">
-              <span>Wybrane ćwiczenie</span>
-              <select id="prExerciseSelect"></select>
-            </label>
-
-            <div id="prCustomLiftWrap" class="hidden" style="margin-top:9px;">
-              <label class="field">
-                <span>Nazwa własnego ćwiczenia</span>
-                <input id="prCustomExerciseInput" type="text" placeholder="Np. Rozpiętki / Wyciskanie hantlami">
-              </label>
+              <select id="prExerciseSelect" class="compact-select pr-lift-select" aria-label="Wybierz ćwiczenie"></select>
             </div>
 
-            <div id="prSelectedKpis" class="calc-preview-grid" style="margin-top:12px;"></div>
+            <div id="prCustomLiftWrap" class="hidden" style="margin-top:10px;">
+              <input id="prCustomExerciseInput" type="text" placeholder="Wpisz nazwę własnego ćwiczenia...">
+            </div>
+
             <div id="prWorkZones" class="pr-zones-row hidden"></div>
-            <div id="strengthChartContainer" class="chart-box"></div>
+            <div id="strengthChartContainer" class="pr-chart-plain"></div>
 
-            <form id="prLogForm" class="calc-form" style="margin-top:12px;">
+            <form id="prLogForm" class="calc-form" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
               <div class="form-row three-col">
                 <label class="field"><span>Ciężar (kg)</span><input id="prWeightInput" type="number" step="0.5" min="1" max="600" placeholder="80" required></label>
                 <label class="field"><span>Powtórzenia</span><input id="prRepsInput" type="number" min="1" max="50" value="5" required></label>
@@ -322,11 +314,11 @@
           </div>
 
           <div class="card">
-            <h3>
-              <span data-icon="clock" data-icon-size="15" class="accent-brand"></span>
-              <span>Historia progresu</span>
-            </h3>
-            <div id="prHistoryList" class="recipe-steps" style="margin-top:9px;"></div>
+            <div class="section-head">
+              <h3>Historia wybranego boju</h3>
+              <span class="muted-xs">Ostatnie zapisy</span>
+            </div>
+            <div id="prHistoryList" class="recipe-steps" style="margin-top:10px;"></div>
           </div>
         </div>
 
