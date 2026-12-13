@@ -2198,3 +2198,57 @@ input:focus, select:focus, textarea:focus {
   0%, 100% { opacity: 0.72; }
   50% { opacity: 1; }
 }
+
+.atlas-muscle-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.atlas-target-tag {
+  font-size: 11.5px;
+  color: var(--text);
+  background: rgba(255, 59, 78, 0.12);
+  border: 1px solid rgba(255, 59, 78, 0.28);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.atlas-target-tag.muted {
+  color: var(--muted);
+  background: var(--bg-elevated);
+  border-color: var(--border);
+}
+
+.demo-phase-track {
+  width: 100%;
+  max-width: 240px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.demo-phase-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #52525b, #ff3b4e);
+  animation: phaseSweep 2.3s ease-in-out infinite;
+}
+
+.demo-phase-labels {
+  width: 100%;
+  max-width: 240px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+@keyframes phaseSweep {
+  0%, 100% { width: 8%; }
+  44%, 56% { width: 100%; }
+}

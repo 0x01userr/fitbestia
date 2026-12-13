@@ -444,23 +444,33 @@ window.FitWorkouts = (function () {
 
     trainingDeps.openModal(`
       <div class="section-head" style="margin-bottom:6px;">
-        <span class="badge kcal">${muscle.name} · ${ex.tier}</span>
+        <div class="chips-row">
+          <span class="badge kcal">${muscle.name} · ${ex.tier}</span>
+          ${ex.equip ? `<span class="badge">${ex.equip}</span>` : ''}
+        </div>
         <span class="muted-small">Tempo ${ex.tempo} · ${ex.reps}</span>
       </div>
       <h2>${FitIcons.svg('dumbbell', 18, 'accent-brand')} <span>${ex.name}</span></h2>
-      <p class="muted-small">${ex.target}</p>
+      <div class="atlas-muscle-pills">
+        <span class="atlas-target-tag"><strong>Główny:</strong> ${ex.target}</span>
+        ${ex.synergists ? `<span class="atlas-target-tag muted"><strong>Pomocnicze:</strong> ${ex.synergists}</span>` : ''}
+      </div>
 
       <div class="demo-stage">
         <div id="demoSvgWrap" class="demo-svg-wrap">${FitAtlas.renderDemoSvg(ex.demo)}</div>
+        <div id="demoPhaseTrack" class="demo-phase-track">
+          <div class="demo-phase-fill"></div>
+        </div>
+        <div class="demo-phase-labels">
+          <span>Start</span>
+          <span class="accent-brand">Szczyt skurczu</span>
+          <span>Powrót</span>
+        </div>
         <div class="demo-controls-bar">
           <button type="button" class="chip-btn active" data-demo-mode="play1">Ruch 1x</button>
           <button type="button" class="chip-btn" data-demo-mode="slow">Slow-Mo</button>
           <button type="button" class="chip-btn" data-demo-mode="start">Start</button>
           <button type="button" class="chip-btn" data-demo-mode="peak">Szczyt</button>
-        </div>
-        <div class="demo-legend">
-          <span><i class="demo-dot red"></i> Pracujący mięsień + obciążenie</span>
-          <span>Tor ruchu 1:1</span>
         </div>
       </div>
 
@@ -495,17 +505,29 @@ window.FitWorkouts = (function () {
     `);
 
     const demoWrap = document.getElementById('demoSvgWrap');
+    const phaseTrack = document.getElementById('demoPhaseTrack');
+    const phaseFill = phaseTrack?.querySelector('.demo-phase-fill');
     document.querySelectorAll('[data-demo-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const mode = btn.dataset.demoMode;
         document.querySelectorAll('[data-demo-mode]').forEach((b) => b.classList.toggle('active', b === btn));
         if (!demoWrap) return;
-        if (mode === 'slow') {
-          demoWrap.innerHTML = FitAtlas.renderDemoSvg(ex.demo, { dur: '4.6s' });
-        } else {
-          demoWrap.innerHTML = FitAtlas.renderDemoSvg(ex.demo, { dur: '2.3s' });
-        }
+        const dur = mode === 'slow' ? '4.6s' : '2.3s';
+        demoWrap.innerHTML = FitAtlas.renderDemoSvg(ex.demo, { dur });
         const svg = demoWrap.querySelector('svg');
+        if (phaseFill) {
+          phaseFill.style.animation = 'none';
+          void phaseFill.offsetWidth;
+          phaseFill.style.animation = `phaseSweep ${dur} ease-in-out infinite`;
+          phaseFill.style.animationPlayState = (mode === 'start' || mode === 'peak') ? 'paused' : 'running';
+          if (mode === 'start') {
+            phaseFill.style.animation = 'none';
+            phaseFill.style.width = '6%';
+          } else if (mode === 'peak') {
+            phaseFill.style.animation = 'none';
+            phaseFill.style.width = '100%';
+          }
+        }
         if (!svg) return;
         if (mode === 'start' && svg.pauseAnimations) {
           svg.pauseAnimations();
@@ -533,9 +555,12 @@ window.FitWorkouts = (function () {
     const selectedMuscleId = ui.selectedMuscle || 'chest';
     const muscle = FitAtlas.getMuscle(selectedMuscleId);
     const side = ui.mannequinSide || muscle.side || 'front';
+    const equipFilter = ui.atlasEquip || 'all';
+    const searchQuery = String(ui.atlasSearch || '').trim().toLowerCase();
 
     document.getElementById('mqFrontBtn')?.classList.toggle('active', side === 'front');
     document.getElementById('mqBackBtn')?.classList.toggle('active', side === 'back');
+    document.querySelectorAll('[data-atlas-equip]').forEach((b) => b.classList.toggle('active', b.dataset.atlasEquip === equipFilter));
 
     const stage = document.getElementById('mannequinStage');
     if (stage) {
@@ -565,37 +590,50 @@ window.FitWorkouts = (function () {
 
     const titleEl = document.getElementById('atlasSelectedTitle');
     const descEl = document.getElementById('atlasSelectedDesc');
-    if (titleEl) titleEl.textContent = muscle.fullName;
-    if (descEl) descEl.textContent = muscle.focus;
+    const countEl = document.getElementById('atlasCountBadge');
+    if (titleEl) titleEl.textContent = searchQuery ? 'Wyniki wyszukiwania' : muscle.fullName;
+    if (descEl) descEl.textContent = searchQuery ? `Filtr: "${ui.atlasSearch}" we wszystkich partiach` : muscle.focus;
 
     const listEl = document.getElementById('atlasExercisesList');
     if (listEl) {
-      const exs = FitAtlas.getExercises(selectedMuscleId);
-      const prs = FitStorage.getPersonalRecords();
-      listEl.innerHTML = exs.map((ex) => {
-        const pr = ex.trackLift ? prs[ex.trackLift] : null;
-        return `
-          <div class="card atlas-ex-card" data-open-ex="${ex.id}" role="button" tabindex="0">
-            <div class="atlas-ex-thumb">${FitAtlas.renderDemoSvg(ex.demo)}</div>
-            <div class="atlas-ex-info">
-              <div class="atlas-ex-top">
-                <span class="badge kcal">${ex.tier}</span>
-                <span class="muted-xs">${ex.reps}</span>
-              </div>
-              <strong class="atlas-ex-name">${ex.name}</strong>
-              <span class="muted-small">${pr ? 'PR: ' + pr.est1RM + ' kg' : ex.target}</span>
-            </div>
-            <span class="muted-small">${FitIcons.svg('chevRight', 16)}</span>
-          </div>
-        `;
-      }).join('');
-
-      listEl.querySelectorAll('[data-open-ex]').forEach((card) => {
-        card.addEventListener('click', () => {
-          const found = exs.find((x) => x.id === card.dataset.openEx);
-          if (found) openExerciseDetailModal({ ...found, muscle: selectedMuscleId });
-        });
+      const baseList = searchQuery ? FitAtlas.getAllExercises() : FitAtlas.getExercises(selectedMuscleId).map((x) => ({ ...x, muscle: selectedMuscleId }));
+      const exs = baseList.filter((ex) => {
+        const matchEquip = equipFilter === 'all' || ex.equip === equipFilter;
+        const matchSearch = !searchQuery || ex.name.toLowerCase().includes(searchQuery) || ex.target.toLowerCase().includes(searchQuery) || (ex.equip || '').toLowerCase().includes(searchQuery);
+        return matchEquip && matchSearch;
       });
+      if (countEl) countEl.textContent = `${exs.length} ćw.`;
+
+      const prs = FitStorage.getPersonalRecords();
+      if (exs.length === 0) {
+        listEl.innerHTML = '<div class="card"><p class="muted-small">Brak ćwiczeń dla wybranego filtra sprzętu lub frazy.</p></div>';
+      } else {
+        listEl.innerHTML = exs.map((ex) => {
+          const pr = ex.trackLift ? prs[ex.trackLift] : null;
+          return `
+            <div class="card atlas-ex-card" data-open-ex="${ex.id}" data-open-muscle="${ex.muscle || selectedMuscleId}" role="button" tabindex="0">
+              <div class="atlas-ex-thumb">${FitAtlas.renderDemoSvg(ex.demo)}</div>
+              <div class="atlas-ex-info">
+                <div class="atlas-ex-top">
+                  <span class="badge kcal">${ex.tier}</span>
+                  ${ex.equip ? `<span class="muted-xs">${ex.equip}</span>` : ''}
+                  <span class="muted-xs">· ${ex.reps}</span>
+                </div>
+                <strong class="atlas-ex-name">${ex.name}</strong>
+                <span class="muted-small">${pr ? 'PR: ' + pr.est1RM + ' kg' : ex.target}</span>
+              </div>
+              <span class="muted-small">${FitIcons.svg('chevRight', 16)}</span>
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-open-ex]').forEach((card) => {
+          card.addEventListener('click', () => {
+            const found = exs.find((x) => x.id === card.dataset.openEx);
+            if (found) openExerciseDetailModal({ ...found, muscle: card.dataset.openMuscle || selectedMuscleId });
+          });
+        });
+      }
     }
   }
 
@@ -614,6 +652,21 @@ window.FitWorkouts = (function () {
     document.getElementById('mqBackBtn')?.addEventListener('click', () => {
       FitStorage.saveUiState({ mannequinSide: 'back' });
       renderAtlasView();
+    });
+
+    const atlasSearchEl = document.getElementById('atlasSearchInput');
+    if (atlasSearchEl) {
+      if (ui.atlasSearch) atlasSearchEl.value = ui.atlasSearch;
+      atlasSearchEl.addEventListener('input', (e) => {
+        FitStorage.saveUiState({ atlasSearch: e.target.value });
+        renderAtlasView();
+      });
+    }
+    document.querySelectorAll('[data-atlas-equip]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        FitStorage.saveUiState({ atlasEquip: chip.dataset.atlasEquip });
+        renderAtlasView();
+      });
     });
 
     const selEl = document.getElementById('prExerciseSelect');
