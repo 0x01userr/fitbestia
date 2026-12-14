@@ -23,21 +23,93 @@
 
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.24.7/babel.min.js" defer></script>
 </head>
 <body>
+  <div id="fbBootSting" class="boot-sting hidden" aria-hidden="true">
+    <div class="boot-sting-inner">
+      <div class="boot-logo-orb">
+        <img src="assets/img/logo.jpg" alt="" class="boot-logo-img">
+        <span class="boot-logo-sheen"></span>
+      </div>
+      <div class="boot-brand">FIT<span class="accent-brand">BESTIA</span></div>
+      <div class="boot-meta">WERSJA 1.0 BETA · BY PEPCO</div>
+    </div>
+  </div>
+
+  <div id="fbWelcomeSplash" class="splash-screen hidden" role="dialog" aria-modal="true" aria-label="Witaj w FitBestia">
+    <div class="splash-ambient" aria-hidden="true"></div>
+    <div class="splash-card">
+      <div class="splash-logo-stage">
+        <div class="splash-logo-halo" aria-hidden="true"></div>
+        <div class="splash-logo-wrap">
+          <img src="assets/img/logo.jpg" alt="FitBestia Logo" class="splash-logo-img">
+          <span class="splash-logo-sheen" aria-hidden="true"></span>
+        </div>
+        <svg class="splash-logo-ring" viewBox="0 0 118 118" aria-hidden="true">
+          <rect x="3" y="3" width="112" height="112" rx="30" ry="30" fill="none" stroke="rgba(255,46,66,0.22)" stroke-width="1.5"/>
+          <rect class="splash-ring-arc" x="3" y="3" width="112" height="112" rx="30" ry="30" fill="none" stroke="#ff2e42" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="splash-badge-row splash-anim-item" style="--stagger:1;">
+        <span class="splash-version-pill">
+          <span class="splash-live-dot"></span>
+          <span>WERSJA 1.0 BETA</span>
+        </span>
+      </div>
+
+      <h1 class="splash-title splash-anim-item" style="--stagger:2;">FIT<span class="accent-brand">BESTIA</span></h1>
+      <div class="splash-divider splash-anim-item" style="--stagger:3;" aria-hidden="true"></div>
+      <p class="splash-credit splash-anim-item" style="--stagger:3;">Stworzona przez <strong>Pepco</strong></p>
+      <p class="splash-sub splash-anim-item" style="--stagger:4;">Kompletny system kalorii, makroskładników i treningu siłowego na iPhone i Android.</p>
+
+      <div class="splash-features splash-anim-item" style="--stagger:5;">
+        <div class="splash-feat-row">
+          <span class="ico-badge brand" data-icon="flame" data-icon-size="16"></span>
+          <div>
+            <strong>Kalorie, Makro & Skaner QR</strong>
+            <span>Błyskawiczne liczenie i podpowiedzi pod cel</span>
+          </div>
+        </div>
+        <div class="splash-feat-row">
+          <span class="ico-badge" data-icon="utensils" data-icon-size="16"></span>
+          <div>
+            <strong>160 Dań & Auto-Jadłospis 7 dni</strong>
+            <span>Inteligentne skalowanie porcji pod Twoje makro</span>
+          </div>
+        </div>
+        <div class="splash-feat-row">
+          <span class="ico-badge" data-icon="dumbbell" data-icon-size="16"></span>
+          <div>
+            <strong>Sesja Live, Zakres Ruchu & 60 Ćwiczeń 1:1</strong>
+            <span>Każda pozycja, kąty pracy, rozgrzewki i Max PR</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="splash-actions splash-anim-item" style="--stagger:6;">
+        <button id="welcomeEnterBtn" class="ios-btn-primary full splash-cta-btn" type="button">Wejdź do FitBestia</button>
+        <button id="welcomeTourBtn" class="ios-btn-secondary full" type="button">Przewodnik po funkcjach</button>
+      </div>
+
+      <div class="splash-foot splash-anim-item" style="--stagger:7;">FitBestia 1.0 Beta · Stworzona przez Pepco</div>
+    </div>
+  </div>
+
   <div id="app" class="app-shell">
 
         <header class="topbar">
       <div class="brand">
         <div class="brand-logo-frame">
-          <img src="assets/img/logo.jpg" alt="FitBestia Logo" class="brand-logo-img">
+          <img src="assets/img/logo.jpg" alt="FitBestia" class="brand-logo-img">
         </div>
         <div>
           <div class="brand-name">FIT<span class="bestia">BESTIA</span></div>
-          <div class="sync-row">
-            <span class="sync-dot" id="syncDot"></span>
-            <span id="syncBadge" class="sync-badge">Łączenie…</span>
-          </div>
+          <span class="hidden" id="syncDot"></span>
+          <span id="syncBadge" class="hidden">Tryb lokalny</span>
         </div>
       </div>
 
@@ -46,15 +118,31 @@
           <span data-icon="download" data-icon-size="13"></span>
           <span>Instaluj</span>
         </button>
-        <button id="shoppingBtn" class="glass-icon-btn" type="button" title="Lista zakupów">
+        <button id="spotlightTriggerBtn" class="glass-icon-btn" type="button" title="Szukaj (Ctrl+K)" aria-label="Szukaj">
+          <span data-icon="search" data-icon-size="16"></span>
+        </button>
+        <button id="shoppingBtn" class="glass-icon-btn" type="button" title="Lista zakupów" aria-label="Lista zakupów">
           <span data-icon="cart" data-icon-size="16"></span>
           <span id="shoppingCountBadge" class="cart-badge hidden">0</span>
         </button>
-        <button id="accountBtn" class="avatar-btn" type="button" aria-label="Profil i konto">
+        <button id="accountBtn" class="avatar-btn" type="button" aria-label="Profil i wygląd">
           <span id="accountInitials">FB</span>
         </button>
       </div>
     </header>
+
+    <div id="stickyHudMount"></div>
+    <div id="stickyMacroHud" class="sticky-macro-hud tsx-fallback-only" aria-hidden="true">
+      <div class="hud-metrics">
+        <div id="hudKcalVal" class="hud-kcal">Zostało <span>2228 kcal</span></div>
+        <div class="hud-macros">
+          <span class="hud-dot p"><i></i><span id="hudPVal">0g</span></span>
+          <span class="hud-dot c"><i></i><span id="hudCVal">0g</span></span>
+          <span class="hud-dot f"><i></i><span id="hudFVal">0g</span></span>
+        </div>
+      </div>
+      <button id="hudAddBtn" class="hud-add-btn" type="button">+ Dodaj</button>
+    </div>
 
         <main class="main-content">
 
@@ -74,108 +162,100 @@
             </button>
           </div>
 
-          <div class="cockpit-badges">
-            <div class="telemetry-pill" title="Ocena dnia">
-              <span data-icon="trophy" data-icon-size="13" class="accent-brand"></span>
-              <strong id="dayScoreValue">0</strong><span class="muted-xs">/100</span>
-              <span id="dayScoreLabel" class="hidden"></span>
-            </div>
-            <div class="telemetry-pill" title="Passa dni">
-              <span data-icon="flame" data-icon-size="13" class="accent-brand"></span>
-              <strong id="streakValue">0 dni</strong>
-            </div>
+          <div class="ios-stats-inline">
+            <span title="Passa"><strong id="streakValue">0 dni</strong></span>
+            <span>·</span>
+            <span title="Ocena dnia"><strong id="dayScoreValue">0</strong>/100</span>
+            <span id="dayScoreLabel" class="hidden"></span>
           </div>
         </div>
 
-        <div class="card hero-cockpit">
-          <div class="hero-main-row">
-            <div class="hero-main-copy">
-              <div id="coachDayCyclePill" class="cycle-pill hidden"></div>
-              <div class="hero-big-num">
-                <span id="kcalRemaining" class="ring-value">2228</span>
-                <span id="kcalRemainingLabel" class="ring-sub">kcal zostało</span>
-              </div>
-              <div class="hero-sub-telemetry">
+        <div id="weekDayStrip" class="ios-week-strip" aria-label="Wybierz dzień tygodnia"></div>
+
+        <div id="heroTelemetryMount"></div>
+        <div class="ios-hero-stack tsx-fallback-only" id="legacyHeroWrap">
+          <div id="v5ArcTrigger" class="ios-cal-card" role="button" tabindex="0">
+            <div class="ios-cal-left">
+              <span id="coachDayCyclePill" class="ios-cycle-tag hidden"></span>
+              <div id="kcalRemaining" class="ios-cal-num">2228</div>
+              <div id="kcalRemainingLabel" class="ios-cal-label">Kalorie pozostałe</div>
+              <div class="ios-cal-sub">
                 <span>Cel <strong id="kcalTargetDisplay">2228</strong></span>
-                <span class="dot-sep">·</span>
-                <span>Zjedzone <strong id="kcalEatenDisplay">0</strong></span>
-                <span class="dot-sep">·</span>
-                <span>Spalone <strong id="kcalBurnedDisplay">0</strong></span>
+                <span>·</span>
+                <span>Zjedzono <strong id="kcalEatenDisplay">0</strong></span>
+                <span id="kcalBurnWrap" class="hidden">· +<strong id="kcalBurnedDisplay">0</strong> spalone</span>
               </div>
             </div>
 
-            <div class="ring-wrap">
-              <svg class="kcal-ring" viewBox="0 0 96 96">
-                <defs>
-                  <linearGradient id="fbRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#ff3b4e"/>
-                    <stop offset="100%" stop-color="#e1192b"/>
-                  </linearGradient>
-                </defs>
-                <circle class="ring-track" cx="48" cy="48" r="40"></circle>
-                <circle id="kcalRingProgress" class="ring-progress" cx="48" cy="48" r="40"></circle>
+            <div class="ios-ring-wrap">
+              <svg viewBox="0 0 88 88" class="ios-ring-svg">
+                <circle cx="44" cy="44" r="36" class="ios-ring-bg"></circle>
+                <circle id="kcalRingProgress" cx="44" cy="44" r="36" class="ios-ring-fg" stroke="#ff3b4e" stroke-dasharray="226.19" stroke-dashoffset="226.19"></circle>
               </svg>
-              <div class="ring-center">
-                <span id="kcalRingPct" class="ring-pct">0%</span>
-              </div>
+              <div id="kcalRingPct" class="ios-ring-pct">0%</div>
             </div>
           </div>
 
-          <div class="macro-grid">
-            <div class="macro-box">
-              <div class="macro-head">
-                <span class="macro-name"><i class="macro-dot protein"></i>Białko</span>
-                <span id="proteinVal" class="macro-num">0 <span class="macro-cap">/ 165 g</span></span>
+          <div class="ios-macros-grid">
+            <button type="button" class="ios-macro-card">
+              <div class="ios-mc-head">
+                <strong id="proteinLeftVal" class="ios-mc-val">165g</strong>
+                <span class="ios-mc-lbl">Białko</span>
               </div>
-              <div class="bar-track"><div id="proteinBar" class="bar-fill protein"></div></div>
-            </div>
-            <div class="macro-box">
-              <div class="macro-head">
-                <span class="macro-name"><i class="macro-dot carbs"></i>Węgle</span>
-                <span id="carbsVal" class="macro-num">0 <span class="macro-cap">/ 225 g</span></span>
+              <div class="ios-mc-bottom">
+                <svg viewBox="0 0 38 38" class="ios-mini-svg">
+                  <circle cx="19" cy="19" r="15" class="ios-mini-bg"></circle>
+                  <circle id="pMiniArc" cx="19" cy="19" r="15" class="ios-mini-fg" stroke="#0a84ff" stroke-dasharray="94.25" stroke-dashoffset="94.25"></circle>
+                </svg>
+                <span id="proteinVal" class="ios-mc-cap">0/165g</span>
               </div>
-              <div class="bar-track"><div id="carbsBar" class="bar-fill carbs"></div></div>
-            </div>
-            <div class="macro-box">
-              <div class="macro-head">
-                <span class="macro-name"><i class="macro-dot fat"></i>Tłuszcze</span>
-                <span id="fatVal" class="macro-num">0 <span class="macro-cap">/ 72 g</span></span>
+            </button>
+
+            <button type="button" class="ios-macro-card">
+              <div class="ios-mc-head">
+                <strong id="carbsLeftVal" class="ios-mc-val">225g</strong>
+                <span class="ios-mc-lbl">Węgle</span>
               </div>
-              <div class="bar-track"><div id="fatBar" class="bar-fill fat"></div></div>
-            </div>
+              <div class="ios-mc-bottom">
+                <svg viewBox="0 0 38 38" class="ios-mini-svg">
+                  <circle cx="19" cy="19" r="15" class="ios-mini-bg"></circle>
+                  <circle id="cMiniArc" cx="19" cy="19" r="15" class="ios-mini-fg" stroke="#ff9f0a" stroke-dasharray="94.25" stroke-dashoffset="94.25"></circle>
+                </svg>
+                <span id="carbsVal" class="ios-mc-cap">0/225g</span>
+              </div>
+            </button>
+
+            <button type="button" class="ios-macro-card">
+              <div class="ios-mc-head">
+                <strong id="fatLeftVal" class="ios-mc-val">72g</strong>
+                <span class="ios-mc-lbl">Tłuszcze</span>
+              </div>
+              <div class="ios-mc-bottom">
+                <svg viewBox="0 0 38 38" class="ios-mini-svg">
+                  <circle cx="19" cy="19" r="15" class="ios-mini-bg"></circle>
+                  <circle id="fMiniArc" cx="19" cy="19" r="15" class="ios-mini-fg" stroke="#ff375f" stroke-dasharray="94.25" stroke-dashoffset="94.25"></circle>
+                </svg>
+                <span id="fatVal" class="ios-mc-cap">0/72g</span>
+              </div>
+            </button>
           </div>
 
-          <div class="micro-strip">
-            <span>Błonnik <strong id="fiberVal">0</strong>/<span id="fiberTarget">30</span>g</span>
-            <span>Cukry <strong id="sugarVal">0</strong>g</span>
-            <span>Sól <strong id="saltVal">0</strong>g</span>
-            <span id="macroRatioDisplay" class="macro-ratio-tag">B 0% · W 0% · T 0%</span>
+          <div class="ios-actions-row">
+            <button id="quickAddHeroBtn" class="ios-btn-primary" type="button">
+              <span data-icon="plus" data-icon-size="16"></span>
+              <span>Dodaj produkt</span>
+            </button>
+            <button id="quickScanFromDiary" class="ios-btn-secondary" type="button">
+              <span data-icon="scan" data-icon-size="16"></span>
+              <span>Skanuj</span>
+            </button>
           </div>
 
-          <div id="heroMacroRibbon" class="macro-ribbon hidden">
-            <div id="ribbonP" class="ribbon-seg protein"></div>
-            <div id="ribbonC" class="ribbon-seg carbs"></div>
-            <div id="ribbonF" class="ribbon-seg fat"></div>
+          <div class="ios-quick-links">
+            <button id="autoPlanFromDiary" type="button">Auto-Jadłospis</button>
+            <button id="quickWizardBtn" type="button">Kreator Kcal</button>
+            <button id="copyYesterdayBtn" type="button">Kopiuj wczoraj</button>
           </div>
-        </div>
-
-        <div class="cockpit-actions">
-          <button id="quickScanFromDiary" class="action-tile primary" type="button">
-            <span data-icon="scan" data-icon-size="14"></span>
-            <span>Skanuj</span>
-          </button>
-          <button id="quickWizardBtn" class="action-tile" type="button">
-            <span data-icon="bolt" data-icon-size="14"></span>
-            <span>Plan</span>
-          </button>
-          <button id="autoPlanFromDiary" class="action-tile" type="button">
-            <span data-icon="target" data-icon-size="14"></span>
-            <span>Jadłospis</span>
-          </button>
-          <button id="copyYesterdayBtn" class="action-tile" type="button">
-            <span data-icon="copy" data-icon-size="14"></span>
-            <span>Kopiuj</span>
-          </button>
         </div>
 
         <div class="bento-two">
@@ -499,7 +579,7 @@
         <div class="segmented-bar">
           <button id="mealsSubTabRecipes" class="seg-btn active" type="button">
             <span data-icon="utensils" data-icon-size="15"></span>
-            <span id="mealsRecipeCountLabel">Przepisy (160+)</span>
+            <span id="mealsRecipeCountLabel">Przepisy (160)</span>
           </button>
           <button id="mealsSubTabWeekPlan" class="seg-btn" type="button">
             <span data-icon="calendar" data-icon-size="15"></span>
@@ -508,6 +588,8 @@
         </div>
 
         <div id="mealsRecipesPane" style="display:flex; flex-direction:column; gap:12px;">
+          <div id="mealsBookMount"></div>
+          <div id="mealsRecipesPaneFallback" class="tsx-fallback-only" style="display:flex; flex-direction:column; gap:12px;">
           <div class="meals-header">
             <div>
               <h2>Księga Posiłków</h2>
@@ -559,6 +641,7 @@
           </div>
 
           <div id="mealsGrid" class="meals-grid"></div>
+          </div>
         </div>
 
         <div id="mealsWeekPlanPane" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
@@ -973,39 +1056,94 @@
           </form>
           <div id="checkinStatusText" class="muted-small" style="margin-top:8px;"></div>
         </div>
+
+        <div class="pepco-footer">
+          <img src="assets/img/logo.jpg" alt="FitBestia" class="pepco-foot-logo">
+          <div>
+            <strong>FitBestia · Wersja 1.0 Beta</strong>
+            <span>Stworzona przez Pepco</span>
+          </div>
+        </div>
       </section>
 
     </main>
 
-    <nav class="bottom-nav" aria-label="Główna nawigacja">
-      <button class="nav-item active" data-tab="diary" type="button">
-        <span class="nav-icon" data-icon="flame" data-icon-size="18"></span>
-        <span class="nav-label">Dziennik</span>
-      </button>
-      <button class="nav-item" data-tab="training" type="button">
-        <span class="nav-icon" data-icon="dumbbell" data-icon-size="18"></span>
-        <span class="nav-label">Trening</span>
-      </button>
-      <button class="nav-item" data-tab="scanner" type="button">
-        <span class="nav-icon" data-icon="scan" data-icon-size="18"></span>
-        <span class="nav-label">Skaner</span>
-      </button>
-      <button class="nav-item" data-tab="meals" type="button">
-        <span class="nav-icon" data-icon="utensils" data-icon-size="18"></span>
-        <span class="nav-label">Posiłki</span>
-      </button>
-      <button class="nav-item" data-tab="calculator" type="button">
-        <span class="nav-icon" data-icon="bolt" data-icon-size="18"></span>
-        <span class="nav-label">Plan</span>
-      </button>
-      <button class="nav-item" data-tab="progress" type="button">
-        <span class="nav-icon" data-icon="trend" data-icon-size="18"></span>
-        <span class="nav-label">Postępy</span>
-      </button>
-    </nav>
+    <div id="restTimerMount"></div>
+    <div id="fbFloatingTimer" class="floating-timer-pill tsx-fallback-only hidden" role="region" aria-label="Aktywny stoper">
+      <span class="ft-beacon"></span>
+      <div class="ft-info">
+        <span id="ftLabel" class="ft-label">Przerwa</span>
+        <strong id="ftClock" class="ft-clock">01:30</strong>
+        <div class="ft-bar-track"><div id="ftProgressBar" class="ft-bar-fill"></div></div>
+      </div>
+      <div class="ft-actions">
+        <button id="ftAdd15Btn" class="mini-btn" type="button">+15s</button>
+        <button id="ftStopBtn" class="ft-close-btn" type="button" aria-label="Zatrzymaj stoper">
+          <span data-icon="close" data-icon-size="13"></span>
+        </button>
+      </div>
+    </div>
+
+    <div id="bottomDockMount"></div>
+    <div class="bottom-dock-wrap tsx-fallback-only">
+      <nav class="bottom-nav" aria-label="Główna nawigacja">
+        <button class="nav-item active" data-tab="diary" type="button">
+          <span class="nav-icon" data-icon="flame" data-icon-size="18"></span>
+          <span class="nav-label">Dziennik</span>
+        </button>
+        <button class="nav-item" data-tab="training" type="button">
+          <span class="nav-icon" data-icon="dumbbell" data-icon-size="18"></span>
+          <span class="nav-label">Trening</span>
+        </button>
+        <button class="nav-item" data-tab="scanner" type="button">
+          <span class="nav-icon" data-icon="scan" data-icon-size="18"></span>
+          <span class="nav-label">Skaner</span>
+        </button>
+        <button class="nav-item" data-tab="meals" type="button">
+          <span class="nav-icon" data-icon="utensils" data-icon-size="18"></span>
+          <span class="nav-label">Posiłki</span>
+        </button>
+        <button class="nav-item" data-tab="calculator" type="button">
+          <span class="nav-icon" data-icon="bolt" data-icon-size="18"></span>
+          <span class="nav-label">Plan</span>
+        </button>
+        <button class="nav-item" data-tab="progress" type="button">
+          <span class="nav-icon" data-icon="trend" data-icon-size="18"></span>
+          <span class="nav-label">Postępy</span>
+        </button>
+      </nav>
+    </div>
   </div>
 
-    <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div id="tourBackdrop" class="tour-backdrop hidden" role="dialog" aria-modal="true" aria-label="Przewodnik FitBestia">
+    <div class="tour-card">
+      <div class="tour-hero-visual">
+        <div id="tourVisualIco" class="tour-ico-halo"></div>
+      </div>
+      <div id="tourKicker" class="tour-kicker">KROK 01</div>
+      <h2 id="tourTitle" class="tour-title">FitBestia PRO</h2>
+      <p id="tourDesc" class="tour-desc"></p>
+      <div id="tourPills" class="tour-pills"></div>
+      <div id="tourDots" class="tour-dots"></div>
+      <div class="form-row two-col" style="margin-top:16px;">
+        <button id="tourSkipBtn" class="btn-secondary" type="button">Pomiń</button>
+        <button id="tourNextBtn" class="btn-primary" type="button">Dalej</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="spotlightBackdrop" class="spotlight-backdrop tsx-fallback-only hidden" role="dialog" aria-modal="true" aria-label="Szybkie wyszukiwanie FitBestia">
+    <div class="spotlight-panel">
+      <div class="spotlight-head">
+        <span data-icon="search" data-icon-size="17" class="accent-brand"></span>
+        <input id="spotlightInput" type="search" placeholder="Szukaj posiłku, produktu, ćwiczenia lub akcji...">
+        <button id="spotlightCloseBtn" class="spotlight-esc-btn" type="button">ESC</button>
+      </div>
+      <div id="spotlightResults" class="spotlight-results"></div>
+    </div>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div id="modalSheet" class="modal-sheet">
       <div class="modal-handle"></div>
       <button id="modalCloseBtn" class="modal-close" type="button" aria-label="Zamknij">
@@ -1015,9 +1153,9 @@
     </div>
   </div>
 
-    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-    <script src="assets/js/icons.js"></script>
+  <script src="assets/js/icons.js"></script>
   <script src="assets/js/storage.js"></script>
   <script src="assets/js/api.js"></script>
   <script src="assets/js/foods_db.js"></script>
@@ -1030,6 +1168,8 @@
   <script src="assets/js/workouts.js"></script>
   <script src="assets/js/scanner.js"></script>
   <script src="assets/js/charts.js"></script>
+  <script src="assets/js/overlay.js"></script>
+  <script src="assets/js/tsx-loader.js"></script>
   <script src="assets/js/app.js"></script>
 </body>
 </html>

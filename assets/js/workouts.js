@@ -703,7 +703,398 @@ window.FitWorkouts = (function () {
     return setsByMuscle;
   }
 
+  let sessionTickInterval = null;
+
+  function formatDurationMMSS(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    if (hrs > 0) {
+      return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function startWorkoutSession(day, splitTitle) {
+    const history = FitStorage.getStrengthHistory();
+    const prs = FitStorage.getPersonalRecords();
+    const exercises = day.items.map((item) => {
+      const allMatch = window.FitAtlas?.getAllExercises ? FitAtlas.getAllExercises().find((e) => e.id === item.atlasId) : null;
+      const past = history.filter((h) => h.exercise === item.trackLift);
+      const last = past.length ? past[past.length - 1] : null;
+      const defaultKg = last ? Number(last.weightKg) : (prs[item.trackLift]?.weightKg || 50);
+      const defaultReps = last ? Number(last.reps) : 10;
+      const count = Math.max(1, Number(item.sets || 3));
+      const sets = [];
+      for (let i = 0; i < count; i++) {
+        sets.push({ kg: defaultKg, reps: defaultReps, done: false, isPR: false });
+      }
+      return {
+        atlasId: item.atlasId,
+        name: item.name,
+        muscle: item.muscle,
+        trackLift: item.trackLift,
+        repsTarget: item.reps,
+        rir: item.rir,
+        rest: Number(item.rest || 90),
+        demo: allMatch?.demo || 'bench',
+        equip: allMatch?.equip || 'Sztanga',
+        lastLabel: last ? `${last.weightKg} kg × ${last.reps}` : 'Brak historii',
+        showWarmup: false,
+        sets
+      };
+    });
+
+    const mobSet = [];
+    const seenM = new Set();
+    exercises.forEach((ex) => {
+      if (!seenM.has(ex.muscle)) {
+        seenM.add(ex.muscle);
+        const mob = window.FitAtlas?.getMobility ? FitAtlas.getMobility(ex.muscle) : null;
+        if (mob && mob.warmup) {
+          mob.warmup.slice(0, 2).forEach((w) => mobSet.push(w));
+        }
+      }
+    });
+
+    const session = {
+      id: 'sess-' + Date.now(),
+      startedAt: Date.now(),
+      dayId: day.id,
+      dayName: day.name,
+      splitTitle: splitTitle || 'Sesja Siłowa',
+      warmupDone: false,
+      warmupChecklist: ['3–5 min lekkie cardio (podniesienie temperatury mięśni)', ...mobSet.slice(0, 5)],
+      checkedWarmups: [],
+      exercises
+    };
+    FitStorage.saveActiveWorkoutSession(session);
+    renderProgramPane();
+    trainingDeps?.showToast?.('Rozpoczęto sesję treningową! Zacznij od rozgrzewki.');
+  }
+
+  function renderActiveSessionInto(dayHeaderEl, exListEl, session) {
+    clearInterval(sessionTickInterval);
+    let totalDone = 0;
+    let totalSets = 0;
+    let totalVolume = 0;
+    session.exercises.forEach((ex) => {
+      ex.sets.forEach((s) => {
+        totalSets++;
+        if (s.done) {
+          totalDone++;
+          totalVolume += Number(s.kg || 0) * Number(s.reps || 0);
+        }
+      });
+    });
+    const pctDone = Math.round((totalDone / Math.max(1, totalSets)) * 100);
+
+    if (dayHeaderEl) {
+      dayHeaderEl.innerHTML = `
+        <div class="sess-hud-card">
+          <div class="section-head">
+            <div>
+              <span class="badge emerald">AKTYWNA SESJA</span>
+              <h3 style="margin-top:4px;">${session.dayName}</h3>
+            </div>
+            <div style="text-align:right;">
+              <strong id="sessElapsedClock" style="font-size:20px; font-variant-numeric:tabular-nums;">${formatDurationMMSS(Date.now() - session.startedAt)}</strong>
+              <div class="muted-xs">Czas trwania</div>
+            </div>
+          </div>
+
+          <div class="sess-metrics-row">
+            <div><span>Ukończone serie</span><strong>${totalDone} / ${totalSets}</strong></div>
+            <div><span>Objętość</span><strong>${Math.round(totalVolume)} kg</strong></div>
+            <div><span>Rozgrzewka</span><strong>${session.warmupDone ? 'Gotowa' : 'W toku'}</strong></div>
+          </div>
+
+          <div class="bar-track" style="margin-top:10px;"><div class="bar-fill emerald" style="width:${pctDone}%; background:#30d158;"></div></div>
+
+          <div class="form-row two-col" style="margin-top:12px;">
+            <button id="cancelSessBtn" type="button" class="btn-secondary">Anuluj sesję</button>
+            <button id="finishSessBtn" type="button" class="btn-primary">Zakończ i zapisz</button>
+          </div>
+        </div>
+      `;
+
+      sessionTickInterval = setInterval(() => {
+        const clk = document.getElementById('sessElapsedClock');
+        if (!clk) {
+          clearInterval(sessionTickInterval);
+          return;
+        }
+        clk.textContent = formatDurationMMSS(Date.now() - session.startedAt);
+      }, 1000);
+
+      document.getElementById('cancelSessBtn')?.addEventListener('click', () => {
+        clearInterval(sessionTickInterval);
+        FitStorage.clearActiveWorkoutSession();
+        renderProgramPane();
+        trainingDeps?.showToast?.('Anulowano aktywną sesję.');
+      });
+
+      document.getElementById('finishSessBtn')?.addEventListener('click', () => {
+        clearInterval(sessionTickInterval);
+        const mins = Math.max(5, Math.round((Date.now() - session.startedAt) / 60000));
+        const profile = FitStorage.getProfile();
+        const bw = Number(profile.weight_kg || 78);
+        const estKcal = Math.max(60, Math.round(mins * 6.2 * (bw / 75) + totalDone * 6));
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const wkList = FitStorage.getWorkoutsByDate(todayIso);
+        wkList.push({
+          id: 'wk-str-' + Date.now(),
+          name: `${session.dayName.split('·')[0].trim()} (${totalDone} serii · ${Math.round(totalVolume)} kg)`,
+          minutes: mins,
+          kcal: estKcal
+        });
+        FitStorage.saveWorkoutsByDate(todayIso, wkList);
+        const prBroken = session.exercises.filter((ex) => ex.sets.some((s) => s.isPR)).map((ex) => ex.name);
+        FitStorage.clearActiveWorkoutSession();
+        window.dispatchEvent(new CustomEvent('fitbestia:refresh-diary'));
+        renderProgramPane();
+
+        trainingDeps?.openModal?.(`
+          <h2>Trening Zakończony!</h2>
+          <p class="muted-small">${session.dayName}</p>
+          <div class="macro-big-grid" style="margin-top:14px;">
+            <div class="macro-big-card"><strong>${mins} min</strong><span>Czas sesji</span></div>
+            <div class="macro-big-card"><strong>${totalDone}</strong><span>Serii roboczych</span></div>
+            <div class="macro-big-card"><strong>${Math.round(totalVolume)} kg</strong><span>Objętość</span></div>
+            <div class="macro-big-card"><strong style="color:#30d158;">-${estKcal} kcal</strong><span>Dodano do Dziennika</span></div>
+          </div>
+          ${prBroken.length ? `
+            <div class="detail-section">
+              <h3>Nowe rekordy 1RM pobite dziś</h3>
+              <div class="recipe-steps">
+                ${prBroken.map((n) => `<div class="step-item">${FitIcons.svg('trophy', 14, 'accent-brand')} <strong>${n}</strong></div>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+          <button id="closeSummarySessBtn" type="button" class="btn-primary full" style="margin-top:16px;">Świetnie, wracam do planu</button>
+        `);
+        document.getElementById('closeSummarySessBtn')?.addEventListener('click', () => trainingDeps.closeModal());
+      });
+    }
+
+    if (exListEl) {
+      const warmupCardHtml = `
+        <div class="card sess-warmup-card">
+          <div class="section-head">
+            <div>
+              <h3>Rozgrzewka przed sesją</h3>
+              <p class="muted-small">Przygotuj stawy i układ nerwowy pod dzisiejszy plan.</p>
+            </div>
+            <button id="sessWarmupTimerBtn" type="button" class="mini-btn">${FitIcons.svg('clock', 12)} <span>60s</span></button>
+          </div>
+          ${!session.warmupDone ? `
+            <div class="recipe-steps" style="margin-top:10px;">
+              ${session.warmupChecklist.map((drill, dIdx) => {
+                const chk = (session.checkedWarmups || []).includes(dIdx);
+                return `
+                  <label class="step-item" style="cursor:pointer; justify-content:space-between;">
+                    <span style="flex:1;">${drill}</span>
+                    <input type="checkbox" class="sess-wu-cb" data-wu-idx="${dIdx}" ${chk ? 'checked' : ''} style="width:18px; height:18px;">
+                  </label>
+                `;
+              }).join('')}
+            </div>
+            <button id="completeWarmupBtn" type="button" class="btn-secondary full" style="margin-top:10px;">Odhacz rozgrzewkę & Zacznij serie</button>
+          ` : `
+            <div class="muted-small" style="margin-top:8px; color:#30d158;">
+              Rozgrzewka ukończona. Przejdź do logowania serii poniżej.
+              <button id="reopenWarmupBtn" type="button" class="ghost-link-btn" style="margin-left:8px;">Pokaż</button>
+            </div>
+          `}
+        </div>
+      `;
+
+      const exCardsHtml = session.exercises.map((ex, eIdx) => {
+        const thumbHtml = window.FitAtlas?.renderDemoThumb
+          ? FitAtlas.renderDemoThumb(ex.demo, ex.muscle, ex.atlasId)
+          : '';
+        const warmupInfo = window.FitAtlas?.getWarmupProtocol
+          ? FitAtlas.getWarmupProtocol(ex, ex.sets[0]?.kg || 60)
+          : { ramp: [] };
+        const doneCount = ex.sets.filter((s) => s.done).length;
+
+        return `
+          <div class="card prog-ex-card ${doneCount === ex.sets.length ? 'is-complete' : ''}">
+            <div class="prog-ex-top">
+              <div class="atlas-ex-thumb" data-sess-atlas="${ex.atlasId}" style="cursor:pointer;">${thumbHtml}</div>
+              <div style="flex:1; min-width:0;">
+                <div class="chips-row" style="margin-bottom:3px;">
+                  <span class="badge">${ex.repsTarget} · RIR ${ex.rir}</span>
+                  <span class="badge">${ex.rest}s</span>
+                  ${doneCount > 0 ? `<span class="badge emerald">${doneCount}/${ex.sets.length}</span>` : ''}
+                </div>
+                <strong class="prog-ex-title" data-sess-atlas="${ex.atlasId}">${eIdx + 1}. ${ex.name}</strong>
+                <div class="muted-xs">Ostatnio: ${ex.lastLabel}</div>
+              </div>
+              <button type="button" class="mini-btn" data-sess-wu-toggle="${eIdx}" title="Serie rozgrzewkowe">${ex.showWarmup ? 'Ukryj' : 'Rozgrz.'}</button>
+            </div>
+
+            ${ex.showWarmup && warmupInfo.ramp.length ? `
+              <div class="sess-ex-ramp">
+                <div class="muted-xs" style="font-weight:700; margin-bottom:4px;">SERIE WSTĘPNE PRZED CIĘŻAREM:</div>
+                ${warmupInfo.ramp.map((r) => `<div class="sess-ramp-line"><strong>${r.set}:</strong> ${r.load} × ${r.reps} <span class="muted-xs">(${r.note})</span></div>`).join('')}
+              </div>
+            ` : ''}
+
+            <div class="sess-sets-list">
+              ${ex.sets.map((st, sIdx) => `
+                <div class="sess-set-row ${st.done ? 'is-done' : ''}">
+                  <span class="sess-set-num">S${sIdx + 1}</span>
+                  <input type="number" step="0.5" min="0" max="500" class="sess-in" data-sess-kg="${eIdx}:${sIdx}" value="${st.kg}" aria-label="Ciężar kg">
+                  <span class="muted-xs">kg ×</span>
+                  <input type="number" step="1" min="1" max="100" class="sess-in" data-sess-reps="${eIdx}:${sIdx}" value="${st.reps}" aria-label="Powtórzenia">
+                  <span class="muted-xs">powt.</span>
+                  <button type="button" class="sess-check-btn ${st.done ? 'done' : ''}" data-sess-toggle="${eIdx}:${sIdx}" aria-label="Zapisz serię">
+                    ${FitIcons.svg('check', 15)}
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="chips-row" style="margin-top:8px; justify-content:space-between;">
+              <button type="button" class="ghost-link-btn" data-sess-atlas="${ex.atlasId}">Technika & Zakres ruchu</button>
+              <div class="chips-row">
+                ${ex.sets.length > 1 ? `<button type="button" class="mini-btn" data-sess-delset="${eIdx}">- Seria</button>` : ''}
+                <button type="button" class="mini-btn" data-sess-addset="${eIdx}">+ Seria</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      exListEl.innerHTML = warmupCardHtml + exCardsHtml;
+
+      document.getElementById('sessWarmupTimerBtn')?.addEventListener('click', () => {
+        if (window.FitOverlay?.startFloatingTimer) {
+          FitOverlay.startFloatingTimer(60, 'Rozgrzewka');
+        }
+      });
+
+      exListEl.querySelectorAll('.sess-wu-cb').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const idx = Number(cb.dataset.wuIdx);
+          const set = new Set(session.checkedWarmups || []);
+          if (cb.checked) set.add(idx);
+          else set.delete(idx);
+          session.checkedWarmups = Array.from(set);
+          FitStorage.saveActiveWorkoutSession(session);
+        });
+      });
+
+      document.getElementById('completeWarmupBtn')?.addEventListener('click', () => {
+        session.warmupDone = true;
+        FitStorage.saveActiveWorkoutSession(session);
+        renderProgramPane();
+        trainingDeps?.showToast?.('Rozgrzewka gotowa! Czas na ciężary.');
+      });
+
+      document.getElementById('reopenWarmupBtn')?.addEventListener('click', () => {
+        session.warmupDone = false;
+        FitStorage.saveActiveWorkoutSession(session);
+        renderProgramPane();
+      });
+
+      exListEl.querySelectorAll('[data-sess-atlas]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const id = el.dataset.sessAtlas;
+          const found = window.FitAtlas?.getAllExercises ? FitAtlas.getAllExercises().find((x) => x.id === id) : null;
+          if (found) openExerciseDetailModal(found);
+        });
+      });
+
+      exListEl.querySelectorAll('[data-sess-wu-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.sessWuToggle);
+          session.exercises[idx].showWarmup = !session.exercises[idx].showWarmup;
+          FitStorage.saveActiveWorkoutSession(session);
+          renderProgramPane();
+        });
+      });
+
+      exListEl.querySelectorAll('[data-sess-kg]').forEach((inp) => {
+        inp.addEventListener('change', () => {
+          const [ei, si] = inp.dataset.sessKg.split(':').map(Number);
+          session.exercises[ei].sets[si].kg = Number(inp.value || 0);
+          FitStorage.saveActiveWorkoutSession(session);
+        });
+      });
+
+      exListEl.querySelectorAll('[data-sess-reps]').forEach((inp) => {
+        inp.addEventListener('change', () => {
+          const [ei, si] = inp.dataset.sessReps.split(':').map(Number);
+          session.exercises[ei].sets[si].reps = Number(inp.value || 1);
+          FitStorage.saveActiveWorkoutSession(session);
+        });
+      });
+
+      exListEl.querySelectorAll('[data-sess-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [ei, si] = btn.dataset.sessToggle.split(':').map(Number);
+          const ex = session.exercises[ei];
+          const setObj = ex.sets[si];
+          const kgInput = exListEl.querySelector(`[data-sess-kg="${ei}:${si}"]`);
+          const repInput = exListEl.querySelector(`[data-sess-reps="${ei}:${si}"]`);
+          if (kgInput) setObj.kg = Number(kgInput.value || 0);
+          if (repInput) setObj.reps = Number(repInput.value || 1);
+
+          setObj.done = !setObj.done;
+          if (setObj.done && setObj.kg > 0) {
+            const todayIso = new Date().toISOString().slice(0, 10);
+            const res = FitStorage.logLiftProgress({
+              exercise: ex.trackLift,
+              muscle: ex.muscle,
+              weightKg: setObj.kg,
+              reps: setObj.reps,
+              sets: 1,
+              date: todayIso
+            });
+            setObj.isPR = Boolean(res.isNewPR);
+            trainingDeps?.showToast?.(
+              res.isNewPR
+                ? `Nowy rekord 1RM w ${ex.name}: ${res.est1RM} kg!`
+                : `Zaliczono S${si + 1}: ${setObj.kg} kg × ${setObj.reps}`
+            );
+            if (window.FitOverlay?.startFloatingTimer && ex.rest) {
+              FitOverlay.startFloatingTimer(ex.rest, `${ex.name.split(' ')[0]} · Przerwa`);
+            }
+          }
+          FitStorage.saveActiveWorkoutSession(session);
+          renderProgramPane();
+        });
+      });
+
+      exListEl.querySelectorAll('[data-sess-addset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ei = Number(btn.dataset.sessAddset);
+          const sets = session.exercises[ei].sets;
+          const last = sets[sets.length - 1] || { kg: 50, reps: 10 };
+          sets.push({ kg: last.kg, reps: last.reps, done: false, isPR: false });
+          FitStorage.saveActiveWorkoutSession(session);
+          renderProgramPane();
+        });
+      });
+
+      exListEl.querySelectorAll('[data-sess-delset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ei = Number(btn.dataset.sessDelset);
+          if (session.exercises[ei].sets.length > 1) {
+            session.exercises[ei].sets.pop();
+            FitStorage.saveActiveWorkoutSession(session);
+            renderProgramPane();
+          }
+        });
+      });
+    }
+  }
+
   function renderProgramPane() {
+    clearInterval(sessionTickInterval);
     const progState = FitStorage.getWorkoutProgramsState();
     const activeSplitId = WORKOUT_SPLITS[progState.activeSplit] ? progState.activeSplit : 'ppl';
     const split = WORKOUT_SPLITS[activeSplitId];
@@ -715,8 +1106,10 @@ window.FitWorkouts = (function () {
     const todayLogs = history.filter((h) => h.date === todayIso);
     const weeklySets = computeWeeklyMuscleSets();
 
+    const activeSess = FitStorage.getActiveWorkoutSession();
     const splitSelEl = document.getElementById('programSplitPills');
     if (splitSelEl) {
+      splitSelEl.classList.toggle('hidden', Boolean(activeSess));
       splitSelEl.innerHTML = Object.values(WORKOUT_SPLITS).map((sp) => `
         <button type="button" class="pill ${sp.id === activeSplitId ? 'active' : ''}" data-prog-split="${sp.id}">${sp.title.split('(')[0].trim()}</button>
       `).join('');
@@ -730,6 +1123,7 @@ window.FitWorkouts = (function () {
 
     const dayTabsEl = document.getElementById('programDayPills');
     if (dayTabsEl) {
+      dayTabsEl.classList.toggle('hidden', Boolean(activeSess));
       dayTabsEl.innerHTML = split.days.map((d, idx) => `
         <button type="button" class="tag-chip ${idx === dayIdx ? 'active' : ''}" data-prog-day="${idx}">${d.name.split('·')[0].trim()}</button>
       `).join('');
@@ -742,24 +1136,32 @@ window.FitWorkouts = (function () {
     }
 
     const dayHeaderEl = document.getElementById('programDayHeader');
-    if (dayHeaderEl) {
-      dayHeaderEl.innerHTML = `
-        <div class="section-head">
-          <div>
-            <h3>${day.name}</h3>
-            <p class="muted-small">${day.focus}</p>
-          </div>
-          <div class="chips-row">
-            <button id="openIntervalTimerBtn" type="button" class="mini-btn">${FitIcons.svg('clock', 12)} <span>HIIT / EMOM</span></button>
-            <span class="badge kcal">${day.items.length} ćw.</span>
-          </div>
-        </div>
-      `;
-      document.getElementById('openIntervalTimerBtn')?.addEventListener('click', openIntervalTimerModal);
-    }
-
     const exListEl = document.getElementById('programExercisesList');
-    if (exListEl) {
+
+    if (activeSess) {
+      renderActiveSessionInto(dayHeaderEl, exListEl, activeSess);
+    } else {
+      if (dayHeaderEl) {
+        dayHeaderEl.innerHTML = `
+          <div class="section-head">
+            <div>
+              <h3>${day.name}</h3>
+              <p class="muted-small">${day.focus}</p>
+            </div>
+            <button id="openIntervalTimerBtn" type="button" class="mini-btn">${FitIcons.svg('clock', 12)} <span>HIIT</span></button>
+          </div>
+          <button id="startLiveSessionBtn" type="button" class="btn-primary full" style="margin-top:12px;">
+            ${FitIcons.svg('play', 15)}
+            <span>Rozpocznij Sesję (Rozgrzewka + Trening)</span>
+          </button>
+        `;
+        document.getElementById('openIntervalTimerBtn')?.addEventListener('click', openIntervalTimerModal);
+        document.getElementById('startLiveSessionBtn')?.addEventListener('click', () => {
+          startWorkoutSession(day, split.title);
+        });
+      }
+
+      if (exListEl) {
       exListEl.innerHTML = day.items.map((item, idx) => {
         const allMatch = window.FitAtlas?.getAllExercises ? FitAtlas.getAllExercises().find((e) => e.id === item.atlasId) : null;
         const past = history.filter((h) => h.exercise === item.trackLift && h.date !== todayIso);
@@ -772,8 +1174,9 @@ window.FitWorkouts = (function () {
           ? FitAtlas.renderDemoThumb(allMatch.demo, allMatch.muscle, allMatch.id)
           : '';
 
+        const doneFull = todaySetsCount >= Number(item.sets || 3);
         return `
-          <div class="card prog-ex-card">
+          <div class="card prog-ex-card ${doneFull ? 'is-complete' : ''}">
             <div class="prog-ex-top">
               <div class="atlas-ex-thumb" data-open-atlas-id="${item.atlasId}" style="cursor:pointer;">${thumbHtml}</div>
               <div style="flex:1; min-width:0;">
@@ -833,9 +1236,13 @@ window.FitWorkouts = (function () {
               ? `Nowy rekord 1RM w ${item.trackLift}: ${res.est1RM} kg!`
               : `Zapisano ${s} × ${w} kg (${item.reps} powt.)`
           );
+          if (window.FitOverlay?.startFloatingTimer && item.rest) {
+            FitOverlay.startFloatingTimer(item.rest, `${item.name.split(' ')[0]} · Przerwa`);
+          }
           renderProgramPane();
         });
       });
+    }
     }
 
     const volEl = document.getElementById('weeklyVolumeBars');
@@ -1036,7 +1443,62 @@ window.FitWorkouts = (function () {
           <button type="button" class="chip-btn" data-demo-mode="start">Start</button>
           <button type="button" class="chip-btn" data-demo-mode="peak">Szczyt</button>
         </div>
+        <div class="rom-scrubber-box">
+          <div class="rom-scrub-head">
+            <span>Zakres ruchu (Suwak 1:1)</span>
+            <strong id="romScrubStatus">Pełna pętla</strong>
+          </div>
+          <input id="romScrubRange" type="range" min="0" max="100" value="0" aria-label="Zakres ruchu">
+        </div>
       </div>
+
+      ${(() => {
+        const rom = window.FitAtlas?.getRangeOfMotion ? FitAtlas.getRangeOfMotion(ex) : null;
+        if (!rom) return '';
+        return `
+          <div class="detail-section">
+            <h3>Zakres Ruchu (ROM) & Biomechanika</h3>
+            <div class="rom-cards-stack">
+              <div class="rom-row-item"><strong>Pozycja Start (0%):</strong> <span>${rom.startPos}</span></div>
+              <div class="rom-row-item"><strong>Szczyt Skurczu (100%):</strong> <span>${rom.peakPos}</span></div>
+              <div class="rom-row-item"><strong>Zakres i kąty:</strong> <span>${rom.angles}</span></div>
+              <div class="rom-row-item"><strong>Kontrola tempa:</strong> <span>${rom.tempo}</span></div>
+            </div>
+          </div>
+        `;
+      })()}
+
+      ${(() => {
+        const initKg = curPr ? curPr.weightKg : 60;
+        const wu = window.FitAtlas?.getWarmupProtocol ? FitAtlas.getWarmupProtocol(ex, initKg) : null;
+        if (!wu) return '';
+        return `
+          <div class="detail-section">
+            <div class="section-head">
+              <h3>Rozgrzewka przed ćwiczeniem</h3>
+              <button id="exWarmupTimerBtn" type="button" class="mini-btn">${FitIcons.svg('clock', 12)} <span>60s</span></button>
+            </div>
+            ${ex.equip !== 'Ciało' ? `
+              <div class="wu-calc-row">
+                <label class="muted-small" for="exWarmupKgIn">Twój ciężar roboczy (kg):</label>
+                <input id="exWarmupKgIn" type="number" step="2.5" min="10" max="500" value="${initKg}" style="width:92px;">
+              </div>
+            ` : ''}
+            <div id="exWarmupRampList" class="recipe-steps" style="margin-top:8px;">
+              ${wu.ramp.map((r) => `<div class="step-item"><strong>${r.set}:</strong> ${r.load} × ${r.reps} <span class="muted-xs">(${r.note})</span></div>`).join('')}
+            </div>
+            <div class="muted-xs" style="font-weight:700; margin:10px 0 6px;">MOBILNOŚĆ (${muscle.name.toUpperCase()}):</div>
+            <div class="recipe-steps">
+              ${wu.drills.map((d) => `
+                <label class="step-item" style="cursor:pointer; justify-content:space-between;">
+                  <span style="flex:1;">${d}</span>
+                  <input type="checkbox" style="width:17px; height:17px;">
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      })()}
 
       ${ex.difficulty || ex.stimulus || ex.breathing ? `
         <div class="micro-strip" style="margin-top:10px;">
@@ -1110,12 +1572,17 @@ window.FitWorkouts = (function () {
     const demoWrap = document.getElementById('demoSvgWrap');
     const phaseTrack = document.getElementById('demoPhaseTrack');
     const phaseFill = phaseTrack?.querySelector('.demo-phase-fill');
+    const romSlider = document.getElementById('romScrubRange');
+    const romStatus = document.getElementById('romScrubStatus');
+    let currentHalfDur = 1.15;
+
     document.querySelectorAll('[data-demo-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const mode = btn.dataset.demoMode;
         document.querySelectorAll('[data-demo-mode]').forEach((b) => b.classList.toggle('active', b === btn));
         if (!demoWrap) return;
         const dur = mode === 'slow' ? '4.6s' : '2.3s';
+        currentHalfDur = mode === 'slow' ? 2.3 : 1.15;
         demoWrap.innerHTML = FitAtlas.renderDemoStage(ex.demo, { mode, dur, muscle: muscle.id, exId: ex.id });
         const svg = demoWrap.querySelector('svg');
         if (phaseFill) {
@@ -1131,13 +1598,23 @@ window.FitWorkouts = (function () {
             phaseFill.style.width = '100%';
           }
         }
+        if (romSlider) romSlider.value = mode === 'peak' ? '100' : '0';
+        if (romStatus) {
+          romStatus.textContent = mode === 'start'
+            ? 'Start · Rozciągnięcie (0%)'
+            : mode === 'peak'
+              ? 'Szczyt skurczu (100%)'
+              : mode === 'slow'
+                ? 'Slow-Mo (0.5x)'
+                : 'Pełna pętla';
+        }
         if (!svg) return;
         if (mode === 'start' && svg.pauseAnimations) {
           svg.pauseAnimations();
           svg.setCurrentTime(0);
         } else if (mode === 'peak' && svg.pauseAnimations) {
           svg.pauseAnimations();
-          svg.setCurrentTime(1.15);
+          svg.setCurrentTime(currentHalfDur);
         } else if (svg.unpauseAnimations) {
           svg.unpauseAnimations();
         }
@@ -1161,6 +1638,41 @@ window.FitWorkouts = (function () {
       setTrainingSubTab('pr');
       const wIn = document.getElementById('prWeightInput');
       if (wIn) wIn.focus();
+    });
+
+    romSlider?.addEventListener('input', () => {
+      const pct = Number(romSlider.value);
+      const svg = demoWrap?.querySelector('svg');
+      const photoStage = demoWrap?.querySelector('.demo-photo-stage');
+      document.querySelectorAll('[data-demo-mode]').forEach((b) => b.classList.remove('active'));
+      if (romStatus) {
+        romStatus.textContent = pct < 25 ? `Start · Rozciągnięcie (${pct}%)` : pct > 75 ? `Szczyt skurczu (${pct}%)` : `Faza ruchu (${pct}%)`;
+      }
+      if (phaseFill) {
+        phaseFill.style.animation = 'none';
+        phaseFill.style.width = `${Math.max(4, pct)}%`;
+      }
+      if (svg && svg.pauseAnimations) {
+        svg.pauseAnimations();
+        svg.setCurrentTime((pct / 100) * currentHalfDur);
+      } else if (photoStage) {
+        photoStage.className = `demo-photo-stage mode-${pct >= 50 ? 'peak' : 'start'}`;
+      }
+    });
+
+    document.getElementById('exWarmupTimerBtn')?.addEventListener('click', () => {
+      if (window.FitOverlay?.startFloatingTimer) {
+        FitOverlay.startFloatingTimer(60, `Rozgrzewka · ${ex.name.split(' ')[0]}`);
+      }
+    });
+
+    document.getElementById('exWarmupKgIn')?.addEventListener('input', (e) => {
+      const val = Number(e.target.value || 60);
+      const listBox = document.getElementById('exWarmupRampList');
+      if (listBox && window.FitAtlas?.getWarmupProtocol) {
+        const wu = FitAtlas.getWarmupProtocol(ex, val);
+        listBox.innerHTML = wu.ramp.map((r) => `<div class="step-item"><strong>${r.set}:</strong> ${r.load} × ${r.reps} <span class="muted-xs">(${r.note})</span></div>`).join('');
+      }
     });
   }
 
@@ -1487,6 +1999,11 @@ window.FitWorkouts = (function () {
     setTrainingSubTab(ui.trainingSubTab || 'pr');
   }
 
+  function renderTrainingTab() {
+    const ui = FitStorage.getUiState();
+    setTrainingSubTab(ui.trainingSubTab || 'pr');
+  }
+
   return {
     TEMPLATES,
     WORKOUT_SPLITS,
@@ -1495,6 +2012,7 @@ window.FitWorkouts = (function () {
     openStrengthModal,
     stopRestTimer,
     initTrainingTab,
+    renderTrainingTab,
     setTrainingSubTab,
     renderPrDashboard,
     renderProgramPane,

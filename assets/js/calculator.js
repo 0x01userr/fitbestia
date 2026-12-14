@@ -1,4 +1,4 @@
-﻿window.FitCalculator = (function () {
+window.FitCalculator = (function () {
   const STANDARD_PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
 
   function calculate(params) {

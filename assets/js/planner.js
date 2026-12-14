@@ -1,4 +1,4 @@
-﻿window.FitPlanner = (function () {
+window.FitPlanner = (function () {
   const DAYS_PL = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota', 'Niedziela'];
 
   const ALLERGEN_KEYWORDS = {

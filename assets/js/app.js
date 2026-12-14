@@ -225,6 +225,10 @@
   function switchTab(tab) {
     state.activeTab = tab;
     FitStorage.saveUiState({ activeTab: tab });
+    if (window.FitOverlay) {
+      FitOverlay.setActiveTab(tab);
+      FitOverlay.hapticTap(6);
+    }
     if (tab !== 'scanner') {
       FitScanner.stop();
     }
@@ -236,16 +240,30 @@
     });
 
     if (tab === 'meals') {
-      renderMeals();
-      renderWeekPlan();
+      try {
+        renderMeals();
+        renderWeekPlan();
+      } catch {
+      }
     }
-    if (tab === 'training') FitWorkouts.renderTrainingTab();
-    if (tab === 'progress') refreshProgress();
+    if (tab === 'training') {
+      try {
+        FitWorkouts.renderTrainingTab();
+      } catch {
+      }
+    }
+    if (tab === 'progress') {
+      try {
+        refreshProgress();
+      } catch {
+      }
+    }
     if (tab === 'calculator') syncCalculatorInputs();
     if (tab === 'scanner') {
       FitScanner.renderScanHistory();
       FitScanner.renderQuickDatabaseMatches(document.getElementById('scanNameSearchInput')?.value || '');
     }
+    if (typeof broadcastSnapshot === 'function') broadcastSnapshot();
   }
 
   function updateHeaderStatus() {
@@ -287,7 +305,76 @@
   }
 
   function getAllMeals() {
-    return [...(state.customMeals || []), ...FitMealsData.BUILTIN_MEALS];
+    const builtin = (window.FitMealsData && (FitMealsData.BUILTIN_MEALS || FitMealsData.READY_MEALS)) || [];
+    return [...(state.customMeals || []), ...builtin];
+  }
+
+  function computeDayTotalsAndBurn() {
+    const eff = getEffectiveTargets();
+    const totals = (state.entries || []).reduce(
+      (acc, e) => {
+        acc.kcal += Number(e.kcal || 0);
+        acc.protein += Number(e.protein_g || 0);
+        acc.carbs += Number(e.carbs_g || 0);
+        acc.sugar += Number(e.sugar_g || 0);
+        acc.fat += Number(e.fat_g || 0);
+        acc.fiber += Number(e.fiber_g || 0);
+        acc.salt += Number(e.salt_g || 0);
+        return acc;
+      },
+      { kcal: 0, protein: 0, carbs: 0, sugar: 0, fat: 0, fiber: 0, salt: 0 }
+    );
+    const burnedFromWorkouts = (state.workouts || []).reduce((s, w) => s + Number(w.kcal || 0), 0);
+    const burnedFromSteps = Math.round((state.steps || 0) * 0.035);
+    const burnedKcal = Math.round((burnedFromWorkouts + burnedFromSteps) * 0.5);
+    return { eff, totals, burnedKcal, rawBurned: burnedFromWorkouts + burnedFromSteps };
+  }
+
+  function broadcastSnapshot() {
+    try {
+      const { eff, totals, burnedKcal } = computeDayTotalsAndBurn();
+      const scoreObj = window.FitPlanner?.calculateDayScore
+        ? FitPlanner.calculateDayScore({
+            eatenKcal: Math.round(totals.kcal),
+            targetKcal: eff.kcal,
+            proteinG: totals.protein,
+            targetProteinG: eff.protein,
+            fiberG: totals.fiber,
+            targetFiberG: eff.fiber,
+            waterMl: state.waterMl,
+            targetWaterMl: eff.water,
+            workoutsCount: (state.workouts || []).length,
+            steps: state.steps
+          })
+        : { score: 0, label: '' };
+      const streak = window.FitPlanner?.calculateStreak
+        ? FitPlanner.calculateStreak(FitStorage.getAllDiary())
+        : 0;
+      const snap = {
+        activeTab: state.activeTab || 'diary',
+        selectedDate: state.selectedDate,
+        dateLabel: formatDateLabel(state.selectedDate),
+        totals,
+        burnedKcal,
+        targets: eff,
+        dayScore: scoreObj.score || 0,
+        dayScoreLabel: scoreObj.label || '',
+        streak,
+        entries: [...(state.entries || [])],
+        slots: getDiarySlots(),
+        favorites: [...(state.favorites || [])],
+        meals: getAllMeals(),
+        mealFilter: state.mealFilter || 'all',
+        mealTag: state.mealTag || 'all',
+        mealSearch: state.mealSearch || '',
+        waterMl: state.waterMl || 0,
+        steps: state.steps || 0,
+        bodyWeightKg: Number(state.profile?.weight_kg || 78)
+      };
+      window.__FIT_SNAPSHOT__ = snap;
+      window.dispatchEvent(new CustomEvent('fitbestia:snapshot', { detail: snap }));
+    } catch {
+    }
   }
 
   function buildScaledIngredientsHtml(meal, scale) {
@@ -326,8 +413,9 @@
             </div>
             <input id="toggleCyclingCb" type="checkbox" ${cfg.useCycling ? 'checked' : ''} style="width:20px; height:20px;">
           </label>
-          <div class="chips-row" style="margin-top:10px;">
-            <button id="openProtocolBtn" class="btn-secondary full" type="button">Protokół Suplementów & Okołotreningowy</button>
+          <div class="form-row two-col" style="margin-top:10px;">
+            <button id="openProtocolBtn" class="btn-secondary" type="button">Protokół Suplementów</button>
+            <button id="openOverlayThemeBtn" class="btn-secondary" type="button">Motyw Overlayu</button>
           </div>
         </div>
       </div>
@@ -378,9 +466,28 @@
       </div>
 
       <div class="detail-section">
+        <h3>O aplikacji & Ekran powitalny</h3>
+        <div class="card" style="padding:12px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <img src="assets/img/logo.jpg" alt="FitBestia" style="width:40px; height:40px; border-radius:10px; object-fit:cover;">
+            <div>
+              <strong>FitBestia · Wersja 1.0 Beta</strong>
+              <div class="muted-small">Stworzona przez <strong>Pepco</strong></div>
+            </div>
+          </div>
+          <button id="reopenWelcomeBtn" class="btn-secondary full" type="button" style="margin-top:10px;">Pokaż ekran powitalny z logo</button>
+        </div>
+      </div>
+
+      <div class="detail-section">
         <button id="resetAppDataBtn" class="mini-btn full" type="button" style="color:#fb7185; border-color:rgba(251,113,133,0.35);">Wyczyść pamięć lokalną aplikacji</button>
       </div>
     `);
+
+    document.getElementById('reopenWelcomeBtn')?.addEventListener('click', () => {
+      closeModal();
+      openWelcomeSplash();
+    });
 
     document.getElementById('toggleCyclingCb')?.addEventListener('change', (e) => {
       state.autoPlanConfig = FitStorage.saveAutoPlanConfig({
@@ -392,6 +499,7 @@
     });
 
     document.getElementById('openProtocolBtn')?.addEventListener('click', openCoachProtocolModal);
+    document.getElementById('openOverlayThemeBtn')?.addEventListener('click', () => window.FitOverlay?.openOverlaySettingsModal?.());
 
     document.getElementById('exportBackupBtn')?.addEventListener('click', () => {
       const payload = JSON.stringify(FitStorage.exportAll(), null, 2);
@@ -994,7 +1102,7 @@
           <div class="autoplan-meal-card ${item.locked ? 'is-locked' : ''}">
             <div class="autoplan-meal-top">
               <div class="ico-inline" style="flex:1; min-width:0;">
-                ${FitIcons.mealDishIcon(item.baseMeal || item)}
+                ${FitIcons.mealDishBadge(item.baseMeal || item, 19)}
                 <div style="min-width:0;">
                   <div class="autoplan-slot-kicker">${escapeHtml(item.slotLabel)} · <span class="scale-pill">${escapeHtml(item.scaleLabel || (item.scale + 'x'))}</span></div>
                   <div class="autoplan-meal-name">${escapeHtml(item.title)}</div>
@@ -1234,19 +1342,29 @@
 
     const remEl = document.getElementById('kcalRemaining');
     const remLabel = document.getElementById('kcalRemainingLabel');
-    if (remaining >= 0) {
-      animateNumber(remEl, remaining);
-      remEl.style.color = '';
-      remLabel.textContent = 'kcal zostało';
-    } else {
-      animateNumber(remEl, Math.abs(remaining));
-      remEl.style.color = '#fb7185';
-      remLabel.textContent = 'kcal ponad cel';
+    if (remEl && remLabel) {
+      if (remaining >= 0) {
+        animateNumber(remEl, remaining);
+        remEl.classList.remove('is-over');
+        remLabel.classList.remove('is-over');
+        remLabel.textContent = 'Kalorie pozostałe';
+      } else {
+        animateNumber(remEl, Math.abs(remaining));
+        remEl.classList.add('is-over');
+        remLabel.classList.add('is-over');
+        remLabel.textContent = 'kcal ponad cel';
+      }
     }
 
-    document.getElementById('kcalTargetDisplay').textContent = target;
-    document.getElementById('kcalEatenDisplay').textContent = eaten;
-    document.getElementById('kcalBurnedDisplay').textContent = burned;
+    const tEl = document.getElementById('kcalTargetDisplay');
+    const eEl = document.getElementById('kcalEatenDisplay');
+    const bEl = document.getElementById('kcalBurnedDisplay');
+    const bWrap = document.getElementById('kcalBurnWrap');
+    if (tEl) tEl.textContent = effectiveTarget;
+    if (eEl) eEl.textContent = eaten;
+    const burnHalf = Math.round(burned * 0.5);
+    if (bEl) bEl.textContent = burnHalf;
+    if (bWrap) bWrap.classList.toggle('hidden', burnHalf <= 0);
 
     const cyclePill = document.getElementById('coachDayCyclePill');
     if (cyclePill) {
@@ -1258,48 +1376,113 @@
       }
     }
 
-    const circumference = 251.3;
-    const dashOffset = circumference - (circumference * pct) / 100;
     const ringEl = document.getElementById('kcalRingProgress');
-    ringEl.style.strokeDashoffset = dashOffset.toFixed(1);
-    ringEl.style.stroke = remaining < 0 ? '#fb7185' : 'url(#fbRingGrad)';
-    document.getElementById('kcalRingPct').textContent = pct + '%';
+    if (ringEl) {
+      const mainCirc = 2 * Math.PI * 36;
+      const ratio = Math.min(1, Math.max(0, eaten / Math.max(1, effectiveTarget)));
+      ringEl.style.strokeDasharray = mainCirc.toFixed(2);
+      ringEl.style.strokeDashoffset = (mainCirc * (1 - ratio)).toFixed(2);
+      ringEl.style.stroke = remaining < 0 ? '#ff453a' : 'var(--brand-bright)';
+    }
+    const pctEl = document.getElementById('kcalRingPct');
+    if (pctEl) pctEl.textContent = pct + '%';
 
     const pTarget = eff.protein;
     const cTarget = eff.carbs;
     const fTarget = eff.fat;
     const fibTarget = eff.fiber;
 
-    document.getElementById('proteinVal').innerHTML = `${Math.round(totals.protein)} <span class="macro-cap">/ ${pTarget} g</span>`;
-    document.getElementById('carbsVal').innerHTML = `${Math.round(totals.carbs)} <span class="macro-cap">/ ${cTarget} g</span>`;
-    document.getElementById('fatVal').innerHTML = `${Math.round(totals.fat)} <span class="macro-cap">/ ${fTarget} g</span>`;
+    const pValEl = document.getElementById('proteinVal');
+    const cValEl = document.getElementById('carbsVal');
+    const fValEl = document.getElementById('fatVal');
+    if (pValEl) pValEl.textContent = `${Math.round(totals.protein)}/${pTarget}g`;
+    if (cValEl) cValEl.textContent = `${Math.round(totals.carbs)}/${cTarget}g`;
+    if (fValEl) fValEl.textContent = `${Math.round(totals.fat)}/${fTarget}g`;
 
-    document.getElementById('proteinBar').style.width = Math.min(100, (totals.protein / Math.max(1, pTarget)) * 100) + '%';
-    document.getElementById('carbsBar').style.width = Math.min(100, (totals.carbs / Math.max(1, cTarget)) * 100) + '%';
-    document.getElementById('fatBar').style.width = Math.min(100, (totals.fat / Math.max(1, fTarget)) * 100) + '%';
+    const pLeftEl = document.getElementById('proteinLeftVal');
+    const cLeftEl = document.getElementById('carbsLeftVal');
+    const fLeftEl = document.getElementById('fatLeftVal');
+    if (pLeftEl) pLeftEl.textContent = `${Math.max(0, Math.round(pTarget - totals.protein))}g`;
+    if (cLeftEl) cLeftEl.textContent = `${Math.max(0, Math.round(cTarget - totals.carbs))}g`;
+    if (fLeftEl) fLeftEl.textContent = `${Math.max(0, Math.round(fTarget - totals.fat))}g`;
 
-    document.getElementById('fiberVal').textContent = Math.round(totals.fiber);
-    document.getElementById('fiberTarget').textContent = fibTarget;
-    document.getElementById('sugarVal').textContent = Math.round(totals.sugar);
-    document.getElementById('saltVal').textContent = (Math.round(totals.salt * 10) / 10);
-
-    const macroKcal = totals.protein * 4 + totals.carbs * 4 + totals.fat * 9;
-    const pPct = macroKcal > 0 ? Math.round((totals.protein * 4 / macroKcal) * 100) : 0;
-    const cPct = macroKcal > 0 ? Math.round((totals.carbs * 4 / macroKcal) * 100) : 0;
-    const fPct = macroKcal > 0 ? Math.max(0, 100 - pPct - cPct) : 0;
-    document.getElementById('macroRatioDisplay').textContent = `B ${pPct}% · W ${cPct}% · T ${fPct}%`;
-
-    const ribbon = document.getElementById('heroMacroRibbon');
-    if (ribbon) {
-      if (macroKcal > 0) {
-        ribbon.classList.remove('hidden');
-        document.getElementById('ribbonP').style.width = pPct + '%';
-        document.getElementById('ribbonC').style.width = cPct + '%';
-        document.getElementById('ribbonF').style.width = fPct + '%';
-      } else {
-        ribbon.classList.add('hidden');
+    const miniCircum = 2 * Math.PI * 15;
+    const setMiniRing = (arcId, val, cap) => {
+      const rPct = Math.min(100, Math.max(0, Math.round((val / Math.max(1, cap)) * 100)));
+      const aEl = document.getElementById(arcId);
+      if (aEl) {
+        aEl.style.strokeDasharray = miniCircum.toFixed(2);
+        aEl.style.strokeDashoffset = (miniCircum * (1 - rPct / 100)).toFixed(2);
       }
+    };
+    setMiniRing('pMiniArc', totals.protein, pTarget);
+    setMiniRing('cMiniArc', totals.carbs, cTarget);
+    setMiniRing('fMiniArc', totals.fat, fTarget);
+
+    const weekStrip = document.getElementById('weekDayStrip');
+    if (weekStrip) {
+      const dayNames = ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So'];
+      const baseDt = new Date(state.selectedDate + 'T12:00:00');
+      const items = [];
+      for (let d = -3; d <= 3; d++) {
+        const dt = new Date(baseDt);
+        dt.setDate(dt.getDate() + d);
+        const iso = dt.toISOString().slice(0, 10);
+        const lbl = dayNames[dt.getDay()];
+        const num = dt.getDate();
+        const isSel = iso === state.selectedDate;
+        const isToday = iso === todayIso();
+        items.push(`
+          <button type="button" class="ios-day-pill ${isSel ? 'active' : ''} ${isToday ? 'is-today' : ''}" data-pick-iso="${iso}">
+            <span>${lbl}</span>
+            <strong>${num}</strong>
+          </button>
+        `);
+      }
+      weekStrip.innerHTML = items.join('');
+      weekStrip.querySelectorAll('[data-pick-iso]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedDate = btn.dataset.pickIso;
+          FitStorage.saveUiState({ selectedDate: state.selectedDate });
+          loadDiary();
+        });
+      });
     }
+
+    if (window.FitOverlay?.syncHud) {
+      FitOverlay.syncHud({
+        remaining,
+        remainingLabel: remaining >= 0 ? 'kcal zostało' : 'kcal ponad cel',
+        protein: totals.protein,
+        carbs: totals.carbs,
+        fat: totals.fat,
+        pct
+      });
+    }
+
+    const inspectBreakdown = () => {
+      window.FitOverlay?.openMacroBreakdownOverlay?.({
+        eaten,
+        target: effectiveTarget,
+        protein: totals.protein,
+        pTarget,
+        carbs: totals.carbs,
+        cTarget,
+        fat: totals.fat,
+        fTarget,
+        entries: state.entries,
+        slots: getDiarySlots()
+      });
+    };
+    const arcTrig = document.getElementById('v5ArcTrigger');
+    if (arcTrig) {
+      arcTrig.style.cursor = 'pointer';
+      arcTrig.onclick = inspectBreakdown;
+    }
+    document.querySelectorAll('#legacyHeroWrap .ios-macro-card').forEach((tile) => {
+      tile.style.cursor = 'pointer';
+      tile.onclick = inspectBreakdown;
+    });
 
     const scoreObj = FitPlanner.calculateDayScore({
       eatenKcal: eaten,
@@ -1370,6 +1553,7 @@
     }).join('');
     suppStrip.querySelectorAll('[data-supp-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        window.FitOverlay?.hapticTap?.(6);
         state.checkedSupps = FitStorage.toggleSupplementForDate(state.selectedDate, btn.dataset.suppId);
         renderDiary();
       });
@@ -1385,15 +1569,16 @@
       });
       const slotKcal = Math.round(items.reduce((s, x) => s + Number(x.kcal || 0), 0));
       const slotP = Math.round(items.reduce((s, x) => s + Number(x.protein_g || 0), 0));
+      const isEmpty = items.length === 0;
 
       return `
-        <div class="slot-card">
+        <div class="slot-card ${isEmpty ? 'is-empty' : 'has-items'}">
           <div class="slot-head">
             <div class="slot-title">
-              <span class="ico-badge">${FitIcons.svg(slot.icon, 15)}</span>
+              <span class="ico-badge ${isEmpty ? '' : 'brand'}">${FitIcons.svg(slot.icon, 15)}</span>
               <div>
                 <strong>${escapeHtml(slot.label)}</strong>
-                <div class="muted-xs">${slotKcal} kcal${slotP > 0 ? ` · B ${slotP}g` : ''}</div>
+                <div class="muted-xs">${isEmpty ? 'Pusto · dodaj lub zeskanuj' : `${slotKcal} kcal${slotP > 0 ? ` · B ${slotP}g` : ''}`}</div>
               </div>
             </div>
             <div class="chips-row">
@@ -1406,7 +1591,7 @@
               </button>
             </div>
           </div>
-          ${items.length === 0 ? '<div class="slot-empty">Brak produktów — dotknij Dodaj lub zeskanuj kod</div>' : `
+          ${isEmpty ? '' : `
             <div class="slot-items">
               ${items.map((item) => `
                 <div class="entry-row" data-edit-entry="${item.id}">
@@ -1469,6 +1654,7 @@
         }
       });
     });
+    broadcastSnapshot();
   }
 
   function openSmartRecommendModal() {
@@ -1533,7 +1719,7 @@
             return `
               <div class="step-item" style="justify-content:space-between; align-items:center; cursor:pointer;" data-rec-slug="${escapeHtml(m.slug)}" data-rec-scale="${fitScale}">
                 <div class="ico-inline" style="min-width:0; flex:1;">
-                  ${FitIcons.mealDishIcon(m)}
+                  ${FitIcons.mealDishBadge(m, 19)}
                   <div>
                     <strong>${escapeHtml(m.title)}</strong>
                     <div class="muted-small">${fitScale}x · ${sKcal} kcal · B ${sP}g</div>
@@ -2160,18 +2346,39 @@
     });
 
     if (filtered.length === 0) {
-      grid.innerHTML = '<div class="card"><p class="muted-small">Brak przepisów dla wybranych filtrów.</p></div>';
+      grid.innerHTML = `
+        <div class="card" style="text-align:center; padding:24px 16px;">
+          <p class="muted-small" style="margin-bottom:12px;">Brak przepisów dla wybranych filtrów.</p>
+          <button id="resetMealsFilterFallbackBtn" type="button" class="btn-primary">Resetuj filtry (${all.length})</button>
+        </div>
+      `;
+      document.getElementById('resetMealsFilterFallbackBtn')?.addEventListener('click', () => {
+        state.mealFilter = 'all';
+        state.mealTag = 'all';
+        state.mealSearch = '';
+        FitStorage.saveUiState({ mealFilter: 'all', mealTag: 'all', mealSearch: '' });
+        const si = document.getElementById('mealSearchInput');
+        if (si) si.value = '';
+        document.querySelectorAll('[data-meal-cat]').forEach((x) => x.classList.toggle('active', x.dataset.mealCat === 'all'));
+        document.querySelectorAll('[data-meal-tag]').forEach((x) => x.classList.toggle('active', x.dataset.mealTag === 'all'));
+        renderMeals();
+      });
+      broadcastSnapshot();
       return;
     }
 
     const catLabels = { breakfast: 'Śniadanie', lunch: 'Obiad', dinner: 'Kolacja', snack: 'Przekąska', shake: 'Koktajl' };
     grid.innerHTML = filtered.map((m) => {
       const isFav = state.favorites.includes(m.slug);
+      const mTotalK = Math.max(1, m.protein * 4 + m.carbs * 4 + m.fat * 9);
+      const mpPct = Math.round(((m.protein * 4) / mTotalK) * 100);
+      const mcPct = Math.round(((m.carbs * 4) / mTotalK) * 100);
+      const mfPct = Math.max(0, 100 - mpPct - mcPct);
       return `
-        <article class="card meal-card" data-meal-slug="${escapeHtml(m.slug)}">
+        <article class="card meal-card cat-${escapeHtml(m.category)}" data-meal-slug="${escapeHtml(m.slug)}">
           <div class="meal-card-top">
             <div class="meal-title-wrap">
-              ${FitIcons.mealDishIcon(m)}
+              ${FitIcons.mealDishBadge(m, 20)}
               <div>
                 <h3 class="meal-title">${escapeHtml(m.title)}</h3>
                 <div class="meal-sub">${escapeHtml(catLabels[m.category] || 'Danie')} · ${m.prepMinutes || 15} min · ${escapeHtml(m.difficulty || 'Łatwy')}</div>
@@ -2187,6 +2394,11 @@
             <span class="badge macro-c">W ${m.carbs}g</span>
             <span class="badge macro-f">T ${m.fat}g</span>
             ${m.fiber ? `<span class="badge">Bł ${m.fiber}g</span>` : ''}
+          </div>
+          <div class="macro-ribbon" style="height:4px; margin-top:10px;">
+            <div class="ribbon-seg protein" style="width:${mpPct}%;"></div>
+            <div class="ribbon-seg carbs" style="width:${mcPct}%;"></div>
+            <div class="ribbon-seg fat" style="width:${mfPct}%;"></div>
           </div>
           <div class="meal-tags-row">
             ${(m.tags || []).slice(0, 3).map((t) => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('')}
@@ -2211,6 +2423,7 @@
         renderMeals();
       });
     });
+    broadcastSnapshot();
   }
 
   function openMealDetailModal(meal, initialScale = 1) {
@@ -2224,8 +2437,8 @@
     const formatMMSS = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
     openModal(`
-      <div class="modal-meal-hero">
-        ${FitIcons.mealDishIcon(meal)}
+      <div class="modal-meal-hero cat-${escapeHtml(meal.category)}">
+        ${FitIcons.mealDishBadge(meal, 22)}
         <div style="flex:1; min-width:0;">
           <h2>${escapeHtml(meal.title)}</h2>
           <p class="muted-small">Czas: ${meal.prepMinutes || 15} min · ${escapeHtml(meal.difficulty || 'Łatwy')}</p>
@@ -2332,10 +2545,12 @@
       const disp = document.getElementById('timerDisplay');
       if (state.timerRunning) {
         stopKitchenTimer();
+        window.FitOverlay?.stopFloatingTimer?.();
         btn.textContent = 'Start';
       } else {
         state.timerRunning = true;
         btn.textContent = 'Pauza';
+        window.FitOverlay?.startFloatingTimer?.(state.timerSecondsLeft, 'Gotowanie');
         state.timerInterval = setInterval(() => {
           state.timerSecondsLeft--;
           disp.textContent = formatMMSS(Math.max(0, state.timerSecondsLeft));
@@ -2936,7 +3151,13 @@
     });
 
     document.querySelectorAll('.nav-item').forEach((btn) => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      btn.addEventListener('click', () => {
+        if (state.activeTab === btn.dataset.tab) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          switchTab(btn.dataset.tab);
+        }
+      });
     });
 
     document.getElementById('accountBtn').addEventListener('click', openAccountModal);
@@ -2964,6 +3185,7 @@
       }
     });
 
+    document.getElementById('quickAddHeroBtn')?.addEventListener('click', () => openAddFoodModal('lunch'));
     document.getElementById('quickScanFromDiary').addEventListener('click', () => switchTab('scanner'));
     document.getElementById('quickWizardBtn').addEventListener('click', openQuickWizardModal);
     document.getElementById('autoPlanFromDiary').addEventListener('click', () => openAutoPlanModal(false));
@@ -3367,15 +3589,184 @@
       diet_style: qpDraft.dietStyle ?? (state.profile.diet_style || 'balanced')
     }));
     await loadDiary();
-    renderMeals();
-    FitWorkouts.initTrainingTab({ openModal, closeModal, showToast });
+    try {
+      renderMeals();
+    } catch {
+    }
+    try {
+      FitWorkouts.initTrainingTab({ openModal, closeModal, showToast });
+    } catch {
+    }
+
+    window.__FIT_BRIDGE__ = {
+      switchTab,
+      openAddFoodModal,
+      openAutoPlanModal,
+      openMealDetailModal,
+      openCustomMealModal,
+      openPortionPicker: openPortionPickerForFood,
+      openQuickWizard: openQuickWizardModal,
+      copyYesterday: async () => {
+        const yesterday = shiftDate(state.selectedDate, -1);
+        const count = await FitAPI.copyDay(yesterday, state.selectedDate);
+        if (count > 0) {
+          await loadDiary();
+          showToast(`Skopiowano ${count} pozycji z poprzedniego dnia!`);
+        } else {
+          showToast('Poprzedni dzień nie ma żadnych wpisów.');
+        }
+      },
+      quickWater: async (ml) => {
+        state.waterMl = await FitAPI.addWater(state.selectedDate, ml);
+        renderWater();
+        renderDiary();
+        showToast(ml > 0 ? `+${ml} ml wody` : `${ml} ml wody`);
+      },
+      toggleFavorite: (slug) => {
+        FitStorage.toggleFavoriteMeal(slug);
+        state.favorites = FitStorage.getFavoriteMeals();
+        renderMeals();
+      },
+      quickAddMealToday: async (meal) => {
+        if (!meal) return;
+        const slot = meal.category === 'breakfast' ? 'breakfast' : meal.category === 'lunch' ? 'lunch' : meal.category === 'dinner' ? 'dinner' : 'snack';
+        await FitAPI.addDiaryEntry({
+          entry_date: state.selectedDate,
+          meal_slot: slot,
+          name: meal.title,
+          brand: 'Księga Posiłków FitBestia',
+          grams: 350,
+          kcal: Math.round(meal.kcal || 0),
+          protein_g: Math.round(meal.protein || 0),
+          carbs_g: Math.round(meal.carbs || 0),
+          sugar_g: Math.round((meal.carbs || 0) * 0.14),
+          fat_g: Math.round(meal.fat || 0),
+          fiber_g: Math.round(meal.fiber || 5),
+          salt_g: 0.8
+        });
+        await loadDiary();
+        showToast(`Dodano "${meal.title}" do dziennika!`);
+      },
+      updateMealFilters: (patch) => {
+        if (!patch) return;
+        if (patch.mealFilter !== undefined) {
+          state.mealFilter = patch.mealFilter;
+          FitStorage.saveUiState({ mealFilter: patch.mealFilter });
+          document.querySelectorAll('[data-meal-cat]').forEach((x) => x.classList.toggle('active', x.dataset.mealCat === state.mealFilter));
+        }
+        if (patch.mealTag !== undefined) {
+          state.mealTag = patch.mealTag;
+          FitStorage.saveUiState({ mealTag: patch.mealTag });
+          document.querySelectorAll('[data-meal-tag]').forEach((x) => x.classList.toggle('active', x.dataset.mealTag === state.mealTag));
+        }
+        if (patch.mealSearch !== undefined) {
+          state.mealSearch = patch.mealSearch;
+          FitStorage.saveUiState({ mealSearch: patch.mealSearch });
+          const si = document.getElementById('mealSearchInput');
+          if (si && si.value !== state.mealSearch) si.value = state.mealSearch;
+        }
+        renderMeals();
+      },
+      openMealPrep: () => {
+        window.FitMealPrep?.openMealPrepModal?.({
+          allMeals: getAllMeals(),
+          selectedDate: state.selectedDate,
+          openModal,
+          closeModal,
+          showToast,
+          onDiaryUpdated: loadDiary,
+          onShopUpdated: updateShoppingBadge
+        });
+      },
+      showToast,
+      openShopping: openShoppingModal,
+      openAccount: openAccountModal
+    };
+
+    if (window.FitOverlay?.init) {
+      FitOverlay.init({
+        openModal,
+        closeModal,
+        showToast,
+        switchTab,
+        openAddFoodModal,
+        openPortionPicker: openPortionPickerForFood,
+        openAutoPlanModal,
+        openMealDetailModal,
+        openMealPrep: window.__FIT_BRIDGE__.openMealPrep,
+        quickWater: window.__FIT_BRIDGE__.quickWater
+      });
+    }
     if (initialUi.mealsSubTab) openMealsSubTab(initialUi.mealsSubTab);
     if (initialUi.activeTab && ['diary', 'training', 'scanner', 'meals', 'calculator', 'progress'].includes(initialUi.activeTab)) {
       switchTab(initialUi.activeTab);
     }
 
-    if (!FitStorage.isOnboarded()) {
-      openQuickWizardModal();
+    broadcastSnapshot();
+    window.addEventListener('fitbestia:refresh-diary', () => {
+      loadDiary();
+    });
+    window.FitTsxLoader?.mountTsxApp?.().then(() => {
+      broadcastSnapshot();
+    });
+
+    if (!initialUi.seenWelcomeBetaV2) {
+      openWelcomeSplash(true);
+    } else {
+      playBootSting();
+      if (!FitStorage.isOnboarded()) {
+        openQuickWizardModal();
+      }
+    }
+  }
+
+  function playBootSting() {
+    const sting = document.getElementById('fbBootSting');
+    if (!sting) return;
+    sting.classList.remove('hidden', 'closing');
+    setTimeout(() => {
+      sting.classList.add('closing');
+      setTimeout(() => {
+        sting.classList.add('hidden');
+        sting.classList.remove('closing');
+      }, 360);
+    }, 920);
+  }
+
+  function openWelcomeSplash(triggerOnboardingAfter = false) {
+    const splash = document.getElementById('fbWelcomeSplash');
+    if (!splash) return;
+    FitIcons.injectStaticIcons();
+    splash.classList.remove('hidden', 'closing', 'animate-in');
+    void splash.offsetWidth;
+    splash.classList.add('animate-in');
+
+    const closeSplash = () => {
+      FitStorage.saveUiState({ seenWelcomeBetaV1: true, seenWelcomeBetaV2: true });
+      splash.classList.add('closing');
+      setTimeout(() => {
+        splash.classList.add('hidden');
+        splash.classList.remove('closing', 'animate-in');
+      }, 340);
+    };
+
+    const enterBtn = document.getElementById('welcomeEnterBtn');
+    const tourBtn = document.getElementById('welcomeTourBtn');
+    if (enterBtn) {
+      enterBtn.onclick = () => {
+        window.FitOverlay?.hapticTap?.(8);
+        closeSplash();
+        if (triggerOnboardingAfter && !FitStorage.isOnboarded()) {
+          setTimeout(() => openQuickWizardModal(), 360);
+        }
+      };
+    }
+    if (tourBtn) {
+      tourBtn.onclick = () => {
+        window.FitOverlay?.hapticTap?.(6);
+        closeSplash();
+        setTimeout(() => window.FitOverlay?.openTourOverlay?.(), 340);
+      };
     }
   }
 

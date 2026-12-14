@@ -60,7 +60,9 @@ window.FitIcons = (function () {
     shield: '<path d="M12 2l8 4v6c0 5.2-3.4 9.7-8 11-4.6-1.3-8-5.8-8-11V6l8-4z"/><polyline points="9 12 11 14 15 10"/>',
     list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
     info: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
-    plate: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="2"/>'
+    plate: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="2"/>',
+    palette: '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
+    command: '<path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/>'
   };
 
   const DISH_SVGS = {
@@ -113,6 +115,12 @@ window.FitIcons = (function () {
     return 'rice';
   }
 
+  function mealDishBadge(meal, size = 20) {
+    const key = mealDishIcon(meal);
+    const cat = meal?.category || 'lunch';
+    return `<span class="dish-badge cat-${cat}">${dishSvg(key, size)}</span>`;
+  }
+
   function mealCategoryIcon(cat) {
     const map = {
       breakfast: 'sun',
@@ -153,5 +161,5 @@ window.FitIcons = (function () {
     });
   }
 
-  return { svg, dishSvg, mealDishIcon, mealCategoryIcon, workoutIcon, injectStaticIcons };
+  return { svg, dishSvg, mealDishIcon, mealDishBadge, mealCategoryIcon, workoutIcon, injectStaticIcons };
 })();

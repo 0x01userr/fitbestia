@@ -1,4 +1,4 @@
-﻿window.FitScanner = (function () {
+window.FitScanner = (function () {
   let html5Qr = null;
   let scanning = false;
   let onDecodedMealCallback = null;

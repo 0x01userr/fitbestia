@@ -1,4 +1,4 @@
-﻿window.FitAPI = (function () {
+window.FitAPI = (function () {
   let phpAvailable = false;
   let dbConnected = false;
 

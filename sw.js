@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fitbestia-v23';
+const CACHE_NAME = 'fitbestia-v31';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -30,7 +30,22 @@ const STATIC_ASSETS = [
   './assets/js/workouts.js',
   './assets/js/scanner.js',
   './assets/js/charts.js',
+  './assets/js/overlay.js',
+  './assets/js/tsx-loader.js',
   './assets/js/app.js',
+  './assets/tsx/types.ts',
+  './assets/tsx/themes.ts',
+  './assets/tsx/eventBus.ts',
+  './assets/tsx/HeroTelemetry.tsx',
+  './assets/tsx/StickyHud.tsx',
+  './assets/tsx/BottomDock.tsx',
+  './assets/tsx/MealBookPro.tsx',
+  './assets/tsx/SpotlightModal.tsx',
+  './assets/tsx/ThemeStudioModal.tsx',
+  './assets/tsx/MacroBreakdownModal.tsx',
+  './assets/tsx/QuickPulseSheet.tsx',
+  './assets/tsx/RestTimerPill.tsx',
+  './assets/tsx/AppOverlayRoot.tsx',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/apple-touch-icon.png'
@@ -59,11 +74,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.origin === self.location.origin) {
+  const isTrustedCdn = url.hostname === 'cdn.jsdelivr.net' || url.hostname === 'unpkg.com' || url.hostname === 'cdnjs.cloudflare.com';
+  if (url.origin === self.location.origin || isTrustedCdn) {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
-          if (response && response.status === 200) {
+          if (response && (response.status === 200 || response.type === 'opaque')) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           }

@@ -43,22 +43,22 @@ window.FitCharts = (function () {
       <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:166px; overflow:visible;">
         <defs>
           <linearGradient id="fbWeightGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#ff2e42" stop-opacity="0.32"/>
-            <stop offset="100%" stop-color="#ff2e42" stop-opacity="0.0"/>
+            <stop offset="0%" style="stop-color:var(--brand-bright,#ff3b4e)" stop-opacity="0.34"/>
+            <stop offset="100%" style="stop-color:var(--brand-bright,#ff3b4e)" stop-opacity="0.0"/>
           </linearGradient>
         </defs>
         <line x1="${padX}" y1="${padY}" x2="${w - padX}" y2="${padY}" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
         <line x1="${padX}" y1="${h / 2}" x2="${w - padX}" y2="${h / 2}" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
         <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
         ${targetY !== null ? `
-          <line x1="${padX}" y1="${targetY.toFixed(1)}" x2="${w - padX}" y2="${targetY.toFixed(1)}" stroke="rgba(34,197,94,0.45)" stroke-dasharray="4 4" stroke-width="1.4"/>
+          <line x1="${padX}" y1="${targetY.toFixed(1)}" x2="${w - padX}" y2="${targetY.toFixed(1)}" stroke="rgba(52,211,153,0.48)" stroke-dasharray="4 4" stroke-width="1.4"/>
           <text x="${w - padX}" y="${(targetY - 5).toFixed(1)}" text-anchor="end" fill="#4ade80" font-size="10" font-weight="700">Cel ${targetWeight} kg</text>
         ` : ''}
         ${areaPath ? `<path d="${areaPath}" fill="url(#fbWeightGrad)"/>` : ''}
-        ${points.length > 1 ? `<polyline fill="none" stroke="#ff2e42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}"/>` : ''}
+        ${points.length > 1 ? `<polyline fill="none" style="stroke:var(--brand-bright,#ff3b4e)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}"/>` : ''}
         ${points.length > 2 ? `<polyline fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round" points="${avgPoints}"/>` : ''}
         ${points.map((p, i) => `
-          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="#0b0d13" stroke="#ff2e42" stroke-width="2.2"><title>${p.date}: ${p.val} kg (śr. ${p.avg} kg)</title></circle>
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#0d0f14" style="stroke:var(--brand-bright,#ff3b4e)" stroke-width="2.2"><title>${p.date}: ${p.val} kg (śr. ${p.avg} kg)</title></circle>
           ${(i === 0 || i === points.length - 1 || points.length <= 6) ? `
             <text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" fill="#f6f8fc" font-size="10" font-weight="700">${p.val.toFixed(1)}</text>
             <text x="${p.x.toFixed(1)}" y="${h - 4}" text-anchor="middle" fill="#8490a7" font-size="9">${p.date}</text>
@@ -144,8 +144,8 @@ window.FitCharts = (function () {
       <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:160px;">
         <defs>
           <linearGradient id="fbBarOk" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#ff3b4e"/>
-            <stop offset="100%" stop-color="#a80f1d" stop-opacity="0.75"/>
+            <stop offset="0%" style="stop-color:var(--brand-bright,#ff3b4e)"/>
+            <stop offset="100%" style="stop-color:var(--brand,#e1192b)" stop-opacity="0.72"/>
           </linearGradient>
           <linearGradient id="fbBarOver" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#fb7185"/>
@@ -269,18 +269,18 @@ window.FitCharts = (function () {
       <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:154px; overflow:visible;">
         <defs>
           <linearGradient id="fbPrGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#ff3b4e" stop-opacity="0.32"/>
-            <stop offset="100%" stop-color="#ff3b4e" stop-opacity="0.0"/>
+            <stop offset="0%" style="stop-color:var(--brand-bright,#ff3b4e)" stop-opacity="0.34"/>
+            <stop offset="100%" style="stop-color:var(--brand-bright,#ff3b4e)" stop-opacity="0.0"/>
           </linearGradient>
         </defs>
         <line x1="${padX}" y1="${padY}" x2="${w - padX}" y2="${padY}" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
         <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
-        <line x1="${padX}" y1="${peakY.toFixed(1)}" x2="${w - padX}" y2="${peakY.toFixed(1)}" stroke="rgba(255,59,78,0.4)" stroke-dasharray="4 4" stroke-width="1.2"/>
-        <text x="${w - padX}" y="${(peakY - 5).toFixed(1)}" text-anchor="end" fill="#ff3b4e" font-size="10" font-weight="700">PR ${peak} kg</text>
+        <line x1="${padX}" y1="${peakY.toFixed(1)}" x2="${w - padX}" y2="${peakY.toFixed(1)}" style="stroke:var(--brand-bright,#ff3b4e)" stroke-opacity="0.45" stroke-dasharray="4 4" stroke-width="1.2"/>
+        <text x="${w - padX}" y="${(peakY - 5).toFixed(1)}" text-anchor="end" style="fill:var(--brand-bright,#ff3b4e)" font-size="10" font-weight="700">PR ${peak} kg</text>
         ${areaPath ? `<path d="${areaPath}" fill="url(#fbPrGrad)"/>` : ''}
-        ${points.length > 1 ? `<polyline fill="none" stroke="#ff3b4e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}"/>` : ''}
+        ${points.length > 1 ? `<polyline fill="none" style="stroke:var(--brand-bright,#ff3b4e)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}"/>` : ''}
         ${points.map((p, i) => `
-          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#141418" stroke="#ff3b4e" stroke-width="2.3"/>
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#11141b" style="stroke:var(--brand-bright,#ff3b4e)" stroke-width="2.3"/>
           ${(i === 0 || i === points.length - 1 || points.length <= 6) ? `
             <text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" fill="#fafafa" font-size="10" font-weight="700">${p.val}</text>
             <text x="${p.x.toFixed(1)}" y="${h - 4}" text-anchor="middle" fill="#8e8e93" font-size="9">${p.date}</text>

@@ -253,6 +253,21 @@ window.FitStorage = (function () {
       writeJson(KEYS.WORKOUT_PROGRAMS, state);
       return state;
     },
+    getActiveWorkoutSession() {
+      const prog = this.getWorkoutProgramsState();
+      return prog.activeSession || null;
+    },
+    saveActiveWorkoutSession(session) {
+      const prog = this.getWorkoutProgramsState();
+      prog.activeSession = session;
+      writeJson(KEYS.WORKOUT_PROGRAMS, prog);
+      return session;
+    },
+    clearActiveWorkoutSession() {
+      const prog = this.getWorkoutProgramsState();
+      delete prog.activeSession;
+      writeJson(KEYS.WORKOUT_PROGRAMS, prog);
+    },
     getCheckinByDate(date) {
       const all = readJson(KEYS.CHECKINS, {});
       return all[date] || null;

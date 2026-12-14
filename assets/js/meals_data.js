@@ -1,6 +1,10 @@
-﻿window.FitMealsData = {
+window.FitMealsData = {
   get BUILTIN_FOODS() {
     return (window.FitFoodsDB && window.FitFoodsDB.BUILTIN_FOODS) || [];
+  },
+
+  get BUILTIN_MEALS() {
+    return this.READY_MEALS || [];
   },
 
   READY_MEALS: [
