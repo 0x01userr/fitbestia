@@ -90,6 +90,7 @@
         <div class="card hero-cockpit">
           <div class="hero-main-row">
             <div class="hero-main-copy">
+              <div id="coachDayCyclePill" class="cycle-pill hidden"></div>
               <div class="hero-big-num">
                 <span id="kcalRemaining" class="ring-value">2228</span>
                 <span id="kcalRemainingLabel" class="ring-sub">kcal zostało</span>
@@ -151,10 +152,10 @@
             <span id="macroRatioDisplay" class="macro-ratio-tag">B 0% · W 0% · T 0%</span>
           </div>
 
-          <div id="heroMacroRibbon" class="hidden">
-            <div id="ribbonP"></div>
-            <div id="ribbonC"></div>
-            <div id="ribbonF"></div>
+          <div id="heroMacroRibbon" class="macro-ribbon hidden">
+            <div id="ribbonP" class="ribbon-seg protein"></div>
+            <div id="ribbonC" class="ribbon-seg carbs"></div>
+            <div id="ribbonF" class="ribbon-seg fat"></div>
           </div>
         </div>
 
@@ -253,25 +254,32 @@
               <span data-icon="utensils" data-icon-size="14" class="muted-small"></span>
               <span>Dzisiejsze posiłki</span>
             </h3>
-            <button id="quickAddFoodBtn" class="ghost-link-btn" type="button">
-              <span data-icon="plus" data-icon-size="13"></span>
-              <span>Dodaj produkt</span>
-            </button>
+            <div class="chips-row">
+              <button id="clearDiaryDayBtn" class="ghost-link-btn" style="color:#fb7185;" type="button">Wyczyść</button>
+              <button id="quickAddFoodBtn" class="ghost-link-btn" type="button">
+                <span data-icon="plus" data-icon-size="13"></span>
+                <span>Dodaj produkt</span>
+              </button>
+            </div>
           </div>
         </div>
 
         <div id="mealSlotsContainer" class="slots-list"></div>
       </section>
 
-      <section id="tab-training" class="tab-view" aria-label="Max PR i Atlas ćwiczeń 1:1">
-        <div class="segmented-bar">
+      <section id="tab-training" class="tab-view" aria-label="Max PR, Plany Siłowe i Atlas ćwiczeń 1:1">
+        <div class="segmented-bar three-col-seg">
           <button id="trainingSubTabPr" class="seg-btn active" type="button">
-            <span data-icon="trend" data-icon-size="15"></span>
-            <span>Max PR & Progres</span>
+            <span data-icon="trend" data-icon-size="14"></span>
+            <span>Max PR</span>
+          </button>
+          <button id="trainingSubTabPlan" class="seg-btn" type="button">
+            <span data-icon="calendar" data-icon-size="14"></span>
+            <span>Plan Siłowy</span>
           </button>
           <button id="trainingSubTabAtlas" class="seg-btn" type="button">
-            <span data-icon="dumbbell" data-icon-size="15"></span>
-            <span>Atlas 1:1 (Manekin)</span>
+            <span data-icon="dumbbell" data-icon-size="14"></span>
+            <span>Atlas 1:1</span>
           </button>
         </div>
 
@@ -286,9 +294,16 @@
                   <strong id="prHeroVal" class="pr-hero-val">—</strong>
                   <span id="prHeroDelta" class="pr-hero-delta"></span>
                 </div>
+                <div id="prStrengthLevel" class="hidden" style="margin-top:4px;"></div>
                 <div id="prHeroMeta" class="muted-small">Wybierz ćwiczenie i zapisz serię</div>
               </div>
-              <select id="prExerciseSelect" class="compact-select pr-lift-select" aria-label="Wybierz ćwiczenie"></select>
+              <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+                <select id="prExerciseSelect" class="compact-select pr-lift-select" aria-label="Wybierz ćwiczenie"></select>
+                <button id="openPlateCalcBtn" class="mini-btn" type="button">
+                  <span data-icon="plate" data-icon-size="13"></span>
+                  <span>Talerze</span>
+                </button>
+              </div>
             </div>
 
             <div id="prCustomLiftWrap" class="hidden" style="margin-top:10px;">
@@ -319,6 +334,31 @@
               <span class="muted-xs">Ostatnie zapisy</span>
             </div>
             <div id="prHistoryList" class="recipe-steps" style="margin-top:10px;"></div>
+          </div>
+        </div>
+
+        <div id="trainingPlanPane" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2>
+                  <span data-icon="dumbbell" data-icon-size="18" class="accent-brand"></span>
+                  <span>Plany Siłowe & Objętość</span>
+                </h2>
+                <p class="muted-small">Loguj serie robocze z podpowiedzią progresywnego przeładowania.</p>
+              </div>
+            </div>
+            <div id="programSplitPills" class="pills-scroll" style="margin-top:10px;"></div>
+            <div id="programDayPills" class="pills-scroll" style="margin-top:8px;"></div>
+            <div id="programDayHeader" style="margin-top:10px;"></div>
+          </div>
+          <div id="programExercisesList" class="slots-list"></div>
+          <div class="card">
+            <div class="section-head">
+              <h3>Tygodniowa objętość (serie / partia)</h3>
+              <span class="muted-xs">Cel hipertrofii: 10–20 serii</span>
+            </div>
+            <div id="weeklyVolumeBars" class="vol-bars-grid" style="margin-top:10px;"></div>
           </div>
         </div>
 
@@ -409,12 +449,18 @@
 
           <div id="scannerNotice" class="notice-box hidden"></div>
 
-          <div class="divider-text">lub wyszukaj po numerze kodu</div>
+          <div class="divider-text">lub wpisz kod / nazwę produktu</div>
 
           <form id="manualBarcodeForm" class="inline-form">
             <input id="manualBarcodeInput" type="text" inputmode="numeric" placeholder="Wpisz kod kreskowy np. 5900512320114" required>
             <button class="btn-primary" type="submit">Szukaj</button>
           </form>
+
+          <div class="search-wrap" style="margin-top:10px;">
+            <span class="search-icon" data-icon="search" data-icon-size="15"></span>
+            <input id="scanNameSearchInput" type="search" placeholder="Szukaj po nazwie (np. skyr, kurczak, łosoś, płatki)...">
+          </div>
+          <div id="scanQuickDbResults" class="quick-food-list hidden" style="margin-top:8px;"></div>
 
           <div class="sample-codes">
             <span class="muted-small">Szybki test bazy:</span>
@@ -437,10 +483,13 @@
               <span data-icon="clock" data-icon-size="15" class="accent-brand"></span>
               <span>Historia skanowania</span>
             </h3>
-            <button id="openRawCookedBtn" class="mini-btn" type="button">
-              <span data-icon="refresh" data-icon-size="13"></span>
-              <span>Surowy / Ugotowany</span>
-            </button>
+            <div class="chips-row">
+              <button id="clearScanHistoryBtn" class="mini-btn" type="button">Wyczyść</button>
+              <button id="openRawCookedBtn" class="mini-btn" type="button">
+                <span data-icon="refresh" data-icon-size="13"></span>
+                <span>Surowy / Ugotowany</span>
+              </button>
+            </div>
           </div>
           <div id="scanHistoryList" class="recipe-steps" style="margin-top:8px;"></div>
         </div>
@@ -450,7 +499,7 @@
         <div class="segmented-bar">
           <button id="mealsSubTabRecipes" class="seg-btn active" type="button">
             <span data-icon="utensils" data-icon-size="15"></span>
-            <span>Przepisy (36+)</span>
+            <span id="mealsRecipeCountLabel">Przepisy (160+)</span>
           </button>
           <button id="mealsSubTabWeekPlan" class="seg-btn" type="button">
             <span data-icon="calendar" data-icon-size="15"></span>
@@ -465,6 +514,10 @@
               <p class="muted-small">Makro, skalowanie porcji, timer i instrukcje krok po kroku.</p>
             </div>
             <div class="meals-toolbar-btns">
+              <button id="openMealPrepBtn" class="mini-btn" type="button">
+                <span data-icon="layers" data-icon-size="14"></span>
+                <span>Prep</span>
+              </button>
               <button id="autoPlanMealsBtn" class="mini-btn" type="button">
                 <span data-icon="target" data-icon-size="14"></span>
                 <span>Dobierz</span>
@@ -502,6 +555,7 @@
             <button class="tag-chip" data-meal-tag="cut" type="button">Redukcja (&le;460 kcal)</button>
             <button class="tag-chip" data-meal-tag="bulk" type="button">Masa (580+ kcal)</button>
             <button class="tag-chip" data-meal-tag="prep" type="button">Meal Prep</button>
+            <button class="tag-chip" data-meal-tag="vege" type="button">Wegetariańskie</button>
           </div>
 
           <div id="mealsGrid" class="meals-grid"></div>
@@ -590,7 +644,7 @@
               </button>
             </div>
 
-            <div class="form-row two-col">
+            <div class="form-row three-col">
               <label class="field">
                 <span>Aktywność w tygodniu</span>
                 <select id="qpActivity">
@@ -603,8 +657,19 @@
               <label class="field">
                 <span>Liczba posiłków</span>
                 <select id="qpMealsCount">
+                  <option value="3">3 posiłki / dzień</option>
                   <option value="4" selected>4 posiłki / dzień</option>
                   <option value="5">5 posiłków / dzień</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Styl diety</span>
+                <select id="qpDietStyle">
+                  <option value="balanced" selected>Zbilansowana</option>
+                  <option value="high_protein">Wysokobiałkowa</option>
+                  <option value="athlete_carb">Pod trening siłowy</option>
+                  <option value="low_carb">Low-Carb</option>
+                  <option value="keto">Keto</option>
                 </select>
               </label>
             </div>
@@ -698,6 +763,31 @@
               </label>
             </div>
 
+            <div class="form-row three-col">
+              <label class="field">
+                <span>Styl diety</span>
+                <select id="calcDietStyle">
+                  <option value="balanced" selected>Zbilansowana</option>
+                  <option value="high_protein">Wysokobiałkowa</option>
+                  <option value="athlete_carb">Atletyczna</option>
+                  <option value="low_carb">Low-Carb</option>
+                  <option value="keto">Ketogeniczna</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Posiłki / dzień</span>
+                <select id="calcMealsPerDay">
+                  <option value="3">3 posiłki</option>
+                  <option value="4" selected>4 posiłki</option>
+                  <option value="5">5 posiłków</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>%BF (opcja Katch)</span>
+                <input id="calcBodyFatPct" type="number" min="5" max="55" step="0.5" placeholder="np. 15">
+              </label>
+            </div>
+
             <div id="calcPreviewBox" class="calc-preview"></div>
 
             <button class="btn-primary full" type="submit">Zapisz zaawansowane ustawienia</button>
@@ -749,6 +839,9 @@
           </button>
         </div>
 
+        <div id="coachProgressBanner" class="card"></div>
+        <div id="bodyMetricsCards"></div>
+
         <div class="card">
           <div class="section-head">
             <h2>
@@ -795,13 +888,23 @@
           </form>
           <div id="weightStatsRow" class="weight-stats-row"></div>
           <div id="weightChartContainer" class="chart-box"></div>
+          <div id="weightHistoryList" class="chips-row" style="margin-top:8px;"></div>
         </div>
 
         <div class="card">
-          <h2>
-            <span data-icon="ruler" data-icon-size="17" class="accent-brand"></span>
-            <span>Obwody ciała (cm)</span>
-          </h2>
+          <div class="section-head">
+            <h2>
+              <span data-icon="ruler" data-icon-size="17" class="accent-brand"></span>
+              <span>Obwody ciała (cm)</span>
+            </h2>
+            <select id="measurementsMetricSelect" class="compact-select" aria-label="Wykres obwodu">
+              <option value="waist" selected>Pas / Talia</option>
+              <option value="chest">Klatka</option>
+              <option value="arm">Biceps</option>
+              <option value="thigh">Udo</option>
+              <option value="hips">Biodra</option>
+            </select>
+          </div>
           <form id="measurementsForm" class="calc-form">
             <div class="form-row three-col">
               <label class="field"><span>Pas / Talia</span><input id="mWaist" type="number" step="0.5" placeholder="82"></label>
@@ -815,6 +918,7 @@
             <button class="btn-secondary full" type="submit">Zapisz dzisiejsze obwody</button>
           </form>
           <div id="measurementsSummary" class="recipe-steps" style="margin-top:10px;"></div>
+          <div id="measurementsChartContainer" class="chart-box" style="margin-top:8px;"></div>
         </div>
 
         <div class="card">
@@ -916,7 +1020,10 @@
     <script src="assets/js/icons.js"></script>
   <script src="assets/js/storage.js"></script>
   <script src="assets/js/api.js"></script>
+  <script src="assets/js/foods_db.js"></script>
+  <script src="assets/js/coach.js"></script>
   <script src="assets/js/meals_data.js"></script>
+  <script src="assets/js/prep.js"></script>
   <script src="assets/js/calculator.js"></script>
   <script src="assets/js/planner.js"></script>
   <script src="assets/js/atlas.js"></script>

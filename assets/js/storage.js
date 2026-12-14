@@ -10,6 +10,7 @@ window.FitStorage = (function () {
     STRENGTH_LOGS: 'fb_strength_v1',
     STRENGTH_HISTORY: 'fb_strength_history_v1',
     PERSONAL_RECORDS: 'fb_prs_v1',
+    WORKOUT_PROGRAMS: 'fb_workout_programs_v1',
     CHECKINS: 'fb_checkins_v1',
     COMBOS: 'fb_combos_v1',
     STEPS: 'fb_steps_v1',
@@ -17,6 +18,7 @@ window.FitStorage = (function () {
     SUPP_LIST: 'fb_supp_list_v1',
     MEASUREMENTS: 'fb_measurements_v1',
     WEEKLY_PLAN: 'fb_weekly_plan_v1',
+    AUTO_PLAN_CONFIG: 'fb_auto_plan_cfg_v1',
     SCAN_HISTORY: 'fb_scan_history_v1',
     CUSTOM_MEALS: 'fb_custom_meals_v1',
     CUSTOM_FOODS: 'fb_custom_foods_v1',
@@ -36,6 +38,8 @@ window.FitStorage = (function () {
     activity_level: 1.55,
     goal_type: 'cut',
     weekly_rate_kg: 0.5,
+    diet_style: 'balanced',
+    body_fat_pct: null,
     protein_per_kg: 2.0,
     fat_percent: 28,
     meals_per_day: 4,
@@ -128,6 +132,12 @@ window.FitStorage = (function () {
     getAllDiary() {
       return readJson(KEYS.DIARY, {});
     },
+    updateDiaryEntry(date, id, updater) {
+      const list = this.getDiaryByDate(date);
+      const next = list.map((item) => (String(item.id) === String(id) ? updater(item) : item));
+      this.saveDiaryByDate(date, next);
+      return next;
+    },
     getWaterByDate(date) {
       const all = readJson(KEYS.WATER, {});
       return Number(all[date] || 0);
@@ -201,7 +211,7 @@ window.FitStorage = (function () {
       };
       history.push(rec);
       history.sort((a, b) => a.date.localeCompare(b.date));
-      writeJson(KEYS.STRENGTH_HISTORY, history.slice(-500));
+      writeJson(KEYS.STRENGTH_HISTORY, history.slice(-600));
 
       const prs = readJson(KEYS.PERSONAL_RECORDS, {});
       const prev = prs[exercise];
@@ -236,9 +246,19 @@ window.FitStorage = (function () {
       }
       return next;
     },
+    getWorkoutProgramsState() {
+      return readJson(KEYS.WORKOUT_PROGRAMS, { activeSplit: 'ppl', dayIndex: 0, logs: [] });
+    },
+    saveWorkoutProgramsState(state) {
+      writeJson(KEYS.WORKOUT_PROGRAMS, state);
+      return state;
+    },
     getCheckinByDate(date) {
       const all = readJson(KEYS.CHECKINS, {});
       return all[date] || null;
+    },
+    getAllCheckins() {
+      return readJson(KEYS.CHECKINS, {});
     },
     saveCheckinByDate(date, checkin) {
       const all = readJson(KEYS.CHECKINS, {});
@@ -301,6 +321,11 @@ window.FitStorage = (function () {
       writeJson(KEYS.WEIGHT, list);
       return list;
     },
+    deleteWeight(date) {
+      const list = readJson(KEYS.WEIGHT, []).filter((w) => w.log_date !== date);
+      writeJson(KEYS.WEIGHT, list);
+      return list;
+    },
     getMeasurements() {
       return readJson(KEYS.MEASUREMENTS, []);
     },
@@ -313,11 +338,23 @@ window.FitStorage = (function () {
       writeJson(KEYS.MEASUREMENTS, list);
       return list;
     },
+    deleteMeasurement(date) {
+      const list = readJson(KEYS.MEASUREMENTS, []).filter((m) => m.date !== date);
+      writeJson(KEYS.MEASUREMENTS, list);
+      return list;
+    },
     getWeeklyPlan() {
       return readJson(KEYS.WEEKLY_PLAN, null);
     },
     saveWeeklyPlan(plan) {
       writeJson(KEYS.WEEKLY_PLAN, plan);
+    },
+    getAutoPlanConfig() {
+      return readJson(KEYS.AUTO_PLAN_CONFIG, { dietMode: 'balanced', exclusions: [], mealsPerDay: null });
+    },
+    saveAutoPlanConfig(cfg) {
+      writeJson(KEYS.AUTO_PLAN_CONFIG, cfg);
+      return cfg;
     },
     getScanHistory() {
       return readJson(KEYS.SCAN_HISTORY, []);
@@ -326,13 +363,21 @@ window.FitStorage = (function () {
       const list = readJson(KEYS.SCAN_HISTORY, []);
       const filtered = list.filter((x) => x.barcode !== food.barcode || x.name !== food.name);
       filtered.unshift({ ...food, scannedAt: new Date().toISOString() });
-      writeJson(KEYS.SCAN_HISTORY, filtered.slice(0, 20));
+      writeJson(KEYS.SCAN_HISTORY, filtered.slice(0, 30));
+    },
+    clearScanHistory() {
+      writeJson(KEYS.SCAN_HISTORY, []);
     },
     getCustomMeals() {
       return readJson(KEYS.CUSTOM_MEALS, []);
     },
     saveCustomMeals(meals) {
       writeJson(KEYS.CUSTOM_MEALS, meals);
+    },
+    deleteCustomMeal(slug) {
+      const next = readJson(KEYS.CUSTOM_MEALS, []).filter((m) => m.slug !== slug);
+      writeJson(KEYS.CUSTOM_MEALS, next);
+      return next;
     },
     getCustomFoods() {
       return readJson(KEYS.CUSTOM_FOODS, []);
@@ -342,7 +387,7 @@ window.FitStorage = (function () {
       const idx = list.findIndex((f) => (f.barcode && f.barcode === food.barcode) || f.name === food.name);
       if (idx >= 0) list[idx] = food;
       else list.unshift(food);
-      writeJson(KEYS.CUSTOM_FOODS, list.slice(0, 150));
+      writeJson(KEYS.CUSTOM_FOODS, list.slice(0, 200));
     },
     deleteCustomFood(idx) {
       const list = readJson(KEYS.CUSTOM_FOODS, []);
@@ -382,7 +427,7 @@ window.FitStorage = (function () {
       };
       const filtered = list.filter((x) => x.name !== snapshot.name);
       filtered.unshift(snapshot);
-      writeJson(KEYS.RECENT_FOODS, filtered.slice(0, 15));
+      writeJson(KEYS.RECENT_FOODS, filtered.slice(0, 20));
     },
     getShoppingList() {
       return readJson(KEYS.SHOPPING, []);
@@ -395,17 +440,20 @@ window.FitStorage = (function () {
       const list = readJson(KEYS.SHOPPING, []);
       newItems.forEach((item) => {
         const unit = item.unit || 'g';
+        const aisle = item.aisle || (window.FitFoodsDB?.guessAisle ? FitFoodsDB.guessAisle(item.name) : 'Produkty suche i zboża');
         const existing = list.find(
           (x) => !x.done && x.name.toLowerCase() === item.name.toLowerCase() && x.unit === unit
         );
         if (existing) {
           existing.grams = Math.round((Number(existing.grams || 0) + Number(item.grams || 0)) * 10) / 10;
+          if (!existing.aisle) existing.aisle = aisle;
         } else {
           list.push({
             id: Date.now() + Math.random(),
             name: item.name,
             grams: Number(item.grams || 0),
             unit,
+            aisle,
             done: false
           });
         }
@@ -416,6 +464,7 @@ window.FitStorage = (function () {
     exportAll() {
       return {
         app: 'FitBestia',
+        version: '3.0',
         exportedAt: new Date().toISOString(),
         profile: this.getProfile(),
         diary: this.getAllDiary(),
@@ -424,6 +473,7 @@ window.FitStorage = (function () {
         strengthLogs: readJson(KEYS.STRENGTH_LOGS, {}),
         strengthHistory: this.getStrengthHistory(),
         personalRecords: this.getPersonalRecords(),
+        workoutPrograms: this.getWorkoutProgramsState(),
         checkins: readJson(KEYS.CHECKINS, {}),
         combos: this.getCombos(),
         steps: readJson(KEYS.STEPS, {}),
@@ -432,6 +482,7 @@ window.FitStorage = (function () {
         weights: this.getWeights(),
         measurements: this.getMeasurements(),
         weeklyPlan: this.getWeeklyPlan(),
+        autoPlanConfig: this.getAutoPlanConfig(),
         customMeals: this.getCustomMeals(),
         customFoods: this.getCustomFoods(),
         favorites: this.getFavoriteMeals(),
@@ -453,6 +504,7 @@ window.FitStorage = (function () {
       if (data.strengthLogs) writeJson(KEYS.STRENGTH_LOGS, data.strengthLogs);
       if (data.strengthHistory) writeJson(KEYS.STRENGTH_HISTORY, data.strengthHistory);
       if (data.personalRecords) writeJson(KEYS.PERSONAL_RECORDS, data.personalRecords);
+      if (data.workoutPrograms) writeJson(KEYS.WORKOUT_PROGRAMS, data.workoutPrograms);
       if (data.checkins) writeJson(KEYS.CHECKINS, data.checkins);
       if (data.combos) writeJson(KEYS.COMBOS, data.combos);
       if (data.steps) writeJson(KEYS.STEPS, data.steps);
@@ -461,6 +513,7 @@ window.FitStorage = (function () {
       if (data.weights) writeJson(KEYS.WEIGHT, data.weights);
       if (data.measurements) writeJson(KEYS.MEASUREMENTS, data.measurements);
       if (data.weeklyPlan) writeJson(KEYS.WEEKLY_PLAN, data.weeklyPlan);
+      if (data.autoPlanConfig) writeJson(KEYS.AUTO_PLAN_CONFIG, data.autoPlanConfig);
       if (data.customMeals) writeJson(KEYS.CUSTOM_MEALS, data.customMeals);
       if (data.customFoods) writeJson(KEYS.CUSTOM_FOODS, data.customFoods);
       if (data.favorites) writeJson(KEYS.FAVORITE_MEALS, data.favorites);

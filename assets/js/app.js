@@ -1,10 +1,21 @@
 (function () {
-  const SLOTS = [
-    { key: 'breakfast', label: 'Śniadanie', icon: 'sun' },
-    { key: 'lunch', label: 'Obiad', icon: 'bowl' },
-    { key: 'dinner', label: 'Kolacja', icon: 'moon' },
-    { key: 'snack', label: 'Przekąski', icon: 'utensils' }
-  ];
+  const SLOT_META = {
+    breakfast: { key: 'breakfast', label: 'Śniadanie', icon: 'sun' },
+    snack2: { key: 'snack2', label: 'II Śniadanie', icon: 'utensils' },
+    second_breakfast: { key: 'second_breakfast', label: 'II Śniadanie', icon: 'utensils' },
+    lunch: { key: 'lunch', label: 'Obiad', icon: 'bowl' },
+    dinner: { key: 'dinner', label: 'Kolacja', icon: 'moon' },
+    snack: { key: 'snack', label: 'Przekąski', icon: 'utensils' }
+  };
+
+  const ALLERGEN_LABELS = {
+    gluten: 'Bez glutenu',
+    lactose: 'Bez laktozy',
+    nuts: 'Bez orzechów',
+    eggs: 'Bez jaj',
+    fish: 'Bez ryb',
+    soy: 'Bez soi'
+  };
 
   const state = {
     activeTab: 'diary',
@@ -18,6 +29,9 @@
     customMeals: [],
     favorites: FitStorage.getFavoriteMeals(),
     weeklyPlan: FitStorage.getWeeklyPlan(),
+    autoPlanConfig: FitStorage.getAutoPlanConfig(),
+    autoPlanDraft: null,
+    swapSlotIdx: null,
     mealFilter: 'all',
     mealTag: 'all',
     mealSearch: '',
@@ -26,7 +40,9 @@
     deferredInstallPrompt: null,
     timerInterval: null,
     timerSecondsLeft: 0,
-    timerRunning: false
+    timerRunning: false,
+    undoEntry: null,
+    undoTimer: null
   };
 
   function todayIso() {
@@ -65,10 +81,33 @@
   function showToast(msg) {
     const el = document.getElementById('toast');
     if (!el) return;
+    el.innerHTML = '';
     el.textContent = msg;
     el.classList.remove('hidden');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+  }
+
+  function showUndoToast(msg, undoEntry, onUndo) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    state.undoEntry = undoEntry;
+    clearTimeout(toastTimer);
+    el.innerHTML = `<span>${escapeHtml(msg)}</span> <button id="toastUndoBtn" type="button" class="toast-undo-btn">Cofnij</button>`;
+    el.classList.remove('hidden');
+    document.getElementById('toastUndoBtn')?.addEventListener('click', async () => {
+      clearTimeout(toastTimer);
+      el.classList.add('hidden');
+      if (state.undoEntry) {
+        const entryToRestore = { ...state.undoEntry };
+        state.undoEntry = null;
+        await onUndo(entryToRestore);
+      }
+    });
+    toastTimer = setTimeout(() => {
+      state.undoEntry = null;
+      el.classList.add('hidden');
+    }, 5000);
   }
 
   function stopKitchenTimer() {
@@ -117,7 +156,7 @@
       return;
     }
     const startTime = performance.now();
-    const duration = 280;
+    const duration = 260;
     function step(now) {
       const t = Math.min(1, (now - startTime) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
@@ -125,6 +164,62 @@
       if (t < 1) requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
+  }
+
+  function getDiarySlots() {
+    const mealsCount = Number(state.profile.meals_per_day || 4);
+    let base;
+    if (mealsCount === 3) {
+      base = ['breakfast', 'lunch', 'dinner'];
+    } else if (mealsCount === 5) {
+      base = ['breakfast', 'snack2', 'lunch', 'snack', 'dinner'];
+    } else {
+      base = ['breakfast', 'lunch', 'dinner', 'snack'];
+    }
+
+    const activeSet = new Set(base);
+    (state.entries || []).forEach((e) => {
+      const s = e.meal_slot === 'second_breakfast' ? 'snack2' : (e.meal_slot || 'lunch');
+      if (!activeSet.has(s) && SLOT_META[s]) {
+        activeSet.add(s);
+        base.push(s);
+      }
+    });
+
+    return base.map((k) => SLOT_META[k] || { key: k, label: k, icon: 'utensils' });
+  }
+
+  function getEffectiveTargets() {
+    const cfg = state.autoPlanConfig || {};
+    const hasTrainingToday = (state.workouts || []).length > 0;
+    const styleId = cfg.dietMode || state.profile.diet_style || 'balanced';
+    const cyclingEnabled = Boolean(cfg.useCycling);
+
+    if (cyclingEnabled && window.FitCoach?.buildCyclingProfile) {
+      const cyc = FitCoach.buildCyclingProfile(state.profile, styleId);
+      const activeDay = hasTrainingToday ? cyc.trainingDay : cyc.restDay;
+      return {
+        kcal: activeDay.kcal,
+        protein: activeDay.protein,
+        carbs: activeDay.carbs,
+        fat: activeDay.fat,
+        fiber: Number(state.profile.target_fiber_g || 30),
+        water: hasTrainingToday ? Number(state.profile.target_water_ml || 2700) + 450 : Number(state.profile.target_water_ml || 2700),
+        modeLabel: hasTrainingToday ? `Dzień Treningowy (${activeDay.label})` : `Dzień Nietreningowy (${activeDay.label})`,
+        isCycling: true
+      };
+    }
+
+    return {
+      kcal: Number(state.profile.target_kcal || 2200),
+      protein: Number(state.profile.target_protein_g || 160),
+      carbs: Number(state.profile.target_carbs_g || 225),
+      fat: Number(state.profile.target_fat_g || 70),
+      fiber: Number(state.profile.target_fiber_g || 30),
+      water: Number(state.profile.target_water_ml || 2700),
+      modeLabel: '',
+      isCycling: false
+    };
   }
 
   function switchTab(tab) {
@@ -147,7 +242,10 @@
     if (tab === 'training') FitWorkouts.renderTrainingTab();
     if (tab === 'progress') refreshProgress();
     if (tab === 'calculator') syncCalculatorInputs();
-    if (tab === 'scanner') FitScanner.renderScanHistory();
+    if (tab === 'scanner') {
+      FitScanner.renderScanHistory();
+      FitScanner.renderQuickDatabaseMatches(document.getElementById('scanNameSearchInput')?.value || '');
+    }
   }
 
   function updateHeaderStatus() {
@@ -183,684 +281,933 @@
   function updateShoppingBadge() {
     const badge = document.getElementById('shoppingCountBadge');
     if (!badge) return;
-    const activeCount = FitStorage.getShoppingList().filter((x) => !x.done).length;
-    badge.textContent = activeCount;
-    badge.classList.toggle('hidden', activeCount === 0);
+    const pending = FitStorage.getShoppingList().filter((x) => !x.done).length;
+    badge.textContent = pending;
+    badge.classList.toggle('hidden', pending === 0);
+  }
+
+  function getAllMeals() {
+    return [...(state.customMeals || []), ...FitMealsData.BUILTIN_MEALS];
+  }
+
+  function buildScaledIngredientsHtml(meal, scale) {
+    return (meal.ingredients || []).map((ing) => {
+      const scaled = Math.round(ing.grams * scale * 10) / 10;
+      return `<li><span>${escapeHtml(ing.name)}</span><strong>${scaled} ${escapeHtml(ing.unit || 'g')}</strong></li>`;
+    }).join('');
   }
 
   function openAccountModal() {
     const user = FitStorage.getUser();
-    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isCloud = FitAPI.isCloudActive();
     const dbReady = FitAPI.isDbConnected();
+    const cfg = state.autoPlanConfig || {};
 
     openModal(`
-      <div class="brand-banner-card card" style="margin-bottom:14px;">
-        <img src="assets/img/logo.jpg" alt="FitBestia" class="brand-banner-logo">
-        <div>
-          <h2 style="margin:0;">FIT<span class="accent-brand">BESTIA</span> PRO</h2>
-          <p class="muted-small">Wersja PWA iPhone & Android</p>
+      <h2>Profil, Cykl DT/DNT & Kopia Danych</h2>
+      <p class="muted-small">Aplikacja automatycznie zapisuje postępy, rekordy i jadłospisy w pamięci urządzenia.</p>
+
+      <div class="detail-section">
+        <div class="macro-big-grid">
+          <div class="macro-big-card"><strong>${state.profile.target_kcal}</strong><span>Cel kcal</span></div>
+          <div class="macro-big-card"><strong style="color:var(--protein);">${state.profile.target_protein_g}g</strong><span>Białko</span></div>
+          <div class="macro-big-card"><strong style="color:var(--carbs);">${state.profile.target_carbs_g}g</strong><span>Węgle</span></div>
+          <div class="macro-big-card"><strong style="color:var(--fat);">${state.profile.target_fat_g}g</strong><span>Tłuszcze</span></div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Tryb DT / DNT (Rotacja kalorii w dni treningowe)</h3>
+        <div class="card" style="padding:12px;">
+          <label class="toggle-row">
+            <div>
+              <strong>Dynamiczne podbicie DT / cięcie DNT</strong>
+              <div class="muted-small">W dni z wpisanym treningiem siłowym lub cardio cel rośnie o +10% (węglowodany).</div>
+            </div>
+            <input id="toggleCyclingCb" type="checkbox" ${cfg.useCycling ? 'checked' : ''} style="width:20px; height:20px;">
+          </label>
+          <div class="chips-row" style="margin-top:10px;">
+            <button id="openProtocolBtn" class="btn-secondary full" type="button">Protokół Suplementów & Okołotreningowy</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Kopia zapasowa JSON (Export / Import)</h3>
+        <div class="form-row two-col">
+          <button id="exportBackupBtn" class="btn-secondary" type="button">Eksportuj dane</button>
+          <label class="btn-secondary" style="text-align:center; cursor:pointer;">
+            <span>Importuj kopię</span>
+            <input id="importBackupInput" type="file" accept="application/json" class="hidden">
+          </label>
         </div>
       </div>
 
       ${dbReady ? `
-        ${user && FitAPI.isCloudActive() ? `
-          <div class="card" style="background:var(--bg-elevated); margin-bottom:14px;">
-            <div class="stat-row"><span>Zalogowany:</span><strong>${escapeHtml(user.name)}</strong></div>
-            <div class="stat-row"><span>E-mail:</span><span>${escapeHtml(user.email)}</span></div>
-            <button id="logoutBtn" class="btn-secondary full" style="margin-top:12px;" type="button">Wyloguj się</button>
-          </div>
-        ` : `
-          <div class="pills-scroll" style="margin-bottom:12px;">
-            <button id="showLoginTab" class="pill active" type="button">Logowanie</button>
-            <button id="showRegisterTab" class="pill" type="button">Rejestracja</button>
-          </div>
-          <form id="authForm" class="stack-form">
-            <label id="authNameField" class="field hidden">
-              <span>Imię / Pseudonim</span>
-              <input id="authName" placeholder="Np. Kacper">
-            </label>
-            <label class="field">
-              <span>Adres e-mail</span>
-              <input id="authEmail" type="email" required placeholder="twoj@email.pl">
-            </label>
-            <label class="field">
-              <span>Hasło (min. 6 znaków)</span>
-              <input id="authPassword" type="password" minlength="6" required placeholder="••••••••">
-            </label>
-            <button id="authSubmitBtn" class="btn-primary full" type="submit">Zaloguj się</button>
-          </form>
-        `}
-      ` : `
-        <div class="card" style="background:var(--bg-elevated); margin-bottom:14px;">
-          <h3>${FitIcons.svg('bolt', 16, 'accent-brand')} <span>Tryb Lokalny / GitHub Pages</span></h3>
-          <p class="muted-small" style="margin-top:4px;">
-            Wszystkie dane (plan kcal, dziennik, treningi, obwody, plan 7-dniowy, lista zakupów) zapisują się bezpiecznie w pamięci telefonu.
-          </p>
+        <div class="detail-section">
+          <h3>Opcjonalna synchronizacja MySQL</h3>
+          ${isCloud && user ? `
+            <p class="muted-small">Zalogowano jako <strong>${escapeHtml(user.name)}</strong> (${escapeHtml(user.email)}).</p>
+            <button id="logoutBtn" class="btn-secondary full" type="button" style="margin-top:8px;">Wyloguj (powrót do trybu lokalnego)</button>
+          ` : `
+            <div class="segmented-bar" style="margin-bottom:10px;">
+              <button id="authTabLogin" class="seg-btn active" type="button">Logowanie</button>
+              <button id="authTabRegister" class="seg-btn" type="button">Rejestracja</button>
+            </div>
+            <form id="loginForm" class="calc-form">
+              <label class="field"><span>E-mail</span><input id="loginEmail" type="email" required></label>
+              <label class="field"><span>Hasło</span><input id="loginPassword" type="password" required></label>
+              <button class="btn-primary full" type="submit">Zaloguj</button>
+            </form>
+            <form id="registerForm" class="calc-form hidden">
+              <label class="field"><span>Imię / Pseudonim</span><input id="regName" type="text" required></label>
+              <label class="field"><span>E-mail</span><input id="regEmail" type="email" required></label>
+              <label class="field"><span>Hasło (min. 6 znaków)</span><input id="regPassword" type="password" minlength="6" required></label>
+              <button class="btn-primary full" type="submit">Utwórz konto</button>
+            </form>
+          `}
         </div>
-      `}
+      ` : ''}
 
-      <div class="card" style="background:var(--bg-elevated); margin-bottom:14px;">
-        <h3>${FitIcons.svg('sliders', 15, 'accent-brand')} <span>Ustawienia budżetu treningowego</span></h3>
-        <label class="ingredient-item" style="margin-top:8px;">
-          <input id="eatBackToggle" type="checkbox" ${state.profile.eat_back_workouts ? 'checked' : ''}>
-          <span>Doliczaj spalone kalorie z treningów do dziennego budżetu kcal</span>
-        </label>
-      </div>
-
-      <div class="card" style="background:var(--bg-elevated); margin-bottom:14px;">
-        <h3>${FitIcons.svg('download', 15, 'accent-brand')} <span>Kopia zapasowa danych (JSON)</span></h3>
-        <div class="form-row two-col" style="margin-top:10px;">
-          <button id="exportBackupBtn" class="btn-secondary" type="button">
-            ${FitIcons.svg('download', 14)} <span>Pobierz</span>
-          </button>
-          <button id="importBackupTrigger" class="btn-secondary" type="button">
-            ${FitIcons.svg('upload', 14)} <span>Wczytaj</span>
-          </button>
-          <input id="importBackupFile" type="file" accept="application/json" class="hidden">
+      <div class="detail-section">
+        <h3>Instalacja jako aplikacja na iPhone / Android</h3>
+        <div class="calc-preview" style="font-size:12px;">
+          <div><strong>iPhone (Safari):</strong> Ikona <strong>Udostępnij</strong> -> <strong>Do ekranu głównego</strong></div>
+          <div style="margin-top:4px;"><strong>Android (Chrome):</strong> Menu <strong>...</strong> -> <strong>Zainstaluj aplikację</strong></div>
         </div>
       </div>
 
-      <div class="card" style="background:var(--bg-elevated);">
-        <h3>${FitIcons.svg('phone', 15, 'accent-brand')} <span>Instalacja na ekranie głównym</span></h3>
-        <p class="muted-small" style="margin-top:6px;">
-          ${isIos
-            ? '<strong>iPhone (Safari):</strong> Kliknij ikonę <strong>Udostępnij</strong> na dole ekranu, a następnie <strong>„Do ekranu początkowego”</strong>.'
-            : '<strong>Android (Chrome):</strong> Kliknij <strong>Instaluj</strong> na górze lub menu <strong>⋮ → Zainstaluj aplikację</strong>.'}
-        </p>
+      <div class="detail-section">
+        <button id="resetAppDataBtn" class="mini-btn full" type="button" style="color:#fb7185; border-color:rgba(251,113,133,0.35);">Wyczyść pamięć lokalną aplikacji</button>
       </div>
     `);
 
-    document.getElementById('eatBackToggle')?.addEventListener('change', async (e) => {
-      state.profile.eat_back_workouts = e.target.checked;
-      await FitAPI.saveProfile(state.profile);
+    document.getElementById('toggleCyclingCb')?.addEventListener('change', (e) => {
+      state.autoPlanConfig = FitStorage.saveAutoPlanConfig({
+        ...state.autoPlanConfig,
+        useCycling: e.target.checked
+      });
       renderDiary();
-      showToast(e.target.checked ? 'Spalone kcal dodawane do budżetu' : 'Stały budżet kcal bez doliczania treningów');
+      showToast(e.target.checked ? 'Włączono cykl kaloryczny DT / DNT!' : 'Wyłączono rotację DT / DNT.');
     });
 
+    document.getElementById('openProtocolBtn')?.addEventListener('click', openCoachProtocolModal);
+
     document.getElementById('exportBackupBtn')?.addEventListener('click', () => {
-      const data = FitStorage.exportAll();
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const payload = JSON.stringify(FitStorage.exportAll(), null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = `fitbestia-backup-${todayIso()}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Pobrano kopię zapasową JSON');
+      showToast('Pobrano kopię zapasową JSON!');
     });
 
-    document.getElementById('importBackupTrigger')?.addEventListener('click', () => {
-      document.getElementById('importBackupFile').click();
-    });
-
-    document.getElementById('importBackupFile')?.addEventListener('change', async (e) => {
+    document.getElementById('importBackupInput')?.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       try {
         const text = await file.text();
-        FitStorage.importAll(JSON.parse(text));
+        const data = JSON.parse(text);
+        FitStorage.importAll(data);
         state.profile = FitStorage.getProfile();
-        state.customMeals = FitStorage.getCustomMeals();
         state.favorites = FitStorage.getFavoriteMeals();
         state.weeklyPlan = FitStorage.getWeeklyPlan();
+        state.autoPlanConfig = FitStorage.getAutoPlanConfig();
+        state.customMeals = FitStorage.getCustomMeals();
+        syncCalculatorInputs();
         await loadDiary();
         renderMeals();
-        renderWeekPlan();
-        updateHeaderStatus();
+        updateShoppingBadge();
         closeModal();
-        showToast('Przywrócono kopię zapasową!');
+        showToast('Przywrócono wszystkie dane z kopii!');
       } catch (err) {
-        showToast(err.message || 'Błąd importu kopii');
+        showToast(err.message || 'Błąd odczytu pliku kopii.');
       }
     });
 
+    document.getElementById('resetAppDataBtn')?.addEventListener('click', () => {
+      openModal(`
+        <h2>Wyczyścić pamięć lokalną?</h2>
+        <p class="muted-small" style="margin-top:6px;">Ta operacja usunie lokalne wpisy posiłków, wagę, rekordy siłowe i własne przepisy. Zrób wcześniej eksport JSON.</p>
+        <div class="form-row two-col" style="margin-top:16px;">
+          <button id="cancelResetBtn" class="btn-secondary" type="button">Anuluj</button>
+          <button id="confirmResetBtn" class="btn-primary" type="button">Tak, wyczyść wszystko</button>
+        </div>
+      `);
+      document.getElementById('cancelResetBtn').addEventListener('click', openAccountModal);
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        Object.keys(localStorage).forEach((k) => {
+          if (k.startsWith('fb_') || k.startsWith('fitbestia')) localStorage.removeItem(k);
+        });
+        location.reload();
+      });
+    });
+
+    const loginForm = document.getElementById('loginForm');
+    const regForm = document.getElementById('registerForm');
+    document.getElementById('authTabLogin')?.addEventListener('click', (e) => {
+      e.target.classList.add('active');
+      document.getElementById('authTabRegister')?.classList.remove('active');
+      loginForm?.classList.remove('hidden');
+      regForm?.classList.add('hidden');
+    });
+    document.getElementById('authTabRegister')?.addEventListener('click', (e) => {
+      e.target.classList.add('active');
+      document.getElementById('authTabLogin')?.classList.remove('active');
+      regForm?.classList.remove('hidden');
+      loginForm?.classList.add('hidden');
+    });
+    loginForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await FitAPI.login({
+          email: document.getElementById('loginEmail').value,
+          password: document.getElementById('loginPassword').value
+        });
+        updateHeaderStatus();
+        state.profile = await FitAPI.getProfile();
+        syncCalculatorInputs();
+        await loadDiary();
+        closeModal();
+        showToast('Zalogowano pomyślnie.');
+      } catch (err) {
+        showToast(err.message || 'Błąd logowania.');
+      }
+    });
+    regForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await FitAPI.register({
+          name: document.getElementById('regName').value,
+          email: document.getElementById('regEmail').value,
+          password: document.getElementById('regPassword').value
+        });
+        updateHeaderStatus();
+        closeModal();
+        showToast('Konto utworzone!');
+      } catch (err) {
+        showToast(err.message || 'Błąd rejestracji.');
+      }
+    });
     document.getElementById('logoutBtn')?.addEventListener('click', async () => {
       await FitAPI.logout();
       updateHeaderStatus();
       closeModal();
-      showToast('Wylogowano');
-    });
-
-    let mode = 'login';
-    const loginTab = document.getElementById('showLoginTab');
-    const regTab = document.getElementById('showRegisterTab');
-    const nameField = document.getElementById('authNameField');
-    const submitBtn = document.getElementById('authSubmitBtn');
-
-    loginTab?.addEventListener('click', () => {
-      mode = 'login';
-      loginTab.classList.add('active');
-      regTab.classList.remove('active');
-      nameField.classList.add('hidden');
-      submitBtn.textContent = 'Zaloguj się';
-    });
-
-    regTab?.addEventListener('click', () => {
-      mode = 'register';
-      regTab.classList.add('active');
-      loginTab.classList.remove('active');
-      nameField.classList.remove('hidden');
-      submitBtn.textContent = 'Załóż konto FitBestia';
-    });
-
-    document.getElementById('authForm')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-      const name = document.getElementById('authName').value.trim();
-      const device = navigator.userAgent.slice(0, 80);
-
-      try {
-        if (mode === 'register') {
-          await FitAPI.register({ name, email, password, device, profile: state.profile });
-          showToast('Konto utworzone! Zsynchronizowano profil.');
-        } else {
-          await FitAPI.login({ email, password, device });
-          state.profile = await FitAPI.getProfile();
-          await loadDiary();
-          showToast('Zalogowano pomyślnie!');
-        }
-        updateHeaderStatus();
-        renderDiary();
-        closeModal();
-      } catch (err) {
-        showToast(err.message || 'Błąd autoryzacji');
-      }
+      showToast('Przełączono na tryb lokalny.');
     });
   }
 
-  function openQuickWizardModal() {
-    const p = state.profile;
-    let mGender = p.gender || 'male';
-    let mGoal = p.goal_type === 'bulk' ? 'gain' : p.goal_type === 'maintain' ? 'maintain' : 'lose';
+  function openCoachProtocolModal() {
+    const windows = window.FitCoach?.getWorkoutNutritionWindows
+      ? FitCoach.getWorkoutNutritionWindows(state.profile)
+      : { preWorkout: {}, intraWorkout: {}, postWorkout: {} };
+    const supps = window.FitCoach?.getSupplementProtocol
+      ? FitCoach.getSupplementProtocol(state.profile)
+      : [];
 
     openModal(`
-      <div class="brand-banner-card card" style="margin-bottom:12px;">
-        <img src="assets/img/logo.jpg" alt="FitBestia" class="brand-banner-logo">
-        <div>
-          <h2 style="margin:0;">Stwórz plan w 10 sekund</h2>
-          <p class="muted-small">Podaj wzrost, wiek, wagę i cel — wyliczymy wszystko automatycznie.</p>
+      <h2>Protokół Okołotreningowy & Suplementy</h2>
+      <p class="muted-small">Indywidualnie przeliczone pod Twoją wagę ${state.profile.weight_kg} kg i cel (${state.profile.goal_type}).</p>
+
+      <div class="detail-section">
+        <h3>Okna żywieniowe treningu</h3>
+        <div class="coach-windows-grid">
+          <div class="card coach-window-card">
+            <div class="badge macro-p" style="margin-bottom:6px;">${escapeHtml(windows.preWorkout.timing || 'Przed')}</div>
+            <p class="muted-small">${escapeHtml(windows.preWorkout.rule || '')}</p>
+            <strong style="display:block; margin-top:6px; font-size:12px;">${escapeHtml(windows.preWorkout.example || '')}</strong>
+          </div>
+          <div class="card coach-window-card">
+            <div class="badge" style="margin-bottom:6px;">${escapeHtml(windows.intraWorkout.timing || 'W trakcie')}</div>
+            <p class="muted-small">${escapeHtml(windows.intraWorkout.rule || '')}</p>
+            <strong style="display:block; margin-top:6px; font-size:12px;">${escapeHtml(windows.intraWorkout.example || '')}</strong>
+          </div>
+          <div class="card coach-window-card">
+            <div class="badge macro-c" style="margin-bottom:6px;">${escapeHtml(windows.postWorkout.timing || 'Po treningu')}</div>
+            <p class="muted-small">${escapeHtml(windows.postWorkout.rule || '')}</p>
+            <strong style="display:block; margin-top:6px; font-size:12px;">${escapeHtml(windows.postWorkout.example || '')}</strong>
+          </div>
         </div>
       </div>
 
-      <form id="modalWizardForm" class="stack-form">
-        <div class="gender-switch">
-          <button type="button" class="pill ${mGender === 'male' ? 'active' : ''}" data-mw-gender="male">
-            ${FitIcons.svg('male', 14)} <span>Mężczyzna</span>
-          </button>
-          <button type="button" class="pill ${mGender === 'female' ? 'active' : ''}" data-mw-gender="female">
-            ${FitIcons.svg('female', 14)} <span>Kobieta</span>
-          </button>
-        </div>
-
-        <div class="form-row three-col">
-          <label class="field"><span>Wzrost (cm)</span><input id="mwHeight" type="number" min="120" max="230" step="0.5" value="${p.height_cm}" required></label>
-          <label class="field"><span>Wiek</span><input id="mwAge" type="number" min="14" max="95" value="${p.age}" required></label>
-          <label class="field"><span>Waga (kg)</span><input id="mwWeight" type="number" min="35" max="250" step="0.1" value="${p.weight_kg}" required></label>
-        </div>
-
-        <div class="goal-tiles">
-          <button type="button" class="goal-tile ${mGoal === 'lose' ? 'active' : ''}" data-mw-goal="lose">
-            ${FitIcons.svg('flame', 22, 'accent-brand')}
-            <span class="goal-tile-title">Schudnąć</span>
-            <span class="goal-tile-sub">Redukcja</span>
-          </button>
-          <button type="button" class="goal-tile ${mGoal === 'maintain' ? 'active' : ''}" data-mw-goal="maintain">
-            ${FitIcons.svg('scale', 22, 'accent-brand')}
-            <span class="goal-tile-title">Przytrzymać</span>
-            <span class="goal-tile-sub">Utrzymanie</span>
-          </button>
-          <button type="button" class="goal-tile ${mGoal === 'gain' ? 'active' : ''}" data-mw-goal="gain">
-            ${FitIcons.svg('dumbbell', 22, 'accent-brand')}
-            <span class="goal-tile-title">Przytyć</span>
-            <span class="goal-tile-sub">Masa</span>
-          </button>
-        </div>
-
-        <label class="field">
-          <span>Aktywność fizyczna</span>
-          <select id="mwActivity">
-            <option value="1.2" ${p.activity_level == 1.2 ? 'selected' : ''}>Niska (praca siedząca, brak sportu)</option>
-            <option value="1.375" ${p.activity_level == 1.375 ? 'selected' : ''}>Lekka (1–2 treningi w tygodniu)</option>
-            <option value="1.55" ${p.activity_level == 1.55 ? 'selected' : ''}>Średnia (3–4 treningi w tygodniu)</option>
-            <option value="1.725" ${p.activity_level == 1.725 ? 'selected' : ''}>Wysoka (5–6 treningów w tygodniu)</option>
-          </select>
-        </label>
-
-        <button class="btn-primary full" type="submit">
-          ${FitIcons.svg('bolt', 16)} <span>Wylicz mój plan kcal i makro</span>
-        </button>
-      </form>
-    `);
-
-    const root = document.getElementById('modalContent');
-    root.querySelectorAll('[data-mw-gender]').forEach((b) => {
-      b.addEventListener('click', () => {
-        mGender = b.dataset.mwGender;
-        root.querySelectorAll('[data-mw-gender]').forEach((x) => x.classList.toggle('active', x === b));
-      });
-    });
-    root.querySelectorAll('[data-mw-goal]').forEach((b) => {
-      b.addEventListener('click', () => {
-        mGoal = b.dataset.mwGoal;
-        root.querySelectorAll('[data-mw-goal]').forEach((x) => x.classList.toggle('active', x === b));
-      });
-    });
-
-    document.getElementById('modalWizardForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const blueprint = FitCalculator.buildQuickBlueprint({
-        height_cm: document.getElementById('mwHeight').value,
-        age: document.getElementById('mwAge').value,
-        weight_kg: document.getElementById('mwWeight').value,
-        gender: mGender,
-        simpleGoal: mGoal,
-        activity_level: document.getElementById('mwActivity').value,
-        meals_per_day: state.profile.meals_per_day || 4
-      });
-      await applyBlueprint(blueprint, true);
-      FitStorage.setOnboarded();
-      closeModal();
-      switchTab('calculator');
-      showToast(`Gotowe! Twój plan: ${blueprint.profile.target_kcal} kcal`);
-    });
-  }
-
-  async function applyBlueprint(blueprint, alsoGenerateWeekPlan = false) {
-    state.profile = await FitAPI.saveProfile({ ...state.profile, ...blueprint.profile });
-    state.qpGender = state.profile.gender;
-    state.qpGoal = state.profile.goal_type === 'bulk' ? 'gain' : state.profile.goal_type === 'maintain' ? 'maintain' : 'lose';
-    FitStorage.saveUiState({ qpDraft: null, calcDraft: null });
-    syncCalculatorInputs();
-    renderQuickBlueprintBox(blueprint);
-    if (alsoGenerateWeekPlan) {
-      state.weeklyPlan = FitPlanner.generateWeeklyPlan(state.profile, getAllMeals());
-      FitStorage.saveWeeklyPlan(state.weeklyPlan);
-      renderWeekPlan();
-    }
-    renderDiary();
-  }
-
-  function renderQuickBlueprintBox(blueprint) {
-    const box = document.getElementById('quickPlanResultBox');
-    if (!box || !blueprint) return;
-    const p = blueprint.profile;
-    const deltaSign = blueprint.dailyDeltaKcal > 0 ? '+' : '';
-    box.classList.remove('hidden');
-    box.innerHTML = `
-      <div class="section-head" style="margin-bottom:8px;">
-        <strong>${escapeHtml(blueprint.goalBadge)} — Twój Plan</strong>
-        <span class="badge kcal">${p.target_kcal} kcal / dzień</span>
-      </div>
-      <div class="stat-row"><span>BMR / TDEE:</span><span>${p.bmr_kcal} / ${p.tdee_kcal} kcal (${deltaSign}${blueprint.dailyDeltaKcal} kcal)</span></div>
-      ${blueprint.estimatedWeeks > 0
-        ? `<div class="stat-row"><span>Cel wagi (${p.target_weight_kg} kg):</span><strong>~${blueprint.estimatedWeeks} tyg. (${blueprint.estimatedDateIso})</strong></div>`
-        : `<div class="stat-row"><span>Cel wagi:</span><strong>Utrzymanie ${p.weight_kg} kg</strong></div>`}
-
-      <div class="calc-preview-grid">
-        <div class="calc-kpi"><strong>${p.target_protein_g} g</strong><span>Białko</span></div>
-        <div class="calc-kpi"><strong>${p.target_carbs_g} g</strong><span>Węgle</span></div>
-        <div class="calc-kpi"><strong>${p.target_fat_g} g</strong><span>Tłuszcze</span></div>
-      </div>
-
-      <div class="micro-strip">
-        <span>Błonnik: <strong>${p.target_fiber_g} g</strong></span>
-        <span>Woda: <strong>${p.target_water_ml} ml</strong></span>
-      </div>
-
-      <div style="margin-top:12px;">
-        <div class="muted-small" style="margin-bottom:6px; font-weight:700;">Rozkład makro na ${p.meals_per_day} posiłki:</div>
-        <div class="recipe-steps" style="margin-top:0;">
-          ${blueprint.mealSplits.map((m) => `
-            <div class="meal-split-row">
-              <strong>${m.label}</strong>
-              <span><strong>${m.kcal} kcal</strong> · B ${m.protein}g · W ${m.carbs}g · T ${m.fat}g</span>
+      <div class="detail-section">
+        <h3>Rekomendowany stos suplementów (Tier A / Wsparcie)</h3>
+        <div class="recipe-steps">
+          ${supps.map((s) => `
+            <div class="step-item" style="flex-direction:column; gap:4px;">
+              <div style="display:flex; justify-content:space-between; width:100%;">
+                <strong>${escapeHtml(s.name)} — ${escapeHtml(s.dose)}</strong>
+                <span class="badge ${s.tier === 'Tier A (Podstawa)' ? 'brand-chip' : ''}">${escapeHtml(s.tier)}</span>
+              </div>
+              <div class="muted-small">${escapeHtml(s.when)} · ${escapeHtml(s.why)}</div>
             </div>
           `).join('')}
         </div>
       </div>
+    `);
+  }
 
-      <button id="genWeekFromPlanBtn" class="btn-secondary full" style="margin-top:12px;" type="button">
-        ${FitIcons.svg('calendar', 15)} <span>Zobacz gotowy jadłospis 7-dniowy pod ten plan</span>
-      </button>
-    `;
+  function openQuickWizardModal() {
+    openModal(`
+      <h2>Szybki Kreator Planu Kcal</h2>
+      <p class="muted-small">Podaj parametry sylwetkowe, aby dopasować budżet kalorii, makro oraz układ posiłków.</p>
 
-    document.getElementById('genWeekFromPlanBtn')?.addEventListener('click', () => {
-      state.weeklyPlan = FitPlanner.generateWeeklyPlan(state.profile, getAllMeals());
-      FitStorage.saveWeeklyPlan(state.weeklyPlan);
-      switchTab('meals');
-      openMealsSubTab('week');
-      showToast('Wygenerowano 7-dniowy jadłospis pod Twój plan!');
+      <form id="modalWizardForm" class="calc-form" style="margin-top:12px;">
+        <div class="form-row two-col">
+          <label class="field">
+            <span>Płeć</span>
+            <select id="mwGender">
+              <option value="male" ${state.profile.gender === 'male' ? 'selected' : ''}>Mężczyzna</option>
+              <option value="female" ${state.profile.gender === 'female' ? 'selected' : ''}>Kobieta</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Cel</span>
+            <select id="mwGoal">
+              <option value="lose" ${state.profile.goal_type === 'cut' ? 'selected' : ''}>Schudnąć</option>
+              <option value="maintain" ${state.profile.goal_type === 'maintain' ? 'selected' : ''}>Przytrzymać</option>
+              <option value="gain" ${state.profile.goal_type === 'bulk' ? 'selected' : ''}>Przytyć</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row three-col">
+          <label class="field"><span>Wzrost (cm)</span><input id="mwHeight" type="number" min="120" max="230" step="0.5" value="${state.profile.height_cm}" required></label>
+          <label class="field"><span>Wiek</span><input id="mwAge" type="number" min="14" max="95" value="${state.profile.age}" required></label>
+          <label class="field"><span>Waga (kg)</span><input id="mwWeight" type="number" min="35" max="250" step="0.1" value="${state.profile.weight_kg}" required></label>
+        </div>
+        <div class="form-row two-col">
+          <label class="field">
+            <span>Aktywność</span>
+            <select id="mwActivity">
+              <option value="1.2">Niska (siedząca)</option>
+              <option value="1.375">Lekka (1–2x tydz.)</option>
+              <option value="1.55" selected>Średnia (3–4x tydz.)</option>
+              <option value="1.725">Wysoka (5–6x tydz.)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Posiłków w ciągu dnia</span>
+            <select id="mwMeals">
+              <option value="3" ${Number(state.profile.meals_per_day) === 3 ? 'selected' : ''}>3 posiłki</option>
+              <option value="4" ${Number(state.profile.meals_per_day || 4) === 4 ? 'selected' : ''}>4 posiłki</option>
+              <option value="5" ${Number(state.profile.meals_per_day) === 5 ? 'selected' : ''}>5 posiłków</option>
+            </select>
+          </label>
+        </div>
+        <div id="mwLivePreview" class="calc-preview"></div>
+        <button class="btn-primary full" type="submit">Uruchom plan & przejdź do Dziennika</button>
+      </form>
+    `);
+
+    const updateMw = () => {
+      const bp = FitCalculator.buildQuickBlueprint({
+        height_cm: document.getElementById('mwHeight').value,
+        age: document.getElementById('mwAge').value,
+        weight_kg: document.getElementById('mwWeight').value,
+        gender: document.getElementById('mwGender').value,
+        simpleGoal: document.getElementById('mwGoal').value,
+        activity_level: document.getElementById('mwActivity').value,
+        meals_per_day: document.getElementById('mwMeals').value,
+        diet_style: state.profile.diet_style || 'balanced'
+      });
+      document.getElementById('mwLivePreview').innerHTML = `
+        <div class="preview-headline">Twój cel: <strong>${bp.profile.target_kcal} kcal</strong> / dzień</div>
+        <div class="preview-grid">
+          <div><span>BMR</span><strong>${bp.profile.bmr_kcal} kcal</strong></div>
+          <div><span>TDEE</span><strong>${bp.profile.tdee_kcal} kcal</strong></div>
+          <div><span>Białko</span><strong style="color:var(--protein);">${bp.profile.target_protein_g} g</strong></div>
+          <div><span>Węgle / Tłuszcz</span><strong>${bp.profile.target_carbs_g} / ${bp.profile.target_fat_g} g</strong></div>
+        </div>
+      `;
+    };
+    updateMw();
+    document.getElementById('modalWizardForm').addEventListener('input', updateMw);
+    document.getElementById('modalWizardForm').addEventListener('change', updateMw);
+    document.getElementById('modalWizardForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const bp = FitCalculator.buildQuickBlueprint({
+        height_cm: document.getElementById('mwHeight').value,
+        age: document.getElementById('mwAge').value,
+        weight_kg: document.getElementById('mwWeight').value,
+        gender: document.getElementById('mwGender').value,
+        simpleGoal: document.getElementById('mwGoal').value,
+        activity_level: document.getElementById('mwActivity').value,
+        meals_per_day: document.getElementById('mwMeals').value,
+        diet_style: state.profile.diet_style || 'balanced'
+      });
+      await applyBlueprint(bp, false);
+      FitStorage.setOnboarded();
+      closeModal();
+      showToast(`Gotowe! Twój plan to ${bp.profile.target_kcal} kcal.`);
     });
   }
 
   function openShoppingModal() {
-    function renderShopping() {
-      const items = FitStorage.getShoppingList();
-      updateShoppingBadge();
+    const items = FitStorage.getShoppingList();
+    const pendingCount = items.filter((x) => !x.done).length;
+    const grouped = window.FitFoodsDB?.groupShoppingByAisle
+      ? FitFoodsDB.groupShoppingByAisle(items)
+      : [{ aisle: 'Wszystkie produkty', items: items.map((item, idx) => ({ ...item, _idx: idx })) }];
 
-      openModal(`
-        <h2>${FitIcons.svg('cart', 18, 'accent-brand')} <span>Lista zakupów</span></h2>
-        <p class="muted-small">Składniki z posiłków i planu 7-dniowego sumują się automatycznie.</p>
+    openModal(`
+      <div class="modal-header-row">
+        <h2>Lista zakupów (${pendingCount} do kupienia)</h2>
+      </div>
+      <p class="muted-small">Produkty posegregowane automatycznie według działów sklepowych.</p>
 
-        <form id="addShoppingForm" class="inline-form">
-          <input id="shopNameInput" placeholder="Dodaj produkt (np. Skyr 3 szt.)" required>
-          <button class="btn-primary" type="submit">${FitIcons.svg('plus', 16)}</button>
-        </form>
+      <form id="addShopItemForm" class="inline-form" style="margin:12px 0;">
+        <input id="shopManualInput" type="text" placeholder="Dodaj produkt (np. Skyr 3 szt)..." required>
+        <button class="btn-primary" type="submit">Dodaj</button>
+      </form>
 
-        <div class="recipe-steps" style="margin-top:12px;">
-          ${items.length === 0
-            ? '<p class="muted-small">Lista zakupów jest pusta. Otwórz dowolny przepis lub Plan 7 dni, aby dodać składniki.</p>'
-            : items.map((item, idx) => `
-              <label class="ingredient-item ${item.done ? 'done' : ''}">
-                <input type="checkbox" data-shop-toggle="${idx}" ${item.done ? 'checked' : ''}>
-                <span style="flex:1;">
-                  ${item.grams > 0 ? `<strong>${item.grams} ${escapeHtml(item.unit || 'g')}</strong> — ` : ''}${escapeHtml(item.name)}
-                </span>
-                <button type="button" class="icon-mini-btn" data-shop-del="${idx}">${FitIcons.svg('close', 13)}</button>
-              </label>
-            `).join('')}
+      ${items.length === 0 ? '<p class="muted-small">Lista jest pusta. Otwórz dowolny przepis lub Auto-Jadłospis, aby dodać składniki.</p>' : `
+        <div class="aisle-groups">
+          ${grouped.map((g) => `
+            <div class="aisle-block">
+              <div class="aisle-title">${escapeHtml(g.aisle)} (${g.items.length})</div>
+              <div class="shop-list">
+                ${g.items.map((it) => `
+                  <label class="shop-item ${it.done ? 'done' : ''}">
+                    <input type="checkbox" data-shop-toggle="${it._idx}" ${it.done ? 'checked' : ''}>
+                    <span class="shop-name">${escapeHtml(it.name)}</span>
+                    <span class="shop-qty">${it.grams ? it.grams + ' ' + escapeHtml(it.unit || 'g') : ''}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
         </div>
+        <div class="form-row three-col" style="margin-top:14px;">
+          <button id="copyShopListBtn" class="btn-secondary" type="button">Kopiuj listę</button>
+          <button id="clearDoneShopBtn" class="btn-secondary" type="button">Usuń kupione</button>
+          <button id="clearAllShopBtn" class="btn-secondary" type="button">Wyczyść</button>
+        </div>
+      `}
+    `);
 
-        ${items.length > 0 ? `
-          <div class="form-row two-col" style="margin-top:14px;">
-            <button id="clearDoneShopBtn" class="btn-secondary" type="button">Usuń kupione</button>
-            <button id="clearAllShopBtn" class="btn-secondary" type="button">Wyczyść całą</button>
-          </div>
-        ` : ''}
-      `);
+    document.getElementById('addShopItemForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('shopManualInput').value.trim();
+      if (!name) return;
+      FitStorage.addShoppingItems([{ name, grams: 0, unit: '' }]);
+      updateShoppingBadge();
+      openShoppingModal();
+    });
 
-      document.getElementById('addShoppingForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = document.getElementById('shopNameInput').value.trim();
-        if (!name) return;
-        FitStorage.addShoppingItems([{ name, grams: 0, unit: '' }]);
-        renderShopping();
-      });
-
-      document.querySelectorAll('[data-shop-toggle]').forEach((chk) => {
-        chk.addEventListener('change', () => {
-          const list = FitStorage.getShoppingList();
-          const idx = Number(chk.dataset.shopToggle);
-          if (list[idx]) list[idx].done = chk.checked;
+    document.querySelectorAll('[data-shop-toggle]').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        const list = FitStorage.getShoppingList();
+        const idx = Number(cb.dataset.shopToggle);
+        if (list[idx]) {
+          list[idx].done = cb.checked;
           FitStorage.saveShoppingList(list);
-          renderShopping();
-        });
+          updateShoppingBadge();
+          openShoppingModal();
+        }
       });
+    });
 
-      document.querySelectorAll('[data-shop-del]').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          const list = FitStorage.getShoppingList();
-          list.splice(Number(btn.dataset.shopDel), 1);
-          FitStorage.saveShoppingList(list);
-          renderShopping();
-        });
-      });
+    document.getElementById('copyShopListBtn')?.addEventListener('click', async () => {
+      const text = grouped
+        .map((g) => `${g.aisle.toUpperCase()}:\n` + g.items.filter((i) => !i.done).map((i) => `- ${i.name}${i.grams ? ` (${i.grams} ${i.unit || 'g'})` : ''}`).join('\n'))
+        .filter((blk) => blk.includes('- '))
+        .join('\n\n');
+      try {
+        await navigator.clipboard.writeText(text || 'Lista zakupów FitBestia jest pusta.');
+        showToast('Skopiowano listę zakupów do schowka!');
+      } catch {
+        showToast('Nie udało się skopiować automatycznie.');
+      }
+    });
 
-      document.getElementById('clearDoneShopBtn')?.addEventListener('click', () => {
-        const list = FitStorage.getShoppingList().filter((x) => !x.done);
-        FitStorage.saveShoppingList(list);
-        renderShopping();
-      });
+    document.getElementById('clearDoneShopBtn')?.addEventListener('click', () => {
+      FitStorage.saveShoppingList(FitStorage.getShoppingList().filter((x) => !x.done));
+      updateShoppingBadge();
+      openShoppingModal();
+    });
 
-      document.getElementById('clearAllShopBtn')?.addEventListener('click', () => {
-        FitStorage.saveShoppingList([]);
-        renderShopping();
-      });
-    }
-
-    renderShopping();
+    document.getElementById('clearAllShopBtn')?.addEventListener('click', () => {
+      FitStorage.saveShoppingList([]);
+      updateShoppingBadge();
+      openShoppingModal();
+    });
   }
 
   function openWorkoutModal() {
     const presets = FitMealsData.WORKOUT_PRESETS || [];
-    const weight = Number(state.profile.weight_kg || 78);
+    const weight = Number(state.profile.weight_kg || 75);
+    const windows = window.FitCoach?.getWorkoutNutritionWindows ? FitCoach.getWorkoutNutritionWindows(state.profile) : null;
 
     openModal(`
-      <h2>${FitIcons.svg('dumbbell', 18, 'accent-brand')} <span>Dodaj trening / aktywność</span></h2>
-      <p class="muted-small">Spalone kalorie wyliczamy na podstawie Twojej wagi (${weight} kg) i intensywności.</p>
-      <form id="workoutForm" class="stack-form">
-        <label class="field">
-          <span>Rodzaj aktywności</span>
-          <select id="woPreset">
-            ${presets.map((p) => `<option value="${p.id}" data-met="${p.met}">${escapeHtml(p.label)}</option>`).join('')}
-            <option value="custom" data-met="6">Własny trening</option>
-          </select>
-        </label>
+      <h2>Dodaj trening (Cardio / Aktywność)</h2>
+      <p class="muted-small">Spalone kalorie wyliczane ze wzoru MET pod Twoją wagę (${weight} kg).</p>
+
+      <div class="preset-chips">
+        ${presets.map((p, idx) => `
+          <button type="button" class="chip-btn" data-workout-preset="${idx}">
+            ${FitIcons.workoutIcon(p.id)}
+            <span>${escapeHtml(p.label || p.name)}</span>
+          </button>
+        `).join('')}
+      </div>
+
+      <form id="workoutForm" class="calc-form" style="margin-top:12px;">
+        <label class="field"><span>Rodzaj aktywności</span><input id="wkName" type="text" value="Bieganie / Kardio" required></label>
         <div class="form-row two-col">
-          <label class="field"><span>Czas (minuty)</span><input id="woMinutes" type="number" min="5" max="400" value="45" required></label>
-          <label class="field"><span>Spalone kcal</span><input id="woKcal" type="number" min="10" max="3000" required></label>
+          <label class="field"><span>Czas (minuty)</span><input id="wkMinutes" type="number" min="5" max="360" value="45" required></label>
+          <label class="field"><span>Spalone kcal</span><input id="wkKcal" type="number" min="10" max="3000" value="${Math.round(weight * 0.14 * 45)}" required></label>
         </div>
-        <button class="btn-primary full" type="submit">
-          ${FitIcons.svg('flame', 15)} <span>Zapisz trening</span>
-        </button>
+        ${windows ? `
+          <div class="calc-preview" style="font-size:12px;">
+            <strong>Po treningu:</strong> ${escapeHtml(windows.postWorkout.example || '')}
+          </div>
+        ` : ''}
+        <button class="btn-primary full" type="submit">Zapisz aktywność do dnia</button>
       </form>
     `);
 
-    const presetSel = document.getElementById('woPreset');
-    const minIn = document.getElementById('woMinutes');
-    const kcalIn = document.getElementById('woKcal');
+    let currentMet = 7.5;
+    const recalcKcal = () => {
+      const mins = Number(document.getElementById('wkMinutes').value || 0);
+      document.getElementById('wkKcal').value = Math.round(currentMet * 3.5 * weight / 200 * mins);
+    };
 
-    function recalcWoKcal() {
-      const opt = presetSel.selectedOptions[0];
-      const met = Number(opt?.dataset.met || 6);
-      const mins = Math.max(5, Number(minIn.value || 45));
-      kcalIn.value = Math.round(met * weight * (mins / 60));
-    }
+    document.querySelectorAll('[data-workout-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = presets[Number(btn.dataset.workoutPreset)];
+        document.getElementById('wkName').value = p.label || p.name;
+        currentMet = p.met;
+        recalcKcal();
+        document.querySelectorAll('[data-workout-preset]').forEach((x) => x.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
 
-    recalcWoKcal();
-    presetSel.addEventListener('change', recalcWoKcal);
-    minIn.addEventListener('input', recalcWoKcal);
+    document.getElementById('wkMinutes').addEventListener('input', recalcKcal);
 
     document.getElementById('workoutForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const label = presetSel.selectedOptions[0].textContent;
-      const workoutId = presetSel.value;
-      const minutes = Number(minIn.value || 45);
-      const kcal = Number(kcalIn.value || 0);
       const list = FitStorage.getWorkoutsByDate(state.selectedDate);
-      list.push({ id: Date.now(), type: workoutId, name: label, minutes, kcal });
+      list.push({
+        id: 'wk-' + Date.now(),
+        name: document.getElementById('wkName').value.trim(),
+        minutes: Number(document.getElementById('wkMinutes').value),
+        kcal: Number(document.getElementById('wkKcal').value)
+      });
       state.workouts = FitStorage.saveWorkoutsByDate(state.selectedDate, list);
-      closeModal();
       renderDiary();
-      showToast(`Dodano trening: -${kcal} kcal`);
+      closeModal();
+      showToast('Dodano trening do dziennika!');
     });
   }
 
   function openManageSupplementsModal() {
+    const list = FitStorage.getSupplementCatalog();
     openModal(`
-      <h2>${FitIcons.svg('pill', 18, 'accent-brand')} <span>Własne suplementy</span></h2>
-      <p class="muted-small">Dodaj lub usuń suplementy wyświetlane na liście codziennej.</p>
-      <form id="addSuppForm" class="inline-form">
-        <input id="newSuppName" placeholder="Np. Białko WPC / Cytrulina / Ashwagandha" required>
-        <button class="btn-primary" type="submit">${FitIcons.svg('plus', 16)}</button>
+      <h2>Zarządzaj suplementacją</h2>
+      <p class="muted-small">Dostosuj swój codzienny stack suplementacyjny i dawki.</p>
+
+      <div class="recipe-steps" style="margin-top:12px;">
+        ${list.map((s, idx) => `
+          <div class="step-item" style="justify-content:space-between; align-items:center;">
+            <span><strong>${escapeHtml(s.name)}</strong> <span class="muted-small">(${escapeHtml(s.dose)})</span></span>
+            <button type="button" class="entry-del" data-del-supp="${idx}">&times;</button>
+          </div>
+        `).join('')}
+      </div>
+
+      <form id="addSuppForm" class="calc-form" style="margin-top:12px;">
+        <div class="form-row two-col">
+          <label class="field"><span>Nazwa</span><input id="newSuppName" type="text" placeholder="np. Ashwagandha KSM-66" required></label>
+          <label class="field"><span>Dawka</span><input id="newSuppDose" type="text" placeholder="np. 500 mg" required></label>
+        </div>
+        <button class="btn-primary full" type="submit">Dodaj suplement do listy</button>
       </form>
-      <div id="suppCatalogList" class="recipe-steps" style="margin-top:12px;"></div>
     `);
 
-    function renderCat() {
-      const list = FitStorage.getSupplementCatalog();
-      document.getElementById('suppCatalogList').innerHTML = list.map((s, idx) => `
-        <div class="meal-split-row">
-          <span>${escapeHtml(s.name)}</span>
-          <button type="button" class="icon-mini-btn" data-del-supp="${idx}">${FitIcons.svg('close', 13)}</button>
-        </div>
-      `).join('');
-
-      document.querySelectorAll('[data-del-supp]').forEach((b) => {
-        b.addEventListener('click', () => {
-          const next = FitStorage.getSupplementCatalog();
-          next.splice(Number(b.dataset.delSupp), 1);
-          FitStorage.saveSupplementCatalog(next);
-          renderCat();
-          renderDiary();
-        });
+    document.querySelectorAll('[data-del-supp]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = FitStorage.getSupplementCatalog();
+        next.splice(Number(btn.dataset.delSupp), 1);
+        FitStorage.saveSupplementCatalog(next);
+        renderDiary();
+        openManageSupplementsModal();
       });
-    }
+    });
 
-    renderCat();
     document.getElementById('addSuppForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const name = document.getElementById('newSuppName').value.trim();
+      const dose = document.getElementById('newSuppDose').value.trim();
       if (!name) return;
       const next = FitStorage.getSupplementCatalog();
-      next.push({ id: 'supp-' + Date.now(), name });
+      next.push({ id: 'supp-' + Date.now(), name, dose });
       FitStorage.saveSupplementCatalog(next);
-      document.getElementById('newSuppName').value = '';
-      renderCat();
       renderDiary();
+      openManageSupplementsModal();
     });
   }
 
-  function openAutoPlanModal() {
-    const targetKcal = Number(state.profile.target_kcal || 2200);
-    const all = getAllMeals();
-
-    function pickRandom(catList) {
-      const pool = all.filter((m) => catList.includes(m.category));
-      return pool[Math.floor(Math.random() * pool.length)] || all[0];
-    }
-
-    function generatePlan() {
-      let bestPlan = null;
-      let bestDiff = Infinity;
-
-      for (let i = 0; i < 45; i++) {
-        const b = pickRandom(['breakfast']);
-        const l = pickRandom(['lunch']);
-        const d = pickRandom(['dinner']);
-        const s = pickRandom(['snack', 'shake']);
-        const sumKcal = b.kcal + l.kcal + d.kcal + s.kcal;
-        const diff = Math.abs(sumKcal - targetKcal);
-        if (diff < bestDiff) {
-          bestDiff = diff;
-          bestPlan = [
-            { slot: 'breakfast', meal: b },
-            { slot: 'lunch', meal: l },
-            { slot: 'dinner', meal: d },
-            { slot: 'snack', meal: s }
-          ];
+  function buildCurrentAutoPlan() {
+    const eff = getEffectiveTargets();
+    const cfg = state.autoPlanConfig || {};
+    const mealsPerDay = Number(cfg.mealsPerDay || state.profile.meals_per_day || 4);
+    const lockedItems = {};
+    if (state.autoPlanDraft && Array.isArray(state.autoPlanDraft.items)) {
+      state.autoPlanDraft.items.forEach((it) => {
+        if (it.locked) {
+          lockedItems[it.slot] = it;
         }
-      }
-      return bestPlan;
+      });
     }
 
-    let plan = generatePlan();
+    const plan = FitPlanner.buildOptimizedDayPlan(state.profile, getAllMeals(), {
+      targetKcal: eff.kcal,
+      targetProtein: eff.protein,
+      targetCarbs: eff.carbs,
+      targetFat: eff.fat,
+      mealsPerDay,
+      dietMode: cfg.dietMode || state.profile.diet_style || 'balanced',
+      exclusions: cfg.exclusions || [],
+      lockedItems,
+      seed: Math.floor(Math.random() * 10000)
+    });
 
-    function renderPlan() {
-      const totals = plan.reduce(
-        (acc, x) => {
-          acc.kcal += x.meal.kcal;
-          acc.p += x.meal.protein;
-          acc.c += x.meal.carbs;
-          acc.f += x.meal.fat;
-          return acc;
-        },
-        { kcal: 0, p: 0, c: 0, f: 0 }
-      );
+    state.autoPlanDraft = plan;
+    state.swapSlotIdx = null;
+    return plan;
+  }
 
-      openModal(`
-        <h2>${FitIcons.svg('target', 18, 'accent-brand')} <span>Auto-Jadłospis na dziś</span></h2>
-        <p class="muted-small">Dobrano 4 gotowe posiłki najbliżej Twojego celu <strong>${targetKcal} kcal</strong>.</p>
+  function openAutoPlanModal(keepCurrentDraft = false) {
+    if (!keepCurrentDraft || !state.autoPlanDraft) {
+      buildCurrentAutoPlan();
+    }
+    renderAutoPlanModalBody();
+  }
 
-        <div class="calc-preview" style="margin-top:10px;">
-          <div class="stat-row"><span>Suma zestawu:</span><strong class="accent-brand">${Math.round(totals.kcal)} kcal</strong></div>
-          <div class="calc-preview-grid">
-            <div class="calc-kpi"><strong>${Math.round(totals.p)} g</strong><span>Białko</span></div>
-            <div class="calc-kpi"><strong>${Math.round(totals.c)} g</strong><span>Węgle</span></div>
-            <div class="calc-kpi"><strong>${Math.round(totals.f)} g</strong><span>Tłuszcz</span></div>
+  function renderAutoPlanModalBody() {
+    const plan = state.autoPlanDraft;
+    if (!plan) return;
+    const cfg = state.autoPlanConfig || {};
+    const dietMode = cfg.dietMode || state.profile.diet_style || 'balanced';
+    const exclusions = cfg.exclusions || [];
+    const mealsPerDay = Number(cfg.mealsPerDay || state.profile.meals_per_day || 4);
+    const totals = plan.totals;
+    const targets = plan.targets;
+    const diffKcal = Math.round(totals.kcal - targets.kcal);
+    const absDiff = Math.abs(diffKcal);
+    const accuracyTone = absDiff <= 25 ? 'emerald' : absDiff <= 70 ? 'sky' : 'amber';
+    const dietStyles = window.FitCoach?.getDietStyles ? FitCoach.getDietStyles() : [
+      { id: 'balanced', label: 'Zbilansowana' },
+      { id: 'high_protein', label: 'Wysokobiałkowa' },
+      { id: 'low_carb', label: 'Low-Carb' },
+      { id: 'keto', label: 'Keto' }
+    ];
+    const gapProt = Math.max(0, targets.protein - totals.protein);
+    const boosters = (absDiff > 45 || gapProt > 12) && window.FitCoach?.findMicroBoosters
+      ? FitCoach.findMicroBoosters({
+          gapKcal: targets.kcal - totals.kcal,
+          gapProtein: targets.protein - totals.protein,
+          gapCarbs: targets.carbs - totals.carbs,
+          gapFat: targets.fat - totals.fat
+        })
+      : [];
+
+    let swapDrawerHtml = '';
+    if (state.swapSlotIdx !== null && plan.items[state.swapSlotIdx]) {
+      const targetItem = plan.items[state.swapSlotIdx];
+      const candidates = FitPlanner.getReplacementCandidates(targetItem, getAllMeals(), plan.items, {
+        dietMode,
+        exclusions
+      });
+      swapDrawerHtml = `
+        <div class="autoplan-swap-drawer card" style="margin-bottom:12px;">
+          <div class="section-head" style="margin-bottom:8px;">
+            <div>
+              <strong>Zamiana: ${escapeHtml(targetItem.slotLabel)}</strong>
+              <div class="muted-xs">Wybierz inny posiłek przeskalowany do ~${targetItem.kcal} kcal</div>
+            </div>
+            <button id="closeSwapDrawerBtn" class="mini-btn" type="button">Zamknij</button>
+          </div>
+          <div class="swap-candidates-list">
+            ${candidates.map((c, idx) => `
+              <button type="button" class="swap-cand-row" data-pick-swap="${idx}">
+                <div style="text-align:left; flex:1; min-width:0;">
+                  <div class="swap-cand-title">${escapeHtml(c.meal.title)}</div>
+                  <div class="muted-xs">${c.preview.scaleLabel} · B ${c.preview.protein}g · W ${c.preview.carbs}g · T ${c.preview.fat}g</div>
+                </div>
+                <span class="badge kcal">${c.preview.kcal} kcal</span>
+              </button>
+            `).join('')}
           </div>
         </div>
-
-        <div class="recipe-steps" style="margin-top:12px;">
-          ${plan.map((item) => {
-            const slotLabel = SLOTS.find((s) => s.key === item.slot)?.label || item.slot;
-            return `
-              <div class="meal-card" style="padding:10px 12px;">
-                <div class="meal-card-top">
-                  <div class="meal-card-left">
-                    <span class="dish-badge" style="width:36px; height:36px;">${FitIcons.dishSvg(FitIcons.mealDishIcon(item.meal), 18)}</span>
-                    <div>
-                      <div class="muted-small">${slotLabel}</div>
-                      <div style="font-weight:700;">${escapeHtml(item.meal.title)}</div>
-                      <div class="muted-small">B ${item.meal.protein}g · W ${item.meal.carbs}g · T ${item.meal.fat}g</div>
-                    </div>
-                  </div>
-                  <span class="badge kcal">${Math.round(item.meal.kcal)} kcal</span>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-
-        <div class="form-row two-col" style="margin-top:14px;">
-          <button id="rerollPlanBtn" class="btn-secondary" type="button">
-            ${FitIcons.svg('shuffle', 15)} <span>Losuj inny</span>
-          </button>
-          <button id="shopPlanBtn" class="btn-secondary" type="button">
-            ${FitIcons.svg('cart', 15)} <span>Do zakupów</span>
-          </button>
-        </div>
-        <button id="applyPlanBtn" class="btn-primary full" style="margin-top:10px;" type="button">
-          ${FitIcons.svg('bolt', 15)} <span>Wstaw cały dzień do dziennika</span>
-        </button>
-      `);
-
-      document.getElementById('rerollPlanBtn').addEventListener('click', () => {
-        plan = generatePlan();
-        renderPlan();
-      });
-
-      document.getElementById('shopPlanBtn').addEventListener('click', () => {
-        const allIngs = plan.flatMap((x) => x.meal.ingredients || []);
-        FitStorage.addShoppingItems(allIngs);
-        updateShoppingBadge();
-        showToast('Dodano składniki 4 posiłków do listy zakupów!');
-      });
-
-      document.getElementById('applyPlanBtn').addEventListener('click', async () => {
-        for (const item of plan) {
-          const totalGrams = Math.round((item.meal.ingredients || []).reduce((s, x) => s + Number(x.grams || 0), 0)) || 300;
-          await FitAPI.addDiaryEntry({
-            entry_date: state.selectedDate,
-            meal_slot: item.slot,
-            name: item.meal.title,
-            brand: 'Auto-Jadłospis FitBestia',
-            grams: totalGrams,
-            kcal: item.meal.kcal,
-            protein_g: item.meal.protein,
-            carbs_g: item.meal.carbs,
-            sugar_g: 0,
-            fat_g: item.meal.fat,
-            fiber_g: item.meal.fiber || 0,
-            salt_g: 0
-          });
-        }
-        closeModal();
-        await loadDiary();
-        switchTab('diary');
-        showToast('Dodano cały jadłospis do dziennika!');
-      });
+      `;
     }
 
-    renderPlan();
+    openModal(`
+      <div class="modal-header-row">
+        <h2>Auto-Jadłospis PRO</h2>
+        <span class="badge ${accuracyTone}">${diffKcal > 0 ? '+' : ''}${diffKcal} kcal vs cel</span>
+      </div>
+      <p class="muted-small">Inteligentnie skalowany pod Twój cel <strong>${targets.kcal} kcal</strong> (B ${targets.protein}g · W ${targets.carbs}g · T ${targets.fat}g).</p>
+
+      <div class="autoplan-controls">
+        <div class="autoplan-ctrl-row">
+          <select id="apDietSelect" class="compact-select" aria-label="Styl diety">
+            ${dietStyles.map((d) => `<option value="${d.id}" ${dietMode === d.id ? 'selected' : ''}>${escapeHtml(d.label)}</option>`).join('')}
+            <option value="vegetarian" ${dietMode === 'vegetarian' ? 'selected' : ''}>Wegetariańska</option>
+          </select>
+          <select id="apMealsCountSelect" class="compact-select" aria-label="Liczba posiłków">
+            <option value="3" ${mealsPerDay === 3 ? 'selected' : ''}>3 posiłki</option>
+            <option value="4" ${mealsPerDay === 4 ? 'selected' : ''}>4 posiłki</option>
+            <option value="5" ${mealsPerDay === 5 ? 'selected' : ''}>5 posiłków</option>
+          </select>
+        </div>
+        <div class="pills-scroll" style="margin-top:8px;">
+          ${Object.entries(ALLERGEN_LABELS).map(([key, label]) => `
+            <button type="button" class="tag-chip ${exclusions.includes(key) ? 'active' : ''}" data-ap-excl="${key}">${escapeHtml(label)}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="detail-section" style="margin-top:10px;">
+        <div class="calc-preview autoplan-summary-box">
+          <div class="autoplan-sum-head">
+            <span>Suma zestawu: <strong style="color:var(--brand-bright);">${totals.kcal} kcal</strong> <span class="muted-xs">/ ${targets.kcal} kcal</span></span>
+            <span class="muted-xs">Błonnik: ${totals.fiber} g</span>
+          </div>
+          <div class="preview-grid" style="margin-top:8px;">
+            <div><span>Białko</span><strong style="color:var(--protein);">${totals.protein} / ${targets.protein} g</strong></div>
+            <div><span>Węgle</span><strong style="color:var(--carbs);">${totals.carbs} / ${targets.carbs} g</strong></div>
+            <div><span>Tłuszcz</span><strong style="color:var(--fat);">${totals.fat} / ${targets.fat} g</strong></div>
+          </div>
+        </div>
+      </div>
+
+      ${swapDrawerHtml}
+
+      <div class="autoplan-list">
+        ${plan.items.map((item, idx) => `
+          <div class="autoplan-meal-card ${item.locked ? 'is-locked' : ''}">
+            <div class="autoplan-meal-top">
+              <div class="ico-inline" style="flex:1; min-width:0;">
+                ${FitIcons.mealDishIcon(item.baseMeal || item)}
+                <div style="min-width:0;">
+                  <div class="autoplan-slot-kicker">${escapeHtml(item.slotLabel)} · <span class="scale-pill">${escapeHtml(item.scaleLabel || (item.scale + 'x'))}</span></div>
+                  <div class="autoplan-meal-name">${escapeHtml(item.title)}</div>
+                  <div class="muted-small">B ${item.protein}g · W ${item.carbs}g · T ${item.fat}g · ~${item.prepMinutes || 15} min</div>
+                </div>
+              </div>
+              <span class="badge kcal">${item.kcal} kcal</span>
+            </div>
+            <div class="autoplan-meal-actions">
+              <div class="scale-stepper">
+                <button type="button" class="step-mini-btn" data-ap-scale="${idx}" data-delta="-0.15">${FitIcons.svg('minus', 12)}</button>
+                <span class="step-scale-val">${item.scale}x</span>
+                <button type="button" class="step-mini-btn" data-ap-scale="${idx}" data-delta="0.15">${FitIcons.svg('plus', 12)}</button>
+              </div>
+              <div class="chips-row">
+                <button type="button" class="mini-btn" data-ap-open="${idx}">Przepis</button>
+                <button type="button" class="mini-btn" data-ap-swap="${idx}">${FitIcons.svg('swap', 12)} <span>Zamień</span></button>
+                <button type="button" class="mini-btn ${item.locked ? 'primary' : ''}" data-ap-lock="${idx}" title="Zablokuj posiłek przy losowaniu">
+                  ${FitIcons.svg(item.locked ? 'lock' : 'unlock', 12)}
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      ${boosters.length ? `
+        <div class="calc-preview" style="margin-top:10px; font-size:12px;">
+          <strong>Podpowiedź Trenera (dopińanie makro):</strong> ${escapeHtml(boosters[0].name)} (${boosters[0].unitLabel}) -> +${boosters[0].kcal} kcal (B ${boosters[0].protein}g · W ${boosters[0].carbs}g · T ${boosters[0].fat}g)
+        </div>
+      ` : ''}
+
+      <label class="toggle-row" style="margin-top:12px;">
+        <span class="muted-small">Zastąp obecne wpisy z dnia ${formatDateLabel(state.selectedDate)} (zamiast dopisywać)</span>
+        <input id="apReplaceDayCb" type="checkbox" style="width:18px; height:18px;">
+      </label>
+
+      <div class="form-row two-col" style="margin-top:10px;">
+        <button id="rerollAutoPlanBtn" class="btn-secondary" type="button">${FitIcons.svg('shuffle', 15)} <span>Losuj inne</span></button>
+        <button id="shopAutoPlanBtn" class="btn-secondary" type="button">${FitIcons.svg('cart', 15)} <span>Do zakupów</span></button>
+      </div>
+      <button id="applyAutoPlanBtn" class="btn-primary full" type="button" style="margin-top:8px;">
+        ${FitIcons.svg('bolt', 16)}
+        <span>Wstaw cały dzień (${totals.kcal} kcal) do dziennika</span>
+      </button>
+    `);
+
+    document.getElementById('apDietSelect')?.addEventListener('change', (e) => {
+      state.autoPlanConfig = FitStorage.saveAutoPlanConfig({ ...state.autoPlanConfig, dietMode: e.target.value });
+      buildCurrentAutoPlan();
+      renderAutoPlanModalBody();
+    });
+
+    document.getElementById('apMealsCountSelect')?.addEventListener('change', (e) => {
+      state.autoPlanConfig = FitStorage.saveAutoPlanConfig({ ...state.autoPlanConfig, mealsPerDay: Number(e.target.value) });
+      buildCurrentAutoPlan();
+      renderAutoPlanModalBody();
+    });
+
+    document.querySelectorAll('[data-ap-excl]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.apExcl;
+        const curr = new Set(state.autoPlanConfig.exclusions || []);
+        if (curr.has(key)) curr.delete(key);
+        else curr.add(key);
+        state.autoPlanConfig = FitStorage.saveAutoPlanConfig({ ...state.autoPlanConfig, exclusions: Array.from(curr) });
+        buildCurrentAutoPlan();
+        renderAutoPlanModalBody();
+      });
+    });
+
+    document.querySelectorAll('[data-ap-scale]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.apScale);
+        const delta = Number(btn.dataset.delta);
+        const item = state.autoPlanDraft.items[idx];
+        const base = item.baseMeal || item;
+        const nextScale = Math.max(0.5, Math.min(2.5, Math.round((item.scale + delta) * 20) / 20));
+        const slotMeta = { slot: item.slot, diarySlot: item.diarySlot, label: item.slotLabel, pct: item.targetPct };
+        const updated = FitPlanner.scaleMeal ? FitPlanner.scaleMeal(base, nextScale, slotMeta) : null;
+        if (updated) {
+          state.autoPlanDraft.items[idx] = { ...updated, locked: true };
+          state.autoPlanDraft.totals = FitPlanner.computeTotals(state.autoPlanDraft.items, state.autoPlanDraft.targets);
+          renderAutoPlanModalBody();
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-ap-lock]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.apLock);
+        state.autoPlanDraft.items[idx].locked = !state.autoPlanDraft.items[idx].locked;
+        renderAutoPlanModalBody();
+      });
+    });
+
+    document.querySelectorAll('[data-ap-open]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.apOpen);
+        const item = state.autoPlanDraft.items[idx];
+        openMealDetailModal(item.baseMeal || item, item.scale || 1);
+      });
+    });
+
+    document.querySelectorAll('[data-ap-swap]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.apSwap);
+        state.swapSlotIdx = state.swapSlotIdx === idx ? null : idx;
+        renderAutoPlanModalBody();
+      });
+    });
+
+    document.getElementById('closeSwapDrawerBtn')?.addEventListener('click', () => {
+      state.swapSlotIdx = null;
+      renderAutoPlanModalBody();
+    });
+
+    document.querySelectorAll('[data-pick-swap]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = state.swapSlotIdx;
+        if (idx === null || !plan.items[idx]) return;
+        const targetItem = plan.items[idx];
+        const candidates = FitPlanner.getReplacementCandidates(targetItem, getAllMeals(), plan.items, {
+          dietMode,
+          exclusions
+        });
+        const chosen = candidates[Number(btn.dataset.pickSwap)];
+        if (chosen) {
+          state.autoPlanDraft.items[idx] = { ...chosen.preview, locked: true };
+          const rebalanced = FitPlanner.rebalancePlanItems(state.autoPlanDraft.items, state.autoPlanDraft.targets);
+          state.autoPlanDraft.items = rebalanced.items;
+          state.autoPlanDraft.totals = rebalanced.totals;
+          state.swapSlotIdx = null;
+          renderAutoPlanModalBody();
+          showToast(`Podmieniono ${targetItem.slotLabel}!`);
+        }
+      });
+    });
+
+    document.getElementById('rerollAutoPlanBtn').addEventListener('click', () => {
+      buildCurrentAutoPlan();
+      renderAutoPlanModalBody();
+    });
+
+    document.getElementById('shopAutoPlanBtn').addEventListener('click', () => {
+      const ings = plan.items.flatMap((m) => (m.ingredients || []));
+      FitStorage.addShoppingItems(ings);
+      updateShoppingBadge();
+      showToast('Dodano dokładnie przeskalowane składniki do zakupów!');
+    });
+
+    document.getElementById('applyAutoPlanBtn').addEventListener('click', async () => {
+      if (document.getElementById('apReplaceDayCb')?.checked) {
+        await FitAPI.clearDiaryDate(state.selectedDate);
+      }
+      for (const item of plan.items) {
+        await FitAPI.addDiaryEntry({
+          entry_date: state.selectedDate,
+          meal_slot: item.diarySlot || item.slot,
+          name: item.scale && item.scale !== 1 ? `${item.title} (${item.scaleLabel})` : item.title,
+          brand: 'FitBestia Jadłospis',
+          grams: Math.round(350 * (item.scale || 1)),
+          kcal: item.kcal,
+          protein_g: item.protein,
+          carbs_g: item.carbs,
+          sugar_g: Math.round(item.carbs * 0.14),
+          fat_g: item.fat,
+          fiber_g: item.fiber || 5,
+          salt_g: 0.9
+        });
+      }
+      await loadDiary();
+      closeModal();
+      showToast(`Wstawiono zbilansowany dzień (${plan.totals.kcal} kcal)!`);
+    });
   }
 
   async function loadDiary() {
-    document.getElementById('diaryDateInput').value = state.selectedDate;
-    document.getElementById('diaryDateLabel').textContent = formatDateLabel(state.selectedDate);
-    const data = await FitAPI.getDiary(state.selectedDate);
-    state.entries = data.entries || [];
-    state.waterMl = Number(data.water_ml || 0);
+    const res = await FitAPI.getDiary(state.selectedDate);
+    state.entries = res.entries || [];
+    state.waterMl = res.water_ml || 0;
     state.workouts = FitStorage.getWorkoutsByDate(state.selectedDate);
     state.steps = FitStorage.getStepsByDate(state.selectedDate);
     state.checkedSupps = FitStorage.getSupplementsByDate(state.selectedDate);
     renderDiary();
+    renderWater();
+  }
+
+  function renderWater() {
+    const eff = getEffectiveTargets();
+    const targetWater = eff.water;
+    const pct = Math.min(100, Math.round((state.waterMl / Math.max(1, targetWater)) * 100));
+
+    const elCurrent = document.getElementById('progressWaterCurrent');
+    const elTarget = document.getElementById('progressWaterTarget');
+    const elFill = document.getElementById('waterMeterFill');
+    if (elCurrent) elCurrent.textContent = state.waterMl + ' ml';
+    if (elTarget) elTarget.textContent = targetWater;
+    if (elFill) elFill.style.height = pct + '%';
+
+    const dCurr = document.getElementById('diaryWaterCurrent');
+    const dTarget = document.getElementById('diaryWaterTarget');
+    const dFill = document.getElementById('diaryWaterFill');
+    if (dCurr) dCurr.textContent = state.waterMl;
+    if (dTarget) dTarget.textContent = targetWater;
+    if (dFill) dFill.style.height = pct + '%';
   }
 
   function renderDiary() {
-    const p = state.profile;
+    document.getElementById('diaryDateInput').value = state.selectedDate;
+    document.getElementById('diaryDateLabel').textContent = formatDateLabel(state.selectedDate);
+
+    const eff = getEffectiveTargets();
     const totals = state.entries.reduce(
       (acc, e) => {
         acc.kcal += Number(e.kcal || 0);
@@ -875,122 +1222,151 @@
       { kcal: 0, protein: 0, carbs: 0, sugar: 0, fat: 0, fiber: 0, salt: 0 }
     );
 
-    const burnedKcal = state.workouts.reduce((s, w) => s + Number(w.kcal || 0), 0);
-    const eaten = Math.round(totals.kcal);
-    const baseTarget = Math.max(1, Math.round(p.target_kcal));
-    const effectiveBudget = p.eat_back_workouts ? baseTarget + burnedKcal : baseTarget;
-    const diff = effectiveBudget - eaten;
+    const burnedFromWorkouts = state.workouts.reduce((s, w) => s + Number(w.kcal || 0), 0);
+    const burnedFromSteps = Math.round(state.steps * 0.035);
+    const burned = burnedFromWorkouts + burnedFromSteps;
 
-    const dayScore = FitPlanner.calculateDayScore({
+    const eaten = Math.round(totals.kcal);
+    const target = eff.kcal;
+    const effectiveTarget = target + Math.round(burned * 0.5);
+    const remaining = effectiveTarget - eaten;
+    const pct = Math.min(100, Math.round((eaten / Math.max(1, effectiveTarget)) * 100));
+
+    const remEl = document.getElementById('kcalRemaining');
+    const remLabel = document.getElementById('kcalRemainingLabel');
+    if (remaining >= 0) {
+      animateNumber(remEl, remaining);
+      remEl.style.color = '';
+      remLabel.textContent = 'kcal zostało';
+    } else {
+      animateNumber(remEl, Math.abs(remaining));
+      remEl.style.color = '#fb7185';
+      remLabel.textContent = 'kcal ponad cel';
+    }
+
+    document.getElementById('kcalTargetDisplay').textContent = target;
+    document.getElementById('kcalEatenDisplay').textContent = eaten;
+    document.getElementById('kcalBurnedDisplay').textContent = burned;
+
+    const cyclePill = document.getElementById('coachDayCyclePill');
+    if (cyclePill) {
+      if (eff.isCycling) {
+        cyclePill.textContent = eff.modeLabel;
+        cyclePill.classList.remove('hidden');
+      } else {
+        cyclePill.classList.add('hidden');
+      }
+    }
+
+    const circumference = 251.3;
+    const dashOffset = circumference - (circumference * pct) / 100;
+    const ringEl = document.getElementById('kcalRingProgress');
+    ringEl.style.strokeDashoffset = dashOffset.toFixed(1);
+    ringEl.style.stroke = remaining < 0 ? '#fb7185' : 'url(#fbRingGrad)';
+    document.getElementById('kcalRingPct').textContent = pct + '%';
+
+    const pTarget = eff.protein;
+    const cTarget = eff.carbs;
+    const fTarget = eff.fat;
+    const fibTarget = eff.fiber;
+
+    document.getElementById('proteinVal').innerHTML = `${Math.round(totals.protein)} <span class="macro-cap">/ ${pTarget} g</span>`;
+    document.getElementById('carbsVal').innerHTML = `${Math.round(totals.carbs)} <span class="macro-cap">/ ${cTarget} g</span>`;
+    document.getElementById('fatVal').innerHTML = `${Math.round(totals.fat)} <span class="macro-cap">/ ${fTarget} g</span>`;
+
+    document.getElementById('proteinBar').style.width = Math.min(100, (totals.protein / Math.max(1, pTarget)) * 100) + '%';
+    document.getElementById('carbsBar').style.width = Math.min(100, (totals.carbs / Math.max(1, cTarget)) * 100) + '%';
+    document.getElementById('fatBar').style.width = Math.min(100, (totals.fat / Math.max(1, fTarget)) * 100) + '%';
+
+    document.getElementById('fiberVal').textContent = Math.round(totals.fiber);
+    document.getElementById('fiberTarget').textContent = fibTarget;
+    document.getElementById('sugarVal').textContent = Math.round(totals.sugar);
+    document.getElementById('saltVal').textContent = (Math.round(totals.salt * 10) / 10);
+
+    const macroKcal = totals.protein * 4 + totals.carbs * 4 + totals.fat * 9;
+    const pPct = macroKcal > 0 ? Math.round((totals.protein * 4 / macroKcal) * 100) : 0;
+    const cPct = macroKcal > 0 ? Math.round((totals.carbs * 4 / macroKcal) * 100) : 0;
+    const fPct = macroKcal > 0 ? Math.max(0, 100 - pPct - cPct) : 0;
+    document.getElementById('macroRatioDisplay').textContent = `B ${pPct}% · W ${cPct}% · T ${fPct}%`;
+
+    const ribbon = document.getElementById('heroMacroRibbon');
+    if (ribbon) {
+      if (macroKcal > 0) {
+        ribbon.classList.remove('hidden');
+        document.getElementById('ribbonP').style.width = pPct + '%';
+        document.getElementById('ribbonC').style.width = cPct + '%';
+        document.getElementById('ribbonF').style.width = fPct + '%';
+      } else {
+        ribbon.classList.add('hidden');
+      }
+    }
+
+    const scoreObj = FitPlanner.calculateDayScore({
       eatenKcal: eaten,
-      targetKcal: effectiveBudget,
+      targetKcal: target,
       proteinG: totals.protein,
-      targetProteinG: p.target_protein_g,
+      targetProteinG: pTarget,
       fiberG: totals.fiber,
-      targetFiberG: p.target_fiber_g,
+      targetFiberG: fibTarget,
       waterMl: state.waterMl,
-      targetWaterMl: p.target_water_ml,
+      targetWaterMl: eff.water,
       workoutsCount: state.workouts.length,
       steps: state.steps
     });
+    animateNumber(document.getElementById('dayScoreValue'), scoreObj.score);
+    const labelEl = document.getElementById('dayScoreLabel');
+    if (labelEl) {
+      labelEl.textContent = scoreObj.label;
+      labelEl.style.color = scoreObj.color;
+    }
+
     const streak = FitPlanner.calculateStreak(FitStorage.getAllDiary());
+    const streakValEl = document.getElementById('streakValue');
+    streakValEl.textContent = `${streak} ${streak === 1 ? 'dzień' : 'dni'}`;
+    const progressStreakEl = document.getElementById('progressStreakBadge');
+    if (progressStreakEl) progressStreakEl.textContent = streakValEl.textContent;
 
-    const scoreValEl = document.getElementById('dayScoreValue');
-    scoreValEl.textContent = `${dayScore.score}`;
-    scoreValEl.style.color = dayScore.color;
-    document.getElementById('dayScoreLabel').textContent = dayScore.label;
-    document.getElementById('streakValue').textContent = `${streak} ${streak === 1 ? 'dzień' : 'dni'}`;
-
-    const ring = document.getElementById('kcalRingProgress');
-    const circumference = 2 * Math.PI * 40;
-    const pct = Math.min(1, Math.max(0, eaten / effectiveBudget));
-    ring.style.strokeDasharray = circumference.toFixed(2);
-    ring.style.strokeDashoffset = (circumference * (1 - pct)).toFixed(2);
-    ring.style.opacity = pct > 0 ? '1' : '0';
-    ring.classList.toggle('over', eaten > effectiveBudget);
-    const ringPctEl = document.getElementById('kcalRingPct');
-    if (ringPctEl) ringPctEl.textContent = `${Math.round((eaten / effectiveBudget) * 100)}%`;
-
-    animateNumber(document.getElementById('kcalRemaining'), Math.abs(diff));
-    document.getElementById('kcalRemainingLabel').textContent = diff >= 0 ? 'kcal zostało' : 'kcal ponad cel';
-    document.getElementById('kcalTargetDisplay').textContent = effectiveBudget;
-    document.getElementById('kcalEatenDisplay').textContent = eaten;
-    document.getElementById('kcalBurnedDisplay').textContent = burnedKcal;
-
-    const macroKcal = totals.protein * 4 + totals.carbs * 4 + totals.fat * 9;
-    const rP = document.getElementById('ribbonP');
-    const rC = document.getElementById('ribbonC');
-    const rF = document.getElementById('ribbonF');
-    if (macroKcal > 0) {
-      const pPct = Math.round(((totals.protein * 4) / macroKcal) * 100);
-      const cPct = Math.round(((totals.carbs * 4) / macroKcal) * 100);
-      const fPct = Math.max(0, 100 - pPct - cPct);
-      document.getElementById('macroRatioDisplay').textContent = `B ${pPct}% · W ${cPct}% · T ${fPct}%`;
-      if (rP && rC && rF) {
-        rP.style.width = pPct + '%';
-        rC.style.width = cPct + '%';
-        rF.style.width = fPct + '%';
-      }
-    } else {
-      document.getElementById('macroRatioDisplay').textContent = 'B 0% · W 0% · T 0%';
-      if (rP && rC && rF) {
-        rP.style.width = '33%';
-        rC.style.width = '34%';
-        rF.style.width = '33%';
-      }
-    }
-
-    setBar('protein', totals.protein, p.target_protein_g);
-    setBar('carbs', totals.carbs, p.target_carbs_g);
-    setBar('fat', totals.fat, p.target_fat_g);
-
-    document.getElementById('fiberVal').textContent = Math.round(totals.fiber * 10) / 10;
-    document.getElementById('fiberTarget').textContent = p.target_fiber_g;
-    document.getElementById('sugarVal').textContent = Math.round(totals.sugar * 10) / 10;
-    document.getElementById('saltVal').textContent = Math.round(totals.salt * 100) / 100;
-
-    const remP = Math.max(0, Math.round(p.target_protein_g - totals.protein));
-    const smartHint = document.getElementById('smartRecommendHint');
-    if (smartHint) {
-      smartHint.textContent = diff > 80
-        ? `Zostało ${diff} kcal i ${remP} g białka — zobacz dopasowane dania`
-        : 'Cel kaloryczny osiągnięty — zobacz lekkie przekąski';
-    }
-
-    renderWater();
-
-    const stepsTarget = Math.max(1000, Number(p.steps_target || 8000));
+    const stepsTarget = Number(state.profile.activity_level) >= 1.55 ? 10000 : 8000;
     document.getElementById('diaryStepsDisplay').textContent = state.steps;
     document.getElementById('diaryStepsTarget').textContent = stepsTarget;
-    const stepsFill = document.getElementById('diaryStepsFill');
-    if (stepsFill) stepsFill.style.height = `${Math.min(100, (state.steps / stepsTarget) * 100)}%`;
-    const woListEl = document.getElementById('diaryWorkoutsList');
-    if (state.workouts.length === 0) {
-      woListEl.innerHTML = '';
-    } else {
-      woListEl.innerHTML = state.workouts.map((w) => `
-        <div class="meal-split-row">
-          <span class="ico-inline">${FitIcons.svg(FitIcons.workoutIcon(w.type), 14, 'accent-brand')} <span>${escapeHtml(w.name)} (${w.minutes} min)</span></span>
-          <div class="chips-row" style="align-items:center;">
-            <strong style="color:#4ade80;">-${w.kcal} kcal</strong>
-            <button type="button" class="icon-mini-btn" data-del-wo="${w.id}">${FitIcons.svg('close', 13)}</button>
-          </div>
+    document.getElementById('diaryStepsFill').style.width = Math.min(100, Math.round((state.steps / stepsTarget) * 100)) + '%';
+
+    const wkEl = document.getElementById('diaryWorkoutsList');
+    if (wkEl) {
+      wkEl.innerHTML = state.workouts.map((w, idx) => `
+        <div class="workout-pill">
+          <span class="ico-inline">${FitIcons.workoutIcon('run')} <span>${escapeHtml(w.name)} (${w.minutes}m · -${w.kcal} kcal)</span></span>
+          <button type="button" data-del-wk="${idx}">&times;</button>
         </div>
       `).join('');
-      woListEl.querySelectorAll('[data-del-wo]').forEach((b) => {
-        b.addEventListener('click', () => {
-          const next = state.workouts.filter((x) => String(x.id) !== String(b.dataset.delWo));
-          state.workouts = FitStorage.saveWorkoutsByDate(state.selectedDate, next);
+      wkEl.querySelectorAll('[data-del-wk]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const list = FitStorage.getWorkoutsByDate(state.selectedDate);
+          list.splice(Number(btn.dataset.delWk), 1);
+          state.workouts = FitStorage.saveWorkoutsByDate(state.selectedDate, list);
           renderDiary();
         });
       });
     }
 
+    const hintEl = document.getElementById('smartRecommendHint');
+    if (hintEl) {
+      const remP = Math.max(0, Math.round(pTarget - totals.protein));
+      hintEl.textContent = remaining > 120
+        ? `Zostało ${remaining} kcal i ${remP} g białka — zobacz dopasowane dania i boostery`
+        : 'Budżet domknięty — zobacz lekkie boostery białka i błonnika';
+    }
+
+    const suppList = FitStorage.getSupplementCatalog();
     const suppStrip = document.getElementById('supplementsStrip');
-    const catalog = FitStorage.getSupplementCatalog();
-    suppStrip.innerHTML = catalog.map((s) => {
+    suppStrip.innerHTML = suppList.map((s) => {
       const done = state.checkedSupps.includes(s.id);
-      return `<button type="button" class="supp-pill ${done ? 'active' : ''}" data-supp-id="${escapeHtml(s.id)}">${done ? FitIcons.svg('check', 13) : ''}<span>${escapeHtml(s.name)}</span></button>`;
+      return `
+        <button type="button" class="supp-pill ${done ? 'done' : ''}" data-supp-id="${escapeHtml(s.id)}">
+          <span class="supp-check">${done ? FitIcons.svg('check', 12) : ''}</span>
+          <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(s.name)} <small>${escapeHtml(s.dose)}</small></span>
+        </button>
+      `;
     }).join('');
     suppStrip.querySelectorAll('[data-supp-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -999,459 +1375,621 @@
       });
     });
 
-    const container = document.getElementById('mealSlotsContainer');
-    container.innerHTML = SLOTS.map((slot) => {
-      const items = state.entries.filter((e) => e.meal_slot === slot.key);
-      const slotKcal = Math.round(items.reduce((s, i) => s + Number(i.kcal || 0), 0));
+    const slotsContainer = document.getElementById('mealSlotsContainer');
+    const activeSlots = getDiarySlots();
+
+    slotsContainer.innerHTML = activeSlots.map((slot) => {
+      const items = state.entries.filter((e) => {
+        const s = e.meal_slot === 'second_breakfast' ? 'snack2' : (e.meal_slot || 'lunch');
+        return s === slot.key;
+      });
+      const slotKcal = Math.round(items.reduce((s, x) => s + Number(x.kcal || 0), 0));
+      const slotP = Math.round(items.reduce((s, x) => s + Number(x.protein_g || 0), 0));
+
       return `
-        <div class="slot-card ${items.length > 0 ? 'has-items' : ''}">
-          <div class="slot-header">
-            <div class="slot-title-wrap">
-              <span class="slot-ico">${FitIcons.svg(slot.icon, 16)}</span>
-              <h3>${slot.label}</h3>
+        <div class="slot-card">
+          <div class="slot-head">
+            <div class="slot-title">
+              <span class="ico-badge">${FitIcons.svg(slot.icon, 15)}</span>
+              <div>
+                <strong>${escapeHtml(slot.label)}</strong>
+                <div class="muted-xs">${slotKcal} kcal${slotP > 0 ? ` · B ${slotP}g` : ''}</div>
+              </div>
             </div>
-            <div class="slot-right-wrap">
-              <span class="slot-kcal ${slotKcal > 0 ? 'has-kcal' : ''}">${slotKcal} kcal</span>
-              <button class="slot-add-btn" type="button" aria-label="Dodaj do ${slot.label}" data-add-slot="${slot.key}">
-                ${FitIcons.svg('plus', 14)}
+            <div class="chips-row">
+              <button class="slot-copy-btn" data-copy-slot="${slot.key}" title="Kopiuj tę porę z wczoraj" type="button">
+                ${FitIcons.svg('copy', 12)}
+              </button>
+              <button class="mini-add-btn" data-add-slot="${slot.key}" type="button">
+                ${FitIcons.svg('plus', 13)}
+                <span>Dodaj</span>
               </button>
             </div>
           </div>
-          <div class="slot-entries">${items.map((item) => `
-                  <div class="entry-row">
-                    <div class="entry-info">
-                      <div class="entry-name">${escapeHtml(item.name)}</div>
-                      <div class="entry-meta">
-                        ${item.grams} g · B: ${Math.round(item.protein_g)}g · W: ${Math.round(item.carbs_g)}g · T: ${Math.round(item.fat_g)}g
-                      </div>
-                    </div>
-                    <div class="entry-actions">
-                      <span class="entry-kcal-badge">${Math.round(item.kcal)} kcal</span>
-                      <button class="icon-mini-btn" type="button" title="Zmień gramaturę" data-edit-entry="${item.id}">${FitIcons.svg('edit', 13)}</button>
-                      <button class="icon-mini-btn" type="button" title="Usuń" data-del-entry="${item.id}">${FitIcons.svg('trash', 13)}</button>
-                    </div>
+          ${items.length === 0 ? '<div class="slot-empty">Brak produktów — dotknij Dodaj lub zeskanuj kod</div>' : `
+            <div class="slot-items">
+              ${items.map((item) => `
+                <div class="entry-row" data-edit-entry="${item.id}">
+                  <div class="entry-main">
+                    <div class="entry-name">${escapeHtml(item.name)}</div>
+                    <div class="entry-meta">${item.grams}g · B ${Math.round(item.protein_g)}g · W ${Math.round(item.carbs_g)}g · T ${Math.round(item.fat_g)}g</div>
                   </div>
-                `).join('')}</div>
+                  <div class="entry-right">
+                    <strong>${Math.round(item.kcal)} kcal</strong>
+                    <button class="entry-del" data-del-id="${item.id}" aria-label="Usuń wpis" type="button">&times;</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
         </div>
       `;
     }).join('');
 
-    container.querySelectorAll('[data-add-slot]').forEach((btn) => {
+    slotsContainer.querySelectorAll('[data-add-slot]').forEach((btn) => {
       btn.addEventListener('click', () => openAddFoodModal(btn.dataset.addSlot));
     });
-    container.querySelectorAll('[data-edit-entry]').forEach((btn) => {
-      btn.addEventListener('click', () => openEditEntryModal(btn.dataset.editEntry));
-    });
-    container.querySelectorAll('[data-del-entry]').forEach((btn) => {
+
+    slotsContainer.querySelectorAll('[data-copy-slot]').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        await FitAPI.deleteDiaryEntry(state.selectedDate, btn.dataset.delEntry);
-        await loadDiary();
-        showToast('Usunięto wpis');
+        const slotKey = btn.dataset.copySlot;
+        const yesterday = shiftDate(state.selectedDate, -1);
+        const count = await FitAPI.copyDay(yesterday, state.selectedDate, slotKey);
+        if (count > 0) {
+          await loadDiary();
+          showToast(`Skopiowano ${count} pozycji do ${SLOT_META[slotKey]?.label || slotKey}!`);
+        } else {
+          showToast('Wczoraj nie było wpisów dla tej pory dnia.');
+        }
       });
     });
-  }
 
-  function setBar(name, val, target) {
-    const safeTarget = Math.max(1, Number(target || 1));
-    const rounded = Math.round(val * 10) / 10;
-    document.getElementById(name + 'Val').innerHTML = `${rounded} <span class="macro-cap">/ ${safeTarget} g</span>`;
-    document.getElementById(name + 'Bar').style.width = `${Math.min(100, (val / safeTarget) * 100)}%`;
-  }
+    slotsContainer.querySelectorAll('[data-edit-entry]').forEach((row) => {
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('[data-del-id]')) return;
+        const id = row.dataset.editEntry;
+        const entry = state.entries.find((x) => String(x.id) === String(id));
+        if (entry) openEditEntryModal(entry);
+      });
+    });
 
-  function renderWater() {
-    const target = Math.max(500, Number(state.profile.target_water_ml || 2500));
-    document.getElementById('diaryWaterCurrent').textContent = state.waterMl;
-    document.getElementById('diaryWaterTarget').textContent = target;
-    document.getElementById('progressWaterCurrent').textContent = state.waterMl + ' ml';
-    document.getElementById('progressWaterTarget').textContent = target;
-    const pct = Math.min(100, (state.waterMl / target) * 100);
-    document.getElementById('waterMeterFill').style.width = pct + '%';
-    const tileFill = document.getElementById('diaryWaterFill');
-    if (tileFill) tileFill.style.height = pct + '%';
+    slotsContainer.querySelectorAll('[data-del-id]').forEach((btn) => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const removed = await FitAPI.deleteDiaryEntry(state.selectedDate, btn.dataset.delId);
+        await loadDiary();
+        if (removed) {
+          showUndoToast(`Usunięto "${removed.name}"`, removed, async (restored) => {
+            await FitAPI.addDiaryEntry({ ...restored, entry_date: state.selectedDate });
+            await loadDiary();
+            showToast('Przywrócono wpis!');
+          });
+        } else {
+          showToast('Usunięto wpis z dziennika.');
+        }
+      });
+    });
   }
 
   function openSmartRecommendModal() {
-    const eaten = state.entries.reduce((s, e) => s + Number(e.kcal || 0), 0);
-    const eatenP = state.entries.reduce((s, e) => s + Number(e.protein_g || 0), 0);
-    const burned = state.workouts.reduce((s, w) => s + Number(w.kcal || 0), 0);
-    const budget = (state.profile.target_kcal || 2200) + (state.profile.eat_back_workouts ? burned : 0);
-    const remKcal = Math.max(180, Math.round(budget - eaten));
-    const remProt = Math.max(0, Math.round((state.profile.target_protein_g || 150) - eatenP));
-    let mode = 'all';
+    const eff = getEffectiveTargets();
+    const totals = state.entries.reduce(
+      (acc, e) => {
+        acc.kcal += Number(e.kcal || 0);
+        acc.protein += Number(e.protein_g || 0);
+        acc.carbs += Number(e.carbs_g || 0);
+        acc.fat += Number(e.fat_g || 0);
+        return acc;
+      },
+      { kcal: 0, protein: 0, carbs: 0, fat: 0 }
+    );
+    const remainingKcal = Math.max(80, Math.round(eff.kcal - totals.kcal));
+    const remainingProtein = Math.max(0, Math.round(eff.protein - totals.protein));
+    const remainingCarbs = Math.max(0, Math.round(eff.carbs - totals.carbs));
+    const remainingFat = Math.max(0, Math.round(eff.fat - totals.fat));
 
-    function renderRecs() {
-      let pool = getAllMeals();
-      if (mode === 'protein') pool = pool.filter((m) => m.protein >= 30);
-      else if (mode === 'light') pool = pool.filter((m) => m.kcal <= 340);
-      else if (mode === 'shake') pool = pool.filter((m) => m.category === 'shake' || m.category === 'snack');
-
-      const recs = FitPlanner.recommendForRemaining({
-        remainingKcal: remKcal,
-        remainingProtein: remProt,
-        allMeals: pool.length ? pool : getAllMeals()
-      });
-
-      openModal(`
-        <h2>${FitIcons.svg('sparkles', 18, 'accent-brand')} <span>Co zjeść teraz?</span></h2>
-        <p class="muted-small">Dobrano pod pozostałe <strong>${remKcal} kcal</strong> i <strong>${remProt} g białka</strong>.</p>
-        <div class="pills-scroll" style="margin:10px 0;">
-          <button class="pill ${mode === 'all' ? 'active' : ''}" data-rec-mode="all" type="button">Najlepsze</button>
-          <button class="pill ${mode === 'protein' ? 'active' : ''}" data-rec-mode="protein" type="button">Białko 30g+</button>
-          <button class="pill ${mode === 'light' ? 'active' : ''}" data-rec-mode="light" type="button">Lekkie (&le;340)</button>
-          <button class="pill ${mode === 'shake' ? 'active' : ''}" data-rec-mode="shake" type="button">Szejki / Przekąski</button>
-        </div>
-        <div class="recipe-steps">
-          ${recs.map((m) => `
-            <article class="meal-card cat-${escapeHtml(m.category)}" data-rec-slug="${escapeHtml(m.slug)}" style="padding:11px 12px;">
-              <div class="meal-card-top">
-                <div class="meal-card-left">
-                  <span class="dish-badge">${FitIcons.dishSvg(FitIcons.mealDishIcon(m), 20)}</span>
-                  <div>
-                    <div class="meal-title">${escapeHtml(m.title)}</div>
-                    <div class="muted-small">B ${m.protein}g · W ${m.carbs}g · T ${m.fat}g · ${m.prepMinutes} min</div>
-                  </div>
-                </div>
-                <span class="badge kcal">${Math.round(m.kcal)} kcal</span>
-              </div>
-            </article>
-          `).join('')}
-        </div>
-      `);
-
-      document.querySelectorAll('[data-rec-mode]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          mode = btn.dataset.recMode;
-          renderRecs();
-        });
-      });
-
-      document.querySelectorAll('[data-rec-slug]').forEach((card) => {
-        card.addEventListener('click', () => {
-          const meal = getAllMeals().find((x) => x.slug === card.dataset.recSlug);
-          if (meal) openMealDetailModal(meal);
-        });
-      });
-    }
-
-    renderRecs();
-  }
-
-  function openCombosModal() {
-    function renderCombos() {
-      const combos = FitStorage.getCombos();
-      const hasEntriesToday = state.entries.length > 0;
-
-      openModal(`
-        <h2>${FitIcons.svg('layers', 18, 'accent-brand')} <span>Zestawy / Szybkie Combo</span></h2>
-        <p class="muted-small">Zapisz powtarzalny posiłek z dzisiaj jako zestaw, by dodawać go w 1 kliknięcie.</p>
-
-        ${hasEntriesToday ? `
-          <form id="saveSlotComboForm" class="stack-form" style="margin-bottom:14px;">
-            <div class="form-row two-col">
-              <label class="field"><span>Zapisz porę z dzisiaj</span>
-                <select id="comboSlotSelect">
-                  ${SLOTS.map((s) => `<option value="${s.key}">${s.label}</option>`).join('')}
-                </select>
-              </label>
-              <label class="field"><span>Nazwa zestawu</span>
-                <input id="comboNameInput" placeholder="Np. Moje śniadanie stałe" required>
-              </label>
-            </div>
-            <button class="btn-secondary full" type="submit">${FitIcons.svg('plus', 14)} <span>Zapisz jako zestaw</span></button>
-          </form>
-        ` : ''}
-
-        <div class="recipe-steps">
-          ${combos.length === 0
-            ? '<p class="muted-small">Brak zapisanych zestawów. Dodaj najpierw pozycje w Dzienniku i zapisz całą porę jako Combo.</p>'
-            : combos.map((c) => `
-                <div class="meal-card" style="padding:11px 12px;">
-                  <div class="meal-card-top">
-                    <div>
-                      <div class="meal-title">${escapeHtml(c.name)}</div>
-                      <div class="muted-small">${c.items.length} poz. · ${Math.round(c.kcal)} kcal · B ${Math.round(c.protein)}g · W ${Math.round(c.carbs)}g · T ${Math.round(c.fat)}g</div>
-                    </div>
-                    <div class="chips-row">
-                      <button type="button" class="mini-btn primary" data-apply-combo="${escapeHtml(c.id)}">Dodaj</button>
-                      <button type="button" class="icon-mini-btn" data-del-combo="${escapeHtml(c.id)}">${FitIcons.svg('trash', 13)}</button>
-                    </div>
-                  </div>
-                </div>
-              `).join('')}
-        </div>
-      `);
-
-      document.getElementById('saveSlotComboForm')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const slotKey = document.getElementById('comboSlotSelect').value;
-        const name = document.getElementById('comboNameInput').value.trim();
-        const items = state.entries.filter((x) => x.meal_slot === slotKey);
-        if (!items.length) {
-          showToast('Wybrany posiłek dzisiaj jest pusty');
-          return;
-        }
-        FitStorage.saveCombo({
-          name,
-          slot: slotKey,
-          kcal: items.reduce((s, x) => s + Number(x.kcal || 0), 0),
-          protein: items.reduce((s, x) => s + Number(x.protein_g || 0), 0),
-          carbs: items.reduce((s, x) => s + Number(x.carbs_g || 0), 0),
-          fat: items.reduce((s, x) => s + Number(x.fat_g || 0), 0),
-          items
-        });
-        renderCombos();
-        showToast('Zapisano zestaw Combo!');
-      });
-
-      document.querySelectorAll('[data-apply-combo]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const combo = FitStorage.getCombos().find((x) => x.id === btn.dataset.applyCombo);
-          if (!combo) return;
-          for (const item of combo.items) {
-            await FitAPI.addDiaryEntry({
-              ...item,
-              entry_date: state.selectedDate
-            });
-          }
-          closeModal();
-          await loadDiary();
-          showToast(`Dodano zestaw: ${combo.name}`);
-        });
-      });
-
-      document.querySelectorAll('[data-del-combo]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          FitStorage.deleteCombo(btn.dataset.delCombo);
-          renderCombos();
-        });
-      });
-    }
-
-    renderCombos();
-  }
-
-  function openEditEntryModal(entryId) {
-    const item = state.entries.find((e) => String(e.id) === String(entryId));
-    if (!item) return;
+    const suggestions = FitPlanner.recommendForRemaining({
+      remainingKcal,
+      remainingProtein,
+      allMeals: getAllMeals()
+    });
+    const boosters = window.FitCoach?.findMicroBoosters
+      ? FitCoach.findMicroBoosters({
+          gapKcal: remainingKcal,
+          gapProtein: remainingProtein,
+          gapCarbs: remainingCarbs,
+          gapFat: remainingFat
+        })
+      : [];
 
     openModal(`
-      <h2>Edytuj porcję</h2>
-      <p class="muted-small">${escapeHtml(item.name)}</p>
-      <form id="editGramsForm" class="stack-form">
-        <label class="field">
-          <span>Nowa gramatura (g / ml)</span>
-          <input id="editGramsInput" type="number" min="1" max="5000" step="1" value="${item.grams}" required>
-        </label>
-        <button class="btn-primary full" type="submit">Zaktualizuj porcję</button>
-      </form>
+      <h2>Co jeszcze zjeść dzisiaj?</h2>
+      <p class="muted-small">Zostało: <strong>${remainingKcal} kcal</strong> · B <strong>${remainingProtein}g</strong> · W ${remainingCarbs}g · T ${remainingFat}g</p>
+
+      ${boosters.length ? `
+        <div class="detail-section">
+          <h3>Szybkie mikro-boostery do 150 kcal / wysokie białko</h3>
+          <div class="quick-food-list">
+            ${boosters.slice(0, 3).map((b, idx) => `
+              <div class="quick-food-row" data-add-booster="${idx}">
+                <div>
+                  <strong>${escapeHtml(b.name)}</strong>
+                  <div class="muted-small">${escapeHtml(b.unitLabel)} · B ${b.protein}g · W ${b.carbs}g · T ${b.fat}g</div>
+                </div>
+                <span class="badge kcal">+ ${b.kcal} kcal</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="detail-section">
+        <h3>Dopasowane posiłki z księgi (kliknij aby przeskalować lub dodać)</h3>
+        <div class="recipe-steps">
+          ${suggestions.map((m) => {
+            const fitScale = Math.max(0.5, Math.min(2, Math.round((remainingKcal / Math.max(120, m.kcal)) * 4) / 4));
+            const sKcal = Math.round(m.kcal * fitScale);
+            const sP = Math.round(m.protein * fitScale);
+            return `
+              <div class="step-item" style="justify-content:space-between; align-items:center; cursor:pointer;" data-rec-slug="${escapeHtml(m.slug)}" data-rec-scale="${fitScale}">
+                <div class="ico-inline" style="min-width:0; flex:1;">
+                  ${FitIcons.mealDishIcon(m)}
+                  <div>
+                    <strong>${escapeHtml(m.title)}</strong>
+                    <div class="muted-small">${fitScale}x · ${sKcal} kcal · B ${sP}g</div>
+                  </div>
+                </div>
+                <button type="button" class="mini-add-btn" data-quick-rec-slug="${escapeHtml(m.slug)}" data-quick-rec-scale="${fitScale}">Dodaj</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
     `);
 
-    document.getElementById('editGramsForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const newG = Math.max(1, Number(document.getElementById('editGramsInput').value || item.grams));
-      await FitAPI.updateDiaryEntryGrams(state.selectedDate, item.id, newG);
-      closeModal();
-      await loadDiary();
-      showToast('Zaktualizowano gramaturę');
+    document.querySelectorAll('[data-add-booster]').forEach((row) => {
+      row.addEventListener('click', async () => {
+        const b = boosters[Number(row.dataset.addBooster)];
+        if (!b) return;
+        await FitAPI.addDiaryEntry({
+          entry_date: state.selectedDate,
+          meal_slot: 'snack',
+          name: `${b.name} (${b.unitLabel})`,
+          brand: 'FitBestia Booster',
+          grams: b.grams,
+          kcal: b.kcal,
+          protein_g: b.protein,
+          carbs_g: b.carbs,
+          sugar_g: Math.round(b.carbs * 0.15),
+          fat_g: b.fat,
+          fiber_g: 1.5,
+          salt_g: 0.2
+        });
+        await loadDiary();
+        closeModal();
+        showToast(`Dodano ${b.name} (${b.kcal} kcal)!`);
+      });
+    });
+
+    document.querySelectorAll('[data-quick-rec-slug]').forEach((btn) => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const meal = getAllMeals().find((x) => x.slug === btn.dataset.quickRecSlug);
+        const scale = Number(btn.dataset.quickRecScale || 1);
+        if (!meal) return;
+        await FitAPI.addDiaryEntry({
+          entry_date: state.selectedDate,
+          meal_slot: meal.category === 'breakfast' ? 'breakfast' : meal.category === 'lunch' ? 'lunch' : meal.category === 'dinner' ? 'dinner' : 'snack',
+          name: scale !== 1 ? `${meal.title} (${scale}x)` : meal.title,
+          brand: 'FitBestia Rekomendacja',
+          grams: Math.round(320 * scale),
+          kcal: Math.round(meal.kcal * scale),
+          protein_g: Math.round(meal.protein * scale * 10) / 10,
+          carbs_g: Math.round(meal.carbs * scale * 10) / 10,
+          sugar_g: Math.round(meal.carbs * scale * 0.14),
+          fat_g: Math.round(meal.fat * scale * 10) / 10,
+          fiber_g: Math.round((meal.fiber || 5) * scale * 10) / 10,
+          salt_g: 0.8
+        });
+        await loadDiary();
+        closeModal();
+        showToast(`Dodano "${meal.title}" (${scale}x)!`);
+      });
+    });
+
+    document.querySelectorAll('[data-rec-slug]').forEach((row) => {
+      row.addEventListener('click', () => {
+        const meal = getAllMeals().find((x) => x.slug === row.dataset.recSlug);
+        const scale = Number(row.dataset.recScale || 1);
+        if (meal) openMealDetailModal(meal, scale);
+      });
     });
   }
 
-  function openAddFoodModal(defaultSlot = 'lunch') {
-    const recentFoods = FitStorage.getRecentFoods();
-    const allFoods = [...FitStorage.getCustomFoods(), ...(FitMealsData.BUILTIN_FOODS || [])];
+  function openCombosModal() {
+    const combos = FitStorage.getCombos();
+    const slots = getDiarySlots();
+    openModal(`
+      <h2>Ulubione Zestawy (Combos)</h2>
+      <p class="muted-small">Zapisz produkty z dowolnej pory dnia jako gotowy zestaw 1 kliknięciem.</p>
+
+      <div class="detail-section">
+        <h3>Zapisz z dzisiejszego dziennika</h3>
+        <div class="form-row two-col">
+          ${slots.map((s) => `<button type="button" class="btn-secondary" data-save-combo-slot="${s.key}">Zapisz ${escapeHtml(s.label)}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Twoje zestawy (${combos.length})</h3>
+        ${combos.length === 0 ? '<p class="muted-small">Brak zapisanych zestawów.</p>' : `
+          <div class="recipe-steps">
+            ${combos.map((c) => {
+              const totalKcal = Math.round(c.items.reduce((s, x) => s + Number(x.kcal || 0), 0));
+              return `
+                <div class="step-item" style="justify-content:space-between; align-items:center;">
+                  <div>
+                    <strong>${escapeHtml(c.name)}</strong>
+                    <div class="muted-small">${c.items.length} składniki · ${totalKcal} kcal</div>
+                  </div>
+                  <div class="chips-row">
+                    <button type="button" class="mini-add-btn" data-apply-combo="${c.id}">Dodaj</button>
+                    <button type="button" class="entry-del" data-del-combo="${c.id}">&times;</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      </div>
+    `);
+
+    document.querySelectorAll('[data-save-combo-slot]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slot = btn.dataset.saveComboSlot;
+        const items = state.entries.filter((e) => (e.meal_slot === 'second_breakfast' ? 'snack2' : e.meal_slot) === slot);
+        if (!items.length) {
+          showToast('Ta pora dnia jest pusta.');
+          return;
+        }
+        const label = SLOT_META[slot]?.label || slot;
+        FitStorage.saveCombo({
+          name: `${label} (${items.map((i) => i.name.split(' ')[0]).slice(0, 2).join(' + ')})`,
+          slot,
+          items: items.map((i) => ({ ...i }))
+        });
+        showToast('Zapisano zestaw!');
+        openCombosModal();
+      });
+    });
+
+    document.querySelectorAll('[data-apply-combo]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const combo = FitStorage.getCombos().find((c) => c.id === btn.dataset.applyCombo);
+        if (!combo) return;
+        for (const it of combo.items) {
+          await FitAPI.addDiaryEntry({ ...it, entry_date: state.selectedDate });
+        }
+        await loadDiary();
+        closeModal();
+        showToast(`Wstawiono zestaw "${combo.name}"!`);
+      });
+    });
+
+    document.querySelectorAll('[data-del-combo]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        FitStorage.deleteCombo(btn.dataset.delCombo);
+        openCombosModal();
+      });
+    });
+  }
+
+  function openEditEntryModal(entry) {
+    const slots = getDiarySlots();
+    const currentSlot = entry.meal_slot === 'second_breakfast' ? 'snack2' : (entry.meal_slot || 'lunch');
+    const ratioBase = Math.max(1, Number(entry.grams));
 
     openModal(`
-      <h2>Dodaj do dziennika</h2>
-      <div class="pills-scroll" style="margin:10px 0;">
-        <button id="foodTabSearch" class="pill active" type="button">Baza produktów</button>
-        <button id="foodTabRecent" class="pill" type="button">Ostatnie (${recentFoods.length})</button>
-        <button id="foodTabManual" class="pill" type="button">Wpisz makro</button>
-        <button id="foodTabScan" class="pill" type="button">${FitIcons.svg('scan', 13)} <span>Skaner</span></button>
-      </div>
-
-      <div id="foodSearchPane">
-        <input id="foodModalSearch" type="search" placeholder="Szukaj np. kurczak, skyr, ryż, jajko, indyk…">
-        <div id="foodModalList" class="recipe-steps" style="margin-top:10px;"></div>
-      </div>
-
-      <div id="foodRecentPane" class="hidden">
-        <div id="foodRecentList" class="recipe-steps"></div>
-      </div>
-
-      <form id="foodManualForm" class="stack-form hidden">
-        <label class="field"><span>Nazwa produktu / posiłku</span><input id="fmName" required placeholder="Np. Kotlet schabowy domowy"></label>
+      <h2>Edytuj wpis: ${escapeHtml(entry.name)}</h2>
+      <p class="muted-small">${escapeHtml(entry.brand || 'FitBestia')} · obecnie ${entry.grams} g</p>
+      <form id="editEntryForm" class="calc-form" style="margin-top:12px;">
         <div class="form-row two-col">
-          <label class="field"><span>Posiłek</span>
-            <select id="fmSlot">
-              ${SLOTS.map((s) => `<option value="${s.key}" ${s.key === defaultSlot ? 'selected' : ''}>${s.label}</option>`).join('')}
+          <label class="field"><span>Gramatura / porcja (g)</span><input id="editGramsInput" type="number" min="1" max="5000" step="1" value="${entry.grams}" required></label>
+          <label class="field">
+            <span>Pora dnia</span>
+            <select id="editSlotSelect">
+              ${slots.map((s) => `<option value="${s.key}" ${currentSlot === s.key ? 'selected' : ''}>${escapeHtml(s.label)}</option>`).join('')}
             </select>
           </label>
-          <label class="field"><span>Porcja (g / ml)</span><input id="fmGrams" type="number" min="1" value="100" required></label>
         </div>
+        <div id="editPreviewBox" class="calc-preview"></div>
         <div class="form-row two-col">
-          <label class="field"><span>Kalorie (kcal dla porcji)</span><input id="fmKcal" type="number" step="0.1" required placeholder="250"></label>
-          <label class="field"><span>Białko (g)</span><input id="fmProtein" type="number" step="0.1" value="0" required></label>
+          <button id="deleteInsideEditBtn" type="button" class="btn-secondary" style="color:#fb7185;">Usuń z dnia</button>
+          <button class="btn-primary" type="submit">Zapisz zmiany</button>
+        </div>
+      </form>
+    `);
+
+    const gramsEl = document.getElementById('editGramsInput');
+    const renderPreview = () => {
+      const r = Number(gramsEl.value || 1) / ratioBase;
+      document.getElementById('editPreviewBox').innerHTML = `
+        <strong>${Math.round(entry.kcal * r)} kcal</strong> ·
+        B ${Math.round(entry.protein_g * r * 10) / 10}g ·
+        W ${Math.round(entry.carbs_g * r * 10) / 10}g ·
+        T ${Math.round(entry.fat_g * r * 10) / 10}g
+      `;
+    };
+    renderPreview();
+    gramsEl.addEventListener('input', renderPreview);
+
+    document.getElementById('deleteInsideEditBtn').addEventListener('click', async () => {
+      await FitAPI.deleteDiaryEntry(state.selectedDate, entry.id);
+      await loadDiary();
+      closeModal();
+      showToast('Usunięto wpis z dziennika.');
+    });
+
+    document.getElementById('editEntryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const g = Math.max(1, Number(gramsEl.value));
+      const newSlot = document.getElementById('editSlotSelect').value;
+      await FitAPI.updateDiaryEntryGrams(state.selectedDate, entry.id, g, newSlot);
+      await loadDiary();
+      closeModal();
+      showToast('Zaktualizowano wpis!');
+    });
+  }
+
+  function openAddFoodModal(defaultSlot) {
+    const slots = getDiarySlots();
+    const customFoods = FitStorage.getCustomFoods();
+    const recents = FitStorage.getRecentFoods();
+    const categories = window.FitFoodsDB?.getCategories ? FitFoodsDB.getCategories() : [
+      { id: 'all', label: 'Wszystkie' },
+      { id: 'Mięso', label: 'Mięso' },
+      { id: 'Nabiał', label: 'Nabiał' },
+      { id: 'Zboża', label: 'Zboża' },
+      { id: 'Owoce', label: 'Owoce' },
+      { id: 'Warzywa', label: 'Warzywa' }
+    ];
+
+    let activeCat = 'all';
+    let activeTag = 'all';
+
+    openModal(`
+      <div class="modal-header-row">
+        <h2>Dodaj produkt (Baza ${FitFoodsDB.BUILTIN_FOODS.length + customFoods.length}+)</h2>
+        <button id="openCustomFoodCreatorBtn" class="mini-btn primary" type="button">+ Własny produkt</button>
+      </div>
+
+      <label class="field" style="margin-top:8px;">
+        <span>Wybierz porę dnia</span>
+        <select id="quickAddSlotSelect">
+          ${slots.map((s) => `<option value="${s.key}" ${s.key === defaultSlot ? 'selected' : ''}>${escapeHtml(s.label)}</option>`).join('')}
+        </select>
+      </label>
+
+      <div class="search-wrap" style="margin-top:10px;">
+        <span class="search-icon">${FitIcons.svg('search', 16)}</span>
+        <input id="quickFoodSearch" type="search" placeholder="Szukaj np. skyr, kurczak, łosoś, płatki, czekolada...">
+      </div>
+
+      <div class="pills-scroll" style="margin-top:8px;">
+        ${categories.map((c) => `<button type="button" class="pill ${c.id === 'all' ? 'active' : ''}" data-food-cat="${escapeHtml(c.id)}">${escapeHtml(c.label)}</button>`).join('')}
+      </div>
+      <div class="pills-scroll" style="margin-top:6px;">
+        <button type="button" class="tag-chip active" data-food-tag="all">Wszystkie</button>
+        <button type="button" class="tag-chip" data-food-tag="highp">Wysokobiałkowe (15g+)</button>
+        <button type="button" class="tag-chip" data-food-tag="lowkcal">Lekkie (&le;120 kcal)</button>
+        <button type="button" class="tag-chip" data-food-tag="fiber">Błonnik (5g+)</button>
+        <button type="button" class="tag-chip" data-food-tag="vegan">Roślinne</button>
+      </div>
+
+      <div id="quickFoodResults" class="quick-food-list" style="margin-top:10px; max-height:46vh; overflow-y:auto;"></div>
+
+      ${recents.length > 0 ? `
+        <h3 style="margin-top:12px;">Ostatnio dodawane</h3>
+        <div id="recentFoodResults" class="quick-food-list"></div>
+      ` : ''}
+    `);
+
+    const resultsEl = document.getElementById('quickFoodResults');
+    const searchEl = document.getElementById('quickFoodSearch');
+
+    const renderList = () => {
+      const matches = FitFoodsDB.search(searchEl.value, activeCat, activeTag, customFoods).slice(0, 40);
+      if (matches.length === 0) {
+        resultsEl.innerHTML = '<p class="muted-small">Brak produktów w tym filtrze. Dodaj własny przyciskiem powyżej.</p>';
+        return;
+      }
+      resultsEl.innerHTML = matches.map((f, idx) => {
+        const quality = FitFoodsDB.rateFoodQuality ? FitFoodsDB.rateFoodQuality(f) : null;
+        return `
+          <div class="quick-food-row" data-pick-food="${idx}">
+            <div style="min-width:0; flex:1;">
+              <strong>${escapeHtml(f.name)}</strong>
+              <div class="muted-small">
+                ${escapeHtml(f.brand || f.category)} · 100g: B ${f.protein_100g}g · W ${f.carbs_100g}g · T ${f.fat_100g}g
+                ${quality ? `<span class="quality-dot ${quality.tone}">${escapeHtml(quality.label)}</span>` : ''}
+              </div>
+            </div>
+            <span class="badge kcal">${Math.round(f.kcal_100g)} kcal</span>
+          </div>
+        `;
+      }).join('');
+
+      resultsEl.querySelectorAll('[data-pick-food]').forEach((row) => {
+        row.addEventListener('click', () => {
+          const food = matches[Number(row.dataset.pickFood)];
+          const slot = document.getElementById('quickAddSlotSelect').value;
+          openPortionPickerForFood(food, slot);
+        });
+      });
+    };
+
+    renderList();
+    searchEl.addEventListener('input', renderList);
+
+    document.querySelectorAll('[data-food-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-food-cat]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCat = btn.dataset.foodCat;
+        renderList();
+      });
+    });
+
+    document.querySelectorAll('[data-food-tag]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-food-tag]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTag = btn.dataset.foodTag;
+        renderList();
+      });
+    });
+
+    document.getElementById('openCustomFoodCreatorBtn')?.addEventListener('click', () => {
+      openCustomFoodModal(document.getElementById('quickAddSlotSelect').value);
+    });
+
+    const recentEl = document.getElementById('recentFoodResults');
+    if (recentEl) {
+      recentEl.innerHTML = recents.slice(0, 8).map((f, idx) => `
+        <div class="quick-food-row" data-pick-recent="${idx}">
+          <div>
+            <strong>${escapeHtml(f.name)}</strong>
+            <div class="muted-small">Porcja: ${f.serving_g}g · B ${f.protein_100g}g / 100g</div>
+          </div>
+          <span class="badge kcal">${Math.round(f.kcal_100g)} kcal</span>
+        </div>
+      `).join('');
+      recentEl.querySelectorAll('[data-pick-recent]').forEach((row) => {
+        row.addEventListener('click', () => {
+          const food = recents[Number(row.dataset.pickRecent)];
+          const slot = document.getElementById('quickAddSlotSelect').value;
+          openPortionPickerForFood(food, slot);
+        });
+      });
+    }
+  }
+
+  function openCustomFoodModal(defaultSlot) {
+    openModal(`
+      <h2>Dodaj własny produkt</h2>
+      <p class="muted-small">Wartości wpisz dla 100 g produktu — produkt zapisze się na stałe w Twojej bazie.</p>
+      <form id="customFoodCreateForm" class="calc-form" style="margin-top:10px;">
+        <div class="form-row two-col">
+          <label class="field"><span>Nazwa produktu</span><input id="cfName" type="text" placeholder="np. Kefir proteinowy" required></label>
+          <label class="field"><span>Firma / Kategoria</span><input id="cfBrand" type="text" value="Własny"></label>
         </div>
         <div class="form-row three-col">
-          <label class="field"><span>Węgle (g)</span><input id="fmCarbs" type="number" step="0.1" value="0" required></label>
-          <label class="field"><span>Tłuszcze (g)</span><input id="fmFat" type="number" step="0.1" value="0" required></label>
-          <label class="field"><span>Błonnik (g)</span><input id="fmFiber" type="number" step="0.1" value="0"></label>
+          <label class="field"><span>Kcal / 100g</span><input id="cfKcal" type="number" step="0.1" min="0" required></label>
+          <label class="field"><span>Białko (g)</span><input id="cfP" type="number" step="0.1" min="0" required></label>
+          <label class="field"><span>Węgle (g)</span><input id="cfC" type="number" step="0.1" min="0" required></label>
         </div>
+        <div class="form-row three-col">
+          <label class="field"><span>Tłuszcz (g)</span><input id="cfF" type="number" step="0.1" min="0" required></label>
+          <label class="field"><span>Błonnik (g)</span><input id="cfFib" type="number" step="0.1" value="1"></label>
+          <label class="field"><span>Porcja (g)</span><input id="cfServ" type="number" min="1" value="150"></label>
+        </div>
+        <div class="form-row two-col">
+          <button id="backToAddFoodBtn" class="btn-secondary" type="button">Wróć do bazy</button>
+          <button class="btn-primary" type="submit">Zapisz & Wybierz porcję</button>
+        </div>
+      </form>
+    `);
+
+    document.getElementById('backToAddFoodBtn').addEventListener('click', () => openAddFoodModal(defaultSlot));
+    document.getElementById('customFoodCreateForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const food = {
+        name: document.getElementById('cfName').value.trim(),
+        brand: document.getElementById('cfBrand').value.trim() || 'Własny',
+        category: 'Własne',
+        kcal_100g: Number(document.getElementById('cfKcal').value || 0),
+        protein_100g: Number(document.getElementById('cfP').value || 0),
+        carbs_g: Number(document.getElementById('cfC').value || 0),
+        carbs_100g: Number(document.getElementById('cfC').value || 0),
+        sugar_100g: 0,
+        fat_100g: Number(document.getElementById('cfF').value || 0),
+        fiber_100g: Number(document.getElementById('cfFib').value || 0),
+        salt_100g: 0.2,
+        serving_g: Number(document.getElementById('cfServ').value || 100),
+        tags: []
+      };
+      FitStorage.saveCustomFood(food);
+      showToast('Zapisano produkt w Mojej Bazie!');
+      openPortionPickerForFood(food, defaultSlot);
+    });
+  }
+
+  function openPortionPickerForFood(food, slot) {
+    const defGrams = Math.round(Number(food.serving_g || 100));
+    const quality = FitFoodsDB.rateFoodQuality ? FitFoodsDB.rateFoodQuality(food) : null;
+    const presets = FitFoodsDB.portionPresets ? FitFoodsDB.portionPresets(food) : [
+      { grams: 50, label: '50 g' },
+      { grams: 100, label: '100 g' },
+      { grams: defGrams, label: `Porcja (${defGrams}g)` }
+    ];
+
+    openModal(`
+      <h2>${escapeHtml(food.name)}</h2>
+      <p class="muted-small">${escapeHtml(food.brand || food.category || 'FitBestia')} · 100g = ${Math.round(food.kcal_100g)} kcal (B ${food.protein_100g}g · W ${food.carbs_100g}g · T ${food.fat_100g}g)</p>
+      ${quality ? `<div class="quality-banner ${quality.tone}" style="margin-top:8px;">Ocena FitBestia: <strong>${escapeHtml(quality.label)}</strong> (${quality.score}/100)</div>` : ''}
+
+      <div class="portion-presets" style="margin-top:12px;">
+        ${presets.map((p) => `<button type="button" class="chip-btn" data-pgrams="${p.grams}">${escapeHtml(p.label)}</button>`).join('')}
+      </div>
+
+      <form id="portionConfirmForm" class="calc-form" style="margin-top:12px;">
+        <label class="field">
+          <span>Wpisz wagę (g / ml)</span>
+          <input id="portionGramsInput" type="number" min="1" max="5000" step="1" value="${defGrams}" required>
+        </label>
+        <div id="portionMacroPreview" class="calc-preview"></div>
         <button class="btn-primary full" type="submit">Dodaj do dziennika</button>
       </form>
     `);
 
-    const searchPane = document.getElementById('foodSearchPane');
-    const recentPane = document.getElementById('foodRecentPane');
-    const manualForm = document.getElementById('foodManualForm');
-    const listEl = document.getElementById('foodModalList');
-
-    function renderListInto(targetEl, items) {
-      targetEl.innerHTML = items.slice(0, 25).map((f, idx) => `
-        <div class="meal-card" data-pick-idx="${idx}" style="padding:10px 12px;">
-          <div class="meal-card-top">
-            <div>
-              <div style="font-weight:700; font-size:13.5px;">${escapeHtml(f.name)}</div>
-              <div class="muted-small">100 g: ${Math.round(f.kcal_100g)} kcal · B ${f.protein_100g}g · W ${f.carbs_100g}g · T ${f.fat_100g}g</div>
-            </div>
-            <span class="badge kcal">${FitIcons.svg('plus', 11)} Wybierz</span>
-          </div>
-        </div>
-      `).join('') || '<p class="muted-small">Brak pozycji — sprawdź wyszukiwarkę lub skaner.</p>';
-
-      targetEl.querySelectorAll('[data-pick-idx]').forEach((el) => {
-        el.addEventListener('click', () => {
-          openPortionPickerForFood(items[Number(el.dataset.pickIdx)], defaultSlot);
-        });
-      });
-    }
-
-    function renderFoodItems(query = '') {
-      const q = query.trim().toLowerCase();
-      const filtered = allFoods.filter((f) =>
-        !q || f.name.toLowerCase().includes(q) || (f.brand || '').toLowerCase().includes(q)
-      );
-      renderListInto(listEl, filtered);
-    }
-
-    renderFoodItems();
-    renderListInto(document.getElementById('foodRecentList'), recentFoods);
-
-    document.getElementById('foodModalSearch').addEventListener('input', (e) => renderFoodItems(e.target.value));
-
-    function setActiveModalTab(activeId) {
-      ['foodTabSearch', 'foodTabRecent', 'foodTabManual'].forEach((id) => {
-        document.getElementById(id).classList.toggle('active', id === activeId);
-      });
-      searchPane.classList.toggle('hidden', activeId !== 'foodTabSearch');
-      recentPane.classList.toggle('hidden', activeId !== 'foodTabRecent');
-      manualForm.classList.toggle('hidden', activeId !== 'foodTabManual');
-    }
-
-    document.getElementById('foodTabSearch').addEventListener('click', () => setActiveModalTab('foodTabSearch'));
-    document.getElementById('foodTabRecent').addEventListener('click', () => setActiveModalTab('foodTabRecent'));
-    document.getElementById('foodTabManual').addEventListener('click', () => setActiveModalTab('foodTabManual'));
-    document.getElementById('foodTabScan').addEventListener('click', () => {
-      closeModal();
-      switchTab('scanner');
-    });
-
-    manualForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      await FitAPI.addDiaryEntry({
-        entry_date: state.selectedDate,
-        meal_slot: document.getElementById('fmSlot').value,
-        name: document.getElementById('fmName').value.trim(),
-        brand: 'Własny wpis',
-        grams: Number(document.getElementById('fmGrams').value || 100),
-        kcal: Number(document.getElementById('fmKcal').value || 0),
-        protein_g: Number(document.getElementById('fmProtein').value || 0),
-        carbs_g: Number(document.getElementById('fmCarbs').value || 0),
-        sugar_g: 0,
-        fat_g: Number(document.getElementById('fmFat').value || 0),
-        fiber_g: Number(document.getElementById('fmFiber').value || 0),
-        salt_g: 0
-      });
-      closeModal();
-      await loadDiary();
-      showToast('Dodano do dziennika!');
-    });
-  }
-
-  function openPortionPickerForFood(food, defaultSlot) {
-    const defG = Number(food.serving_g || 100);
-    openModal(`
-      <h2>${escapeHtml(food.name)}</h2>
-      <p class="muted-small">${escapeHtml(food.brand || '')} · Na 100g: ${food.kcal_100g} kcal</p>
-      <form id="portionPickForm" class="stack-form">
-        <div class="form-row two-col">
-          <label class="field">
-            <span>Ilość (g / ml)</span>
-            <input id="ppGrams" type="number" min="1" max="3000" value="${defG}" required>
-          </label>
-          <label class="field">
-            <span>Posiłek</span>
-            <select id="ppSlot">
-              ${SLOTS.map((s) => `<option value="${s.key}" ${s.key === defaultSlot ? 'selected' : ''}>${s.label}</option>`).join('')}
-            </select>
-          </label>
-        </div>
-        <div id="ppPreview" class="calc-preview"></div>
-        <button class="btn-primary full" type="submit">
-          ${FitIcons.svg('plus', 15)} <span>Dodaj do dziennika</span>
-        </button>
-      </form>
-    `);
-
-    const gramsIn = document.getElementById('ppGrams');
-    const prev = document.getElementById('ppPreview');
-    function update() {
-      const g = Math.max(1, Number(gramsIn.value || defG));
-      const f = g / 100;
-      prev.innerHTML = `
-        <div class="stat-row"><span>Kalorie (${g} g):</span><strong class="accent-brand">${Math.round(food.kcal_100g * f)} kcal</strong></div>
-        <div class="calc-preview-grid">
-          <div class="calc-kpi"><strong>${(food.protein_100g * f).toFixed(1)} g</strong><span>Białko</span></div>
-          <div class="calc-kpi"><strong>${(food.carbs_100g * f).toFixed(1)} g</strong><span>Węgle</span></div>
-          <div class="calc-kpi"><strong>${(food.fat_100g * f).toFixed(1)} g</strong><span>Tłuszcz</span></div>
-        </div>
+    const gInput = document.getElementById('portionGramsInput');
+    const preview = () => {
+      const g = Math.max(1, Number(gInput.value || 100));
+      const m = FitFoodsDB.computeNutrition(food, g);
+      document.getElementById('portionMacroPreview').innerHTML = `
+        <strong>${Math.round(m.kcal)} kcal</strong> · Białko ${m.protein_g} g · Węgle ${m.carbs_g} g · Tłuszcz ${m.fat_g} g · Błonnik ${m.fiber_g} g
       `;
-    }
-    update();
-    gramsIn.addEventListener('input', update);
+    };
+    preview();
+    gInput.addEventListener('input', preview);
+    document.querySelectorAll('[data-pgrams]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        gInput.value = btn.dataset.pgrams;
+        preview();
+      });
+    });
 
-    document.getElementById('portionPickForm').addEventListener('submit', async (e) => {
+    document.getElementById('portionConfirmForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const g = Math.max(1, Number(gramsIn.value || defG));
-      const f = g / 100;
+      const g = Math.max(1, Number(gInput.value || 100));
+      const m = FitFoodsDB.computeNutrition(food, g);
       await FitAPI.addDiaryEntry({
         entry_date: state.selectedDate,
-        meal_slot: document.getElementById('ppSlot').value,
-        name: food.name,
-        brand: food.brand || '',
+        meal_slot: slot,
         barcode: food.barcode || '',
-        grams: g,
-        kcal: Math.round(food.kcal_100g * f * 10) / 10,
-        protein_g: Math.round(food.protein_100g * f * 10) / 10,
-        carbs_g: Math.round(food.carbs_100g * f * 10) / 10,
-        sugar_g: Math.round((food.sugar_100g || 0) * f * 10) / 10,
-        fat_g: Math.round(food.fat_100g * f * 10) / 10,
-        fiber_g: Math.round((food.fiber_100g || 0) * f * 10) / 10,
-        salt_g: Math.round((food.salt_100g || 0) * f * 100) / 100
+        name: food.name,
+        brand: food.brand || food.category || '',
+        ...m
       });
-      closeModal();
       await loadDiary();
-      showToast('Dodano produkt!');
+      closeModal();
+      showToast(`Dodano ${food.name} (${g}g)!`);
     });
-  }
-
-  function getAllMeals() {
-    return [...state.customMeals, ...(FitMealsData.READY_MEALS || [])];
   }
 
   function openMealsSubTab(mode) {
     FitStorage.saveUiState({ mealsSubTab: mode });
-    const isRecipes = mode === 'recipes';
+    const isRecipes = mode !== 'week';
     document.getElementById('mealsSubTabRecipes').classList.toggle('active', isRecipes);
     document.getElementById('mealsSubTabWeekPlan').classList.toggle('active', !isRecipes);
     document.getElementById('mealsRecipesPane').classList.toggle('hidden', !isRecipes);
@@ -1460,463 +1998,444 @@
   }
 
   function renderWeekPlan() {
-    const target = Math.round(state.profile.target_kcal || 2228);
-    document.getElementById('weekPlanTargetKcal').textContent = target;
+    const eff = getEffectiveTargets();
+    const targetKcal = eff.kcal;
+    document.getElementById('weekPlanTargetKcal').textContent = targetKcal;
+    const cfg = state.autoPlanConfig || {};
 
-    if (!state.weeklyPlan || Math.abs((state.weeklyPlan.targetKcal || 0) - target) > 250) {
-      state.weeklyPlan = FitPlanner.generateWeeklyPlan(state.profile, getAllMeals());
-      FitStorage.saveWeeklyPlan(state.weeklyPlan);
-    }
+    const templatesEl = document.getElementById('planTemplatesGrid');
+    if (templatesEl) {
+      templatesEl.innerHTML = FitMealsData.PLAN_TEMPLATES.map((tpl) => {
+        const active = (state.weeklyPlan?.templateTitle === tpl.title);
+        return `
+          <button type="button" class="tpl-card ${active ? 'active' : ''}" data-apply-tpl="${tpl.id}">
+            <strong>${escapeHtml(tpl.title)}</strong>
+            <span>${escapeHtml(tpl.subtitle)}</span>
+          </button>
+        `;
+      }).join('');
 
-    const listEl = document.getElementById('weekPlanDaysList');
-    const tplGrid = document.getElementById('planTemplatesGrid');
-    if (tplGrid) {
-      const templates = FitMealsData.PLAN_TEMPLATES || [];
-      tplGrid.innerHTML = templates.map((t) => `
-        <button type="button" class="template-card" data-tpl-id="${escapeHtml(t.id)}">
-          <span class="badge kcal" style="align-self:flex-start;">${escapeHtml(t.badge)} · ${t.targetKcal} kcal</span>
-          <strong>${escapeHtml(t.title)}</strong>
-          <span class="muted-small">${escapeHtml(t.subtitle)}</span>
-        </button>
-      `).join('');
-      tplGrid.querySelectorAll('[data-tpl-id]').forEach((btn) => {
+      templatesEl.querySelectorAll('[data-apply-tpl]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const tpl = templates.find((x) => x.id === btn.dataset.tplId);
+          const tpl = FitMealsData.PLAN_TEMPLATES.find((t) => t.id === btn.dataset.applyTpl);
           if (!tpl) return;
-          state.weeklyPlan = FitPlanner.generateWeeklyPlan(state.profile, getAllMeals(), {
-            targetKcal: tpl.targetKcal,
-            maxPrep: tpl.maxPrep || null,
-            templateTitle: tpl.title
+          const kcal = tpl.kcalOffset ? Math.max(1400, targetKcal + tpl.kcalOffset) : targetKcal;
+          const nextProfile = { ...state.profile, target_kcal: kcal };
+          if (tpl.dietMode) {
+            state.autoPlanConfig = FitStorage.saveAutoPlanConfig({ ...state.autoPlanConfig, dietMode: tpl.dietMode });
+          }
+          state.weeklyPlan = FitPlanner.generateWeeklyPlan(nextProfile, getAllMeals(), {
+            templateTitle: tpl.title,
+            targetKcal: kcal,
+            dietMode: tpl.dietMode || cfg.dietMode || 'balanced',
+            exclusions: cfg.exclusions || [],
+            mealsPerDay: cfg.mealsPerDay || state.profile.meals_per_day || 4
           });
           FitStorage.saveWeeklyPlan(state.weeklyPlan);
           renderWeekPlan();
-          showToast(`Załadowano szablon: ${tpl.title}`);
+          showToast(`Wygenerowano plan 7-dniowy: ${tpl.title}!`);
         });
       });
     }
-    if (!listEl) return;
 
-    listEl.innerHTML = state.weeklyPlan.days.map((day) => `
+    if (!state.weeklyPlan || !state.weeklyPlan.days || !state.weeklyPlan.days[0]?.totals) {
+      state.weeklyPlan = FitPlanner.generateWeeklyPlan(state.profile, getAllMeals(), {
+        targetKcal,
+        targetProtein: eff.protein,
+        targetCarbs: eff.carbs,
+        targetFat: eff.fat,
+        dietMode: cfg.dietMode || 'balanced',
+        exclusions: cfg.exclusions || [],
+        mealsPerDay: cfg.mealsPerDay || state.profile.meals_per_day || 4
+      });
+      FitStorage.saveWeeklyPlan(state.weeklyPlan);
+    }
+
+    const daysEl = document.getElementById('weekPlanDaysList');
+    daysEl.innerHTML = state.weeklyPlan.days.map((d, dIdx) => `
       <div class="slot-card">
-        <div class="slot-header">
-          <div class="slot-title-wrap">
-            <h3>${day.dayName}</h3>
-            <span class="slot-kcal">${day.totals.kcal} kcal</span>
+        <div class="slot-head">
+          <div>
+            <strong>${escapeHtml(d.dayName)}</strong>
+            <div class="muted-small">Razem: <strong style="color:var(--brand-bright);">${d.totals.kcal} kcal</strong> · B ${d.totals.protein}g · W ${d.totals.carbs}g · T ${d.totals.fat}g</div>
           </div>
-          <button class="mini-btn primary" type="button" data-apply-weekday="${day.dayIndex}">
-            ${FitIcons.svg('bolt', 13)} <span>Wrzuć do dziś</span>
-          </button>
+          <div class="chips-row">
+            <button type="button" class="mini-btn" data-reroll-day="${dIdx}" title="Losuj ten dzień">${FitIcons.svg('shuffle', 12)}</button>
+            <button type="button" class="mini-btn" data-shop-day="${dIdx}">${FitIcons.svg('cart', 12)}</button>
+            <button type="button" class="mini-add-btn" data-insert-day="${dIdx}">Do dziś</button>
+          </div>
         </div>
-        <div class="slot-entries">
-          ${day.items.map((item) => `
-            <div class="entry-row" data-open-plan-meal="${escapeHtml(item.slug)}" style="cursor:pointer;">
-              <div class="entry-info ico-inline">
-                <span class="dish-badge" style="width:36px; height:36px;">${FitIcons.dishSvg(FitIcons.mealDishIcon(item), 18)}</span>
-                <div style="min-width:0;">
-                  <div class="entry-name">${escapeHtml(item.title)} ${item.scale !== 1 ? `(${item.scale}x)` : ''}</div>
-                  <div class="entry-meta">${item.slotLabel} · B ${item.protein}g · W ${item.carbs}g · T ${item.fat}g</div>
-                </div>
+        <div class="slot-items">
+          ${d.items.map((m) => `
+            <div class="entry-row" data-wp-meal="${escapeHtml(m.slug)}" data-wp-scale="${m.scale || 1}">
+              <div class="entry-main">
+                <div class="entry-name">${escapeHtml(m.slotLabel)}: ${escapeHtml(m.title)}</div>
+                <div class="entry-meta">${escapeHtml(m.scaleLabel || (m.scale + 'x'))} · B ${m.protein}g · W ${m.carbs}g · T ${m.fat}g</div>
               </div>
-              <span class="entry-kcal-badge">${item.kcal} kcal</span>
+              <span class="badge kcal">${m.kcal} kcal</span>
             </div>
           `).join('')}
         </div>
       </div>
     `).join('');
 
-    listEl.querySelectorAll('[data-open-plan-meal]').forEach((row) => {
-      row.addEventListener('click', () => {
-        const meal = getAllMeals().find((m) => m.slug === row.dataset.openPlanMeal);
-        if (meal) openMealDetailModal(meal);
+    daysEl.querySelectorAll('[data-reroll-day]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const dIdx = Number(btn.dataset.rerollDay);
+        state.weeklyPlan = FitPlanner.rerollSingleDay(state.weeklyPlan, dIdx, state.profile, getAllMeals());
+        FitStorage.saveWeeklyPlan(state.weeklyPlan);
+        renderWeekPlan();
+        showToast(`Wylosowano nowe posiłki dla: ${state.weeklyPlan.days[dIdx].dayName}`);
       });
     });
 
-    listEl.querySelectorAll('[data-apply-weekday]').forEach((btn) => {
+    daysEl.querySelectorAll('[data-shop-day]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const d = state.weeklyPlan.days[Number(btn.dataset.shopDay)];
+        FitStorage.addShoppingItems(d.items.flatMap((m) => m.ingredients || []));
+        updateShoppingBadge();
+        showToast(`Dodano składniki z dnia ${d.dayName} do listy zakupów!`);
+      });
+    });
+
+    daysEl.querySelectorAll('[data-insert-day]').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        const day = state.weeklyPlan.days[Number(btn.dataset.applyWeekday)];
-        if (!day) return;
-        for (const item of day.items) {
-          const totalG = Math.round((item.ingredients || []).reduce((s, x) => s + Number(x.grams || 0), 0)) || 300;
+        const d = state.weeklyPlan.days[Number(btn.dataset.insertDay)];
+        for (const m of d.items) {
           await FitAPI.addDiaryEntry({
             entry_date: state.selectedDate,
-            meal_slot: item.slot,
-            name: item.title + (item.scale !== 1 ? ` (${item.scale}x)` : ''),
-            brand: 'Plan 7-dniowy FitBestia',
-            grams: totalG,
-            kcal: item.kcal,
-            protein_g: item.protein,
-            carbs_g: item.carbs,
-            sugar_g: 0,
-            fat_g: item.fat,
-            fiber_g: item.fiber || 0,
-            salt_g: 0
+            meal_slot: m.diarySlot || m.slot,
+            name: m.scale !== 1 ? `${m.title} (${m.scaleLabel})` : m.title,
+            brand: 'Plan 7 dni FitBestia',
+            grams: Math.round(350 * (m.scale || 1)),
+            kcal: m.kcal,
+            protein_g: m.protein,
+            carbs_g: m.carbs,
+            sugar_g: Math.round(m.carbs * 0.14),
+            fat_g: m.fat,
+            fiber_g: m.fiber || 5,
+            salt_g: 0.9
           });
         }
         await loadDiary();
         switchTab('diary');
-        showToast(`Dodano jadłospis (${day.dayName}) do dziennika!`);
+        showToast(`Wstawiono ${d.dayName} do dziennika!`);
+      });
+    });
+
+    daysEl.querySelectorAll('[data-wp-meal]').forEach((row) => {
+      row.addEventListener('click', () => {
+        const meal = getAllMeals().find((x) => x.slug === row.dataset.wpMeal);
+        if (meal) openMealDetailModal(meal, Number(row.dataset.wpScale || 1));
       });
     });
   }
 
   function renderMeals() {
-    const q = state.mealSearch.trim().toLowerCase();
-    const meals = getAllMeals().filter((m) => {
-      if (state.mealFilter === 'custom' && !m.isCustom) return false;
-      if (state.mealFilter === 'fav' && !state.favorites.includes(m.slug)) return false;
-      if (!['all', 'custom', 'fav'].includes(state.mealFilter) && m.category !== state.mealFilter) return false;
+    const grid = document.getElementById('mealsGrid');
+    const all = getAllMeals();
+    const countLabelEl = document.getElementById('mealsRecipeCountLabel');
+    if (countLabelEl) countLabelEl.textContent = `Przepisy (${all.length})`;
 
-      if (state.mealTag === 'quick' && Number(m.prepMinutes || 15) > 10) return false;
+    const q = state.mealSearch.trim().toLowerCase();
+
+    const filtered = all.filter((m) => {
+      if (state.mealFilter === 'fav' && !state.favorites.includes(m.slug)) return false;
+      if (state.mealFilter === 'custom' && !m.isCustom) return false;
+      if (!['all', 'fav', 'custom'].includes(state.mealFilter) && m.category !== state.mealFilter) return false;
+
+      if (state.mealTag === 'quick' && Number(m.prepMinutes || 20) > 10) return false;
       if (state.mealTag === 'highp' && Number(m.protein || 0) < 40) return false;
       if (state.mealTag === 'cut' && Number(m.kcal || 0) > 460) return false;
       if (state.mealTag === 'bulk' && Number(m.kcal || 0) < 580) return false;
-      if (state.mealTag === 'prep' && !(m.tags || []).some((t) => t.toLowerCase().includes('prep'))) return false;
+      if (state.mealTag === 'prep' && !(m.tags || []).includes('Meal prep')) return false;
+      if (state.mealTag === 'vege' && !(m.tags || []).some((t) => t.toLowerCase().includes('wegetar'))) return false;
 
       if (!q) return true;
-      const inTitle = m.title.toLowerCase().includes(q);
-      const inTags = (m.tags || []).some((t) => t.toLowerCase().includes(q));
-      const inIng = (m.ingredients || []).some((i) => i.name.toLowerCase().includes(q));
-      return inTitle || inTags || inIng;
+      return (
+        m.title.toLowerCase().includes(q) ||
+        (m.tags || []).some((t) => t.toLowerCase().includes(q)) ||
+        (m.ingredients || []).some((i) => i.name.toLowerCase().includes(q))
+      );
     });
 
-    const grid = document.getElementById('mealsGrid');
-    if (meals.length === 0) {
-      grid.innerHTML = '<div class="card"><p class="muted-small">Brak posiłków pasujących do filtra.</p></div>';
+    if (filtered.length === 0) {
+      grid.innerHTML = '<div class="card"><p class="muted-small">Brak przepisów dla wybranych filtrów.</p></div>';
       return;
     }
 
-    grid.innerHTML = meals.map((m) => {
+    const catLabels = { breakfast: 'Śniadanie', lunch: 'Obiad', dinner: 'Kolacja', snack: 'Przekąska', shake: 'Koktajl' };
+    grid.innerHTML = filtered.map((m) => {
       const isFav = state.favorites.includes(m.slug);
-      const macroSum = Math.max(1, m.protein * 4 + m.carbs * 4 + m.fat * 9);
-      const pPct = Math.round(((m.protein * 4) / macroSum) * 100);
-      const cPct = Math.round(((m.carbs * 4) / macroSum) * 100);
-      const fPct = Math.max(0, 100 - pPct - cPct);
-
       return `
-        <article class="meal-card cat-${escapeHtml(m.category)}" data-meal-slug="${escapeHtml(m.slug)}">
+        <article class="card meal-card" data-meal-slug="${escapeHtml(m.slug)}">
           <div class="meal-card-top">
-            <div class="meal-card-left">
-              <span class="dish-badge">${FitIcons.dishSvg(FitIcons.mealDishIcon(m), 22)}</span>
+            <div class="meal-title-wrap">
+              ${FitIcons.mealDishIcon(m)}
               <div>
-                <div class="meal-title">${escapeHtml(m.title)}</div>
-                <div class="muted-small ico-inline">${FitIcons.svg('clock', 12)} <span>${m.prepMinutes} min · ${escapeHtml(m.difficulty || 'Łatwy')}</span></div>
+                <h3 class="meal-title">${escapeHtml(m.title)}</h3>
+                <div class="meal-sub">${escapeHtml(catLabels[m.category] || 'Danie')} · ${m.prepMinutes || 15} min · ${escapeHtml(m.difficulty || 'Łatwy')}</div>
               </div>
             </div>
-            <div class="meal-card-right">
-              <span class="badge kcal">${Math.round(m.kcal)} kcal</span>
-              <button class="fav-btn ${isFav ? 'active' : ''}" type="button" data-fav-slug="${escapeHtml(m.slug)}" aria-label="Ulubione">
-                ${FitIcons.svg('heart', 14)}
-              </button>
-            </div>
-          </div>
-
-          <div class="meal-macro-bar" aria-hidden="true">
-            <div style="width:${pPct}%; background:var(--protein);"></div>
-            <div style="width:${cPct}%; background:var(--carbs);"></div>
-            <div style="width:${fPct}%; background:var(--fat);"></div>
-          </div>
-
-          <div class="meal-macros-line">
-            <span>B: <strong>${Math.round(m.protein)}g</strong></span>
-            <span>W: <strong>${Math.round(m.carbs)}g</strong></span>
-            <span>T: <strong>${Math.round(m.fat)}g</strong></span>
-            <span>Błonnik: <strong>${Math.round(m.fiber || 0)}g</strong></span>
+            <button type="button" class="fav-btn ${isFav ? 'active' : ''}" data-fav-slug="${escapeHtml(m.slug)}" aria-label="Ulubione">
+              ${FitIcons.svg('heart', 16)}
+            </button>
           </div>
           <div class="meal-badges">
-            ${(m.tags || []).map((t) => `<span class="badge">${escapeHtml(t)}</span>`).join('')}
+            <span class="badge kcal">${m.kcal} kcal</span>
+            <span class="badge macro-p">B ${m.protein}g</span>
+            <span class="badge macro-c">W ${m.carbs}g</span>
+            <span class="badge macro-f">T ${m.fat}g</span>
+            ${m.fiber ? `<span class="badge">Bł ${m.fiber}g</span>` : ''}
+          </div>
+          <div class="meal-tags-row">
+            ${(m.tags || []).slice(0, 3).map((t) => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('')}
           </div>
         </article>
       `;
     }).join('');
 
-    grid.querySelectorAll('[data-fav-slug]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const added = FitStorage.toggleFavoriteMeal(btn.dataset.favSlug);
-        state.favorites = FitStorage.getFavoriteMeals();
-        renderMeals();
-        showToast(added ? 'Dodano do ulubionych' : 'Usunięto z ulubionych');
+    grid.querySelectorAll('.meal-card').forEach((card) => {
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('[data-fav-slug]')) return;
+        const meal = all.find((x) => x.slug === card.dataset.mealSlug);
+        if (meal) openMealDetailModal(meal);
       });
     });
 
-    grid.querySelectorAll('[data-meal-slug]').forEach((card) => {
-      card.addEventListener('click', () => {
-        const meal = getAllMeals().find((x) => x.slug === card.dataset.mealSlug);
-        if (meal) openMealDetailModal(meal);
+    grid.querySelectorAll('[data-fav-slug]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        FitStorage.toggleFavoriteMeal(btn.dataset.favSlug);
+        state.favorites = FitStorage.getFavoriteMeals();
+        renderMeals();
       });
     });
   }
 
-  function openMealDetailModal(meal) {
-    let mult = 1;
-    state.timerSecondsLeft = (meal.prepMinutes || 5) * 60;
+  function openMealDetailModal(meal, initialScale = 1) {
+    let scale = [0.5, 0.75, 1, 1.25, 1.5, 2].includes(initialScale) ? initialScale : (Math.round(initialScale * 4) / 4 || 1);
+    const totalPrepSec = (Number(meal.prepMinutes || 10) * 60);
+    state.timerSecondsLeft = totalPrepSec;
     stopKitchenTimer();
+    const isFav = state.favorites.includes(meal.slug);
+    const slots = getDiarySlots();
 
-    function formatTimer(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    }
+    const formatMMSS = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
-    function renderContent() {
-      const kcal = Math.round(meal.kcal * mult);
-      const p = Math.round(meal.protein * mult * 10) / 10;
-      const c = Math.round(meal.carbs * mult * 10) / 10;
-      const f = Math.round(meal.fat * mult * 10) / 10;
-      const fib = Math.round((meal.fiber || 0) * mult * 10) / 10;
-
-      openModal(`
-        <div style="padding-right:34px; display:flex; align-items:flex-start; gap:10px;">
-          <span class="dish-badge">${FitIcons.dishSvg(FitIcons.mealDishIcon(meal), 22)}</span>
-          <div>
-            <h2 style="font-size:18px; text-transform:none; letter-spacing:0;">${escapeHtml(meal.title)}</h2>
-            <p class="muted-small ico-inline" style="margin-top:3px;">${FitIcons.svg('clock', 12)} <span>Przygotowanie: ${meal.prepMinutes} min · Poziom: ${escapeHtml(meal.difficulty || 'Łatwy')}</span></p>
-          </div>
+    openModal(`
+      <div class="modal-meal-hero">
+        ${FitIcons.mealDishIcon(meal)}
+        <div style="flex:1; min-width:0;">
+          <h2>${escapeHtml(meal.title)}</h2>
+          <p class="muted-small">Czas: ${meal.prepMinutes || 15} min · ${escapeHtml(meal.difficulty || 'Łatwy')}</p>
         </div>
-
-        <div class="pills-scroll" style="margin:12px 0 8px;">
-          ${[0.5, 0.75, 1, 1.25, 1.5, 2].map((mVal) => `
-            <button class="pill ${mult === mVal ? 'active' : ''}" type="button" data-mult="${mVal}">${mVal}x</button>
-          `).join('')}
-          <button id="fitToRemainingBtn" class="pill" type="button">
-            ${FitIcons.svg('target', 13)} <span>Dopasuj pod moje kcal</span>
-          </button>
-        </div>
-
-        <div class="calc-preview">
-          <div class="stat-row"><span>Wartość energetyczna (${mult}x)</span><strong class="accent-brand">${kcal} kcal</strong></div>
-          <div class="calc-preview-grid">
-            <div class="calc-kpi"><strong>${p} g</strong><span>Białko</span></div>
-            <div class="calc-kpi"><strong>${c} g</strong><span>Węgle</span></div>
-            <div class="calc-kpi"><strong>${f} g</strong><span>Tłuszcz</span></div>
-          </div>
-          <div class="muted-small" style="margin-top:8px; text-align:center;">Błonnik: ${fib} g</div>
-        </div>
-
-        <div class="timer-box">
-          <div>
-            <div class="muted-small ico-inline">${FitIcons.svg('clock', 12)} <span>Timer kuchenny</span></div>
-            <div id="timerClockDisplay" class="timer-clock">${formatTimer(state.timerSecondsLeft)}</div>
-          </div>
-          <div class="chips-row">
-            <button id="timerSet4Btn" class="chip-btn" type="button">4m</button>
-            <button id="timerSet10Btn" class="chip-btn" type="button">10m</button>
-            <button id="timerToggleBtn" class="mini-btn primary" type="button">${state.timerRunning ? 'Pauza' : 'Start'}</button>
-          </div>
-        </div>
-
-        <div style="margin-top:14px;">
-          <div class="section-head">
-            <h3>${FitIcons.svg('cart', 15, 'accent-brand')} <span>Składniki</span></h3>
-            <button id="addIngsToShopBtn" class="mini-btn" type="button">${FitIcons.svg('plus', 13)} <span>Lista zakupów</span></button>
-          </div>
-          <div class="recipe-steps">
-            ${(meal.ingredients || []).map((ing) => `
-              <label class="ingredient-item">
-                <input type="checkbox">
-                <span><strong>${Math.round(ing.grams * mult * 10) / 10} ${escapeHtml(ing.unit || 'g')}</strong> — ${escapeHtml(ing.name)}</span>
-              </label>
-            `).join('')}
-          </div>
-        </div>
-
-        <div style="margin-top:14px;">
-          <h3>${FitIcons.svg('utensils', 15, 'accent-brand')} <span>Jak przygotować (krok po kroku)</span></h3>
-          <div class="recipe-steps">
-            ${(meal.steps || []).map((step, i) => `
-              <label class="recipe-step">
-                <input type="checkbox">
-                <span><strong>Krok ${i + 1}:</strong> ${escapeHtml(step)}</span>
-              </label>
-            `).join('')}
-          </div>
-        </div>
-
-        ${meal.tips ? `<div class="notice-box" style="margin-top:12px;">${FitIcons.svg('lightbulb', 16)} <div><strong>Wskazówka:</strong> ${escapeHtml(meal.tips)}</div></div>` : ''}
-
-        <div class="form-row two-col" style="margin-top:16px;">
-          <select id="mealAddSlot">
-            <option value="breakfast" ${meal.category === 'breakfast' ? 'selected' : ''}>Śniadanie</option>
-            <option value="lunch" ${meal.category === 'lunch' ? 'selected' : ''}>Obiad</option>
-            <option value="dinner" ${meal.category === 'dinner' ? 'selected' : ''}>Kolacja</option>
-            <option value="snack" ${['snack', 'shake'].includes(meal.category) ? 'selected' : ''}>Przekąska</option>
-          </select>
-          <button id="addMealToDiaryBtn" class="btn-primary" type="button">
-            ${FitIcons.svg('plus', 15)} <span>Do dziennika</span>
-          </button>
-        </div>
-
-        <button id="showMealQrBtn" class="btn-secondary full" style="margin-top:10px;" type="button">
-          ${FitIcons.svg('qr', 15)} <span>Pokaż kod QR posiłku</span>
+        <button id="modalFavBtn" class="fav-btn ${isFav ? 'active' : ''}" type="button">
+          ${FitIcons.svg('heart', 18)}
         </button>
-        <div id="mealQrWrap" class="hidden" style="text-align:center; margin-top:10px;">
-          <div id="mealQrCode" class="qr-box"></div>
-          <p class="muted-small">Zeskanuj ten kod w zakładce Skaner, aby szybko otworzyć ten posiłek i dodać go do kalorii.</p>
+      </div>
+
+      ${meal.allergens && meal.allergens.length ? `
+        <div class="meal-tags-row" style="margin-top:8px;">
+          <span class="muted-xs">Alergeny:</span>
+          ${meal.allergens.map((a) => `<span class="tag-pill">${escapeHtml(a)}</span>`).join('')}
         </div>
-      `);
+      ` : ''}
 
-      const modalRoot = document.getElementById('modalContent');
-      modalRoot.querySelectorAll('[data-mult]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          mult = Number(btn.dataset.mult);
-          renderContent();
-        });
+      <div class="detail-section">
+        <div class="section-head">
+          <h3>Skala porcji</h3>
+          <div class="scale-pills">
+            ${[0.5, 0.75, 1, 1.25, 1.5, 2].map((sc) => `<button type="button" class="chip-btn ${Math.abs(scale - sc) < 0.05 ? 'active' : ''}" data-meal-scale="${sc}">${sc}x</button>`).join('')}
+          </div>
+        </div>
+        <div id="mealMacroGrid" class="macro-big-grid" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="detail-section">
+        <div class="section-head">
+          <h3>Składniki</h3>
+          <button id="addIngToShopBtn" class="mini-btn" type="button">${FitIcons.svg('cart', 13)} <span>Do zakupów</span></button>
+        </div>
+        <ul id="mealIngredientsUl" class="ingredient-list">${buildScaledIngredientsHtml(meal, scale)}</ul>
+      </div>
+
+      <div class="detail-section">
+        <div class="section-head">
+          <h3>Jak przygotować krok po kroku</h3>
+          <div class="timer-pill">
+            <span id="timerDisplay">${formatMMSS(state.timerSecondsLeft)}</span>
+            <button id="timerToggleBtn" type="button" class="mini-btn">Start</button>
+          </div>
+        </div>
+        <div class="recipe-steps">
+          ${(meal.steps || []).map((st, idx) => `
+            <label class="step-item step-check-label">
+              <input type="checkbox" style="margin-top:2px;">
+              <div>
+                <span class="step-num">${idx + 1}</span>
+                <span>${escapeHtml(st)}</span>
+              </div>
+            </label>
+          `).join('')}
+        </div>
+        ${meal.tips ? `<div class="tip-box"><strong>Wskazówka Szefa Kuchni:</strong> ${escapeHtml(meal.tips)}</div>` : ''}
+      </div>
+
+      <div class="detail-section">
+        <h3>Dodaj do Dziennika (${formatDateLabel(state.selectedDate)})</h3>
+        <div class="form-row two-col" style="margin-top:8px;">
+          <select id="mealAddSlot">
+            ${slots.map((s) => `<option value="${s.key}" ${(meal.category === s.key || (meal.category === 'shake' && s.key === 'snack')) ? 'selected' : ''}>${escapeHtml(s.label)}</option>`).join('')}
+          </select>
+          <button id="addMealToDiaryBtn" class="btn-primary" type="button">Dodaj do dnia</button>
+        </div>
+      </div>
+
+      <div class="detail-section qr-share-card">
+        <div>
+          <strong>Kod QR przepisu FitBestia</strong>
+          <p class="muted-small">Zeskanuj telefonem z zakładki Skaner, aby otworzyć przepis.</p>
+        </div>
+        <div id="mealQrCanvas" class="qr-box"></div>
+      </div>
+
+      ${meal.isCustom ? `
+        <div class="detail-section">
+          <button id="deleteCustomMealBtn" class="mini-btn full" type="button" style="color:#fb7185;">Usuń ten własny przepis</button>
+        </div>
+      ` : ''}
+    `);
+
+    const updateMacrosView = () => {
+      document.getElementById('mealMacroGrid').innerHTML = `
+        <div class="macro-big-card"><strong>${Math.round(meal.kcal * scale)}</strong><span>kcal</span></div>
+        <div class="macro-big-card"><strong style="color:var(--protein);">${Math.round(meal.protein * scale)}g</strong><span>Białko</span></div>
+        <div class="macro-big-card"><strong style="color:var(--carbs);">${Math.round(meal.carbs * scale)}g</strong><span>Węgle</span></div>
+        <div class="macro-big-card"><strong style="color:var(--fat);">${Math.round(meal.fat * scale)}g</strong><span>Tłuszcze</span></div>
+      `;
+      document.getElementById('mealIngredientsUl').innerHTML = buildScaledIngredientsHtml(meal, scale);
+    };
+    updateMacrosView();
+
+    document.querySelectorAll('[data-meal-scale]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        scale = Number(btn.dataset.mealScale);
+        document.querySelectorAll('[data-meal-scale]').forEach((x) => x.classList.remove('active'));
+        btn.classList.add('active');
+        updateMacrosView();
       });
+    });
 
-      document.getElementById('fitToRemainingBtn').addEventListener('click', () => {
-        const eaten = state.entries.reduce((s, e) => s + Number(e.kcal || 0), 0);
-        const burned = state.workouts.reduce((s, w) => s + Number(w.kcal || 0), 0);
-        const budget = (state.profile.target_kcal || 2200) + (state.profile.eat_back_workouts ? burned : 0);
-        const rem = Math.max(180, budget - eaten);
-        mult = Math.max(0.4, Math.min(2.5, Math.round((rem / Math.max(100, meal.kcal)) * 20) / 20));
-        renderContent();
-        showToast(`Dopasowano porcję (${mult}x) do pozostałych ${Math.round(rem)} kcal`);
-      });
-
-      modalRoot.querySelectorAll('.ingredient-item input, .recipe-step input').forEach((chk) => {
-        chk.addEventListener('change', () => {
-          chk.parentElement.classList.toggle('done', chk.checked);
-        });
-      });
-
-      const clockEl = document.getElementById('timerClockDisplay');
-      const toggleBtn = document.getElementById('timerToggleBtn');
-
-      document.getElementById('timerSet4Btn').addEventListener('click', () => {
+    document.getElementById('timerToggleBtn').addEventListener('click', () => {
+      const btn = document.getElementById('timerToggleBtn');
+      const disp = document.getElementById('timerDisplay');
+      if (state.timerRunning) {
         stopKitchenTimer();
-        state.timerSecondsLeft = 240;
-        clockEl.textContent = formatTimer(state.timerSecondsLeft);
-        toggleBtn.textContent = 'Start';
-      });
-      document.getElementById('timerSet10Btn').addEventListener('click', () => {
-        stopKitchenTimer();
-        state.timerSecondsLeft = 600;
-        clockEl.textContent = formatTimer(state.timerSecondsLeft);
-        toggleBtn.textContent = 'Start';
-      });
-      toggleBtn.addEventListener('click', () => {
-        if (state.timerRunning) {
-          stopKitchenTimer();
-          toggleBtn.textContent = 'Start';
-        } else {
-          if (state.timerSecondsLeft <= 0) state.timerSecondsLeft = 300;
-          state.timerRunning = true;
-          toggleBtn.textContent = 'Pauza';
-          state.timerInterval = setInterval(() => {
-            state.timerSecondsLeft -= 1;
-            clockEl.textContent = formatTimer(Math.max(0, state.timerSecondsLeft));
-            if (state.timerSecondsLeft <= 0) {
-              stopKitchenTimer();
-              toggleBtn.textContent = 'Start';
-              playTimerBeep();
-              showToast('Czas gotowania minął!');
-            }
-          }, 1000);
-        }
-      });
+        btn.textContent = 'Start';
+      } else {
+        state.timerRunning = true;
+        btn.textContent = 'Pauza';
+        state.timerInterval = setInterval(() => {
+          state.timerSecondsLeft--;
+          disp.textContent = formatMMSS(Math.max(0, state.timerSecondsLeft));
+          if (state.timerSecondsLeft <= 0) {
+            stopKitchenTimer();
+            btn.textContent = 'Koniec';
+            playTimerBeep();
+            showToast('Czas gotowania minął!');
+          }
+        }, 1000);
+      }
+    });
 
-      document.getElementById('addIngsToShopBtn').addEventListener('click', () => {
-        const scaled = (meal.ingredients || []).map((ing) => ({
-          name: ing.name,
-          grams: Math.round(ing.grams * mult * 10) / 10,
-          unit: ing.unit || 'g'
-        }));
-        FitStorage.addShoppingItems(scaled);
-        updateShoppingBadge();
-        showToast('Dodano składniki do listy zakupów!');
-      });
+    document.getElementById('modalFavBtn').addEventListener('click', () => {
+      FitStorage.toggleFavoriteMeal(meal.slug);
+      state.favorites = FitStorage.getFavoriteMeals();
+      document.getElementById('modalFavBtn').classList.toggle('active', state.favorites.includes(meal.slug));
+      renderMeals();
+    });
 
-      document.getElementById('addMealToDiaryBtn').addEventListener('click', async () => {
-        const slot = document.getElementById('mealAddSlot').value;
-        const totalGrams = Math.round((meal.ingredients || []).reduce((s, x) => s + Number(x.grams || 0), 0) * mult) || 300;
-        await FitAPI.addDiaryEntry({
-          entry_date: state.selectedDate,
-          meal_slot: slot,
-          name: meal.title + (mult !== 1 ? ` (${mult}x)` : ''),
-          brand: 'Gotowy posiłek FitBestia',
-          grams: totalGrams,
-          kcal,
-          protein_g: p,
-          carbs_g: c,
-          sugar_g: 0,
-          fat_g: f,
-          fiber_g: fib,
-          salt_g: 0
-        });
-        closeModal();
-        await loadDiary();
-        switchTab('diary');
-        showToast('Dodano posiłek do dziennika!');
-      });
+    document.getElementById('addIngToShopBtn').addEventListener('click', () => {
+      const scaledIngs = (meal.ingredients || []).map((i) => ({ ...i, grams: Math.round(i.grams * scale) }));
+      FitStorage.addShoppingItems(scaledIngs);
+      updateShoppingBadge();
+      showToast('Składniki dodane do listy zakupów!');
+    });
 
-      document.getElementById('showMealQrBtn').addEventListener('click', () => {
-        const wrap = document.getElementById('mealQrWrap');
-        const box = document.getElementById('mealQrCode');
-        wrap.classList.remove('hidden');
-        box.innerHTML = '';
-        const qrPayload = meal.isCustom
-          ? JSON.stringify({
-              type: 'meal',
-              slug: meal.slug,
-              title: meal.title,
-              kcal: meal.kcal,
-              protein: meal.protein,
-              carbs: meal.carbs,
-              fat: meal.fat,
-              fiber: meal.fiber || 0
-            })
-          : 'fitbestia://meal/' + meal.slug;
+    document.getElementById('deleteCustomMealBtn')?.addEventListener('click', async () => {
+      await FitAPI.deleteCustomMeal(meal);
+      state.customMeals = FitStorage.getCustomMeals();
+      renderMeals();
+      closeModal();
+      showToast('Usunięto własny przepis.');
+    });
 
-        if (typeof QRCode !== 'undefined') {
-          new QRCode(box, {
-            text: qrPayload,
-            width: 190,
-            height: 190,
-            colorDark: '#06070a',
-            colorLight: '#ffffff'
-          });
-        } else {
-          box.innerHTML = `<code style="color:#000; font-size:12px;">${escapeHtml(qrPayload)}</code>`;
-        }
+    const qrWrap = document.getElementById('mealQrCanvas');
+    if (window.QRCode && qrWrap) {
+      new QRCode(qrWrap, {
+        text: JSON.stringify({ app: 'FitBestia', slug: meal.slug, title: meal.title, kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat }),
+        width: 96,
+        height: 96,
+        colorDark: '#0d0f14',
+        colorLight: '#ffffff'
       });
     }
 
-    renderContent();
+    document.getElementById('addMealToDiaryBtn').addEventListener('click', async () => {
+      const slot = document.getElementById('mealAddSlot').value;
+      const baseGrams = (meal.ingredients || []).reduce((sum, i) => sum + Number(i.grams || 0), 0) || 320;
+      await FitAPI.addDiaryEntry({
+        entry_date: state.selectedDate,
+        meal_slot: slot,
+        name: scale === 1 ? meal.title : `${meal.title} (${scale}x)`,
+        brand: 'Księga FitBestia',
+        grams: Math.round(baseGrams * scale),
+        kcal: Math.round(meal.kcal * scale),
+        protein_g: Math.round(meal.protein * scale * 10) / 10,
+        carbs_g: Math.round(meal.carbs * scale * 10) / 10,
+        sugar_g: Math.round(meal.carbs * scale * 0.12),
+        fat_g: Math.round(meal.fat * scale * 10) / 10,
+        fiber_g: Math.round((meal.fiber || 5) * scale * 10) / 10,
+        salt_g: 0.8
+      });
+      await loadDiary();
+      closeModal();
+      switchTab('diary');
+      showToast(`Dodano "${meal.title}" (${scale}x)!`);
+    });
   }
 
   function openCustomMealModal() {
     openModal(`
-      <h2>${FitIcons.svg('star', 18, 'accent-brand')} <span>Nowy własny posiłek</span></h2>
-      <p class="muted-small">Zapisz własne danie z przepisem — dostanie swój kod QR i pojawi się w bazie posiłków.</p>
-      <form id="customMealForm" class="stack-form">
-        <label class="field"><span>Nazwa posiłku</span><input id="cmTitle" required placeholder="Np. Ryż z indykiem i curry"></label>
+      <h2>Stwórz własny posiłek</h2>
+      <p class="muted-small">Zapisz autorski przepis w swojej księdze posiłków z natychmiastowym kodem QR.</p>
+      <form id="customMealForm" class="calc-form" style="margin-top:12px;">
+        <label class="field"><span>Nazwa posiłku</span><input id="cmTitle" type="text" placeholder="np. Omlet z łososiem" required></label>
         <div class="form-row two-col">
-          <label class="field"><span>Kategoria</span>
-            <select id="cmCat">
+          <label class="field">
+            <span>Kategoria</span>
+            <select id="cmCategory">
               <option value="breakfast">Śniadanie</option>
-              <option value="lunch" selected>Obiad</option>
+              <option value="lunch">Obiad</option>
               <option value="dinner">Kolacja</option>
               <option value="snack">Przekąska</option>
               <option value="shake">Koktajl</option>
             </select>
           </label>
-          <label class="field"><span>Czas (min)</span><input id="cmPrep" type="number" min="1" value="15"></label>
+          <label class="field"><span>Czas przygotowania (min)</span><input id="cmTime" type="number" min="1" max="240" value="15" required></label>
         </div>
         <div class="form-row two-col">
-          <label class="field"><span>Kalorie (kcal/porcja)</span><input id="cmKcal" type="number" required value="500"></label>
-          <label class="field"><span>Białko (g)</span><input id="cmProtein" type="number" step="0.1" required value="40"></label>
+          <label class="field"><span>Kcal porcji</span><input id="cmKcal" type="number" min="20" max="3000" required></label>
+          <label class="field"><span>Białko (g)</span><input id="cmProtein" type="number" step="0.5" min="0" required></label>
         </div>
         <div class="form-row two-col">
-          <label class="field"><span>Węgle (g)</span><input id="cmCarbs" type="number" step="0.1" required value="55"></label>
-          <label class="field"><span>Tłuszcze (g)</span><input id="cmFat" type="number" step="0.1" required value="12"></label>
+          <label class="field"><span>Węgle (g)</span><input id="cmCarbs" type="number" step="0.5" min="0" required></label>
+          <label class="field"><span>Tłuszcze (g)</span><input id="cmFat" type="number" step="0.5" min="0" required></label>
         </div>
-        <label class="field"><span>Składniki (każdy w nowej linii, np. "Kurczak 150g")</span>
-          <textarea id="cmIngredients" rows="3" placeholder="Pierś z kurczaka 150g&#10;Ryż basmati 75g"></textarea>
-        </label>
-        <label class="field"><span>Jak przygotować (każdy krok w nowej linii)</span>
-          <textarea id="cmSteps" rows="3" placeholder="Ugotuj ryż.&#10;Usmaż kurczaka z przyprawami."></textarea>
-        </label>
-        <button class="btn-primary full" type="submit">Zapisz posiłek</button>
+        <label class="field"><span>Składniki (każdy w nowej linii)</span><textarea id="cmIngredients" rows="3" placeholder="Jaja 3 szt&#10;Łosoś wędzony 80g"></textarea></label>
+        <label class="field"><span>Jak przygotować (kroki w nowych liniach)</span><textarea id="cmSteps" rows="3" placeholder="Roztrzep jaja..."></textarea></label>
+        <button class="btn-primary full" type="submit">Zapisz własny przepis</button>
       </form>
     `);
 
@@ -1924,74 +2443,133 @@
       e.preventDefault();
       const ingLines = document.getElementById('cmIngredients').value.split('\n').map((s) => s.trim()).filter(Boolean);
       const stepLines = document.getElementById('cmSteps').value.split('\n').map((s) => s.trim()).filter(Boolean);
-
-      const ingredients = ingLines.map((line) => {
-        const m = line.match(/(\d+(?:\.\d+)?)\s*(g|ml|szt)?$/i);
-        return {
-          name: m ? line.replace(m[0], '').trim() || line : line,
-          grams: m ? Number(m[1]) : 100,
-          unit: m && m[2] ? m[2] : 'g'
-        };
-      });
-
       const saved = await FitAPI.saveCustomMeal({
         title: document.getElementById('cmTitle').value.trim(),
-        category: document.getElementById('cmCat').value,
-        prepMinutes: Number(document.getElementById('cmPrep').value || 15),
-        difficulty: 'Łatwy',
-        servings: 1,
-        kcal: Number(document.getElementById('cmKcal').value || 0),
-        protein: Number(document.getElementById('cmProtein').value || 0),
-        carbs: Number(document.getElementById('cmCarbs').value || 0),
-        fat: Number(document.getElementById('cmFat').value || 0),
-        fiber: 5,
+        category: document.getElementById('cmCategory').value,
+        prepMinutes: Number(document.getElementById('cmTime').value || 15),
+        difficulty: 'Własny',
+        kcal: Number(document.getElementById('cmKcal').value),
+        protein: Number(document.getElementById('cmProtein').value),
+        carbs: Number(document.getElementById('cmCarbs').value),
+        fat: Number(document.getElementById('cmFat').value),
+        fiber: 4,
         tags: ['Własny'],
-        ingredients: ingredients.length ? ingredients : [{ name: 'Składniki własne', grams: 250, unit: 'g' }],
-        steps: stepLines.length ? stepLines : ['Przygotuj składniki i podaj na ciepło.'],
-        tips: 'Własny przepis zapisany w FitBestia.'
+        ingredients: ingLines.length ? ingLines.map((line) => ({ name: line, grams: 100, unit: 'porcja' })) : [{ name: 'Składniki własne', grams: 250, unit: 'g' }],
+        steps: stepLines.length ? stepLines : ['Przygotuj według własnej receptury.'],
+        tips: 'Zapisane w Twojej bibliotece FitBestia.'
       });
-
-      state.customMeals = await FitAPI.getCustomMeals();
-      closeModal();
+      state.customMeals = [saved, ...state.customMeals];
       renderMeals();
-      openMealDetailModal(saved);
-      showToast('Zapisano własny posiłek!');
+      closeModal();
+      showToast('Dodano własny posiłek!');
     });
+  }
+
+  function renderQuickBlueprintBox(bp) {
+    const box = document.getElementById('quickPlanResultBox');
+    if (!box) return;
+    box.classList.remove('hidden');
+    const cycling = window.FitCoach?.buildCyclingProfile
+      ? FitCoach.buildCyclingProfile(bp.profile, bp.profile.diet_style || 'balanced')
+      : null;
+
+    box.innerHTML = `
+      <div class="blueprint-head">
+        <div>
+          <span class="badge kcal">${escapeHtml(bp.goalBadge)}</span>
+          <strong style="display:block; margin-top:4px; font-size:17px;">Twój cel dzienny: ${bp.profile.target_kcal} kcal</strong>
+        </div>
+        <div class="blueprint-diff">${bp.dailyDeltaKcal > 0 ? '+' : ''}${bp.dailyDeltaKcal} kcal / dzień</div>
+      </div>
+      <div class="preview-grid">
+        <div><span>BMR (${escapeHtml(bp.profile.formula_used || 'Mifflin')})</span><strong>${bp.profile.bmr_kcal} kcal</strong></div>
+        <div><span>TDEE</span><strong>${bp.profile.tdee_kcal} kcal</strong></div>
+        <div><span>Białko</span><strong style="color:var(--protein);">${bp.profile.target_protein_g} g</strong></div>
+        <div><span>Węgle</span><strong style="color:var(--carbs);">${bp.profile.target_carbs_g} g</strong></div>
+        <div><span>Tłuszcze</span><strong style="color:var(--fat);">${bp.profile.target_fat_g} g</strong></div>
+        <div><span>Woda</span><strong style="color:var(--water);">${bp.profile.target_water_ml} ml</strong></div>
+      </div>
+      ${cycling ? `
+        <div class="blueprint-forecast" style="margin-top:8px;">
+          Rotacja DT / DNT: <strong>Trening ${cycling.trainingDay.kcal} kcal</strong> (W ${cycling.trainingDay.carbs}g) · <strong>Regeneracja ${cycling.restDay.kcal} kcal</strong>
+        </div>
+      ` : ''}
+      ${bp.estimatedWeeks > 0 ? `<div class="blueprint-forecast">Cel: <strong>${bp.profile.target_weight_kg} kg</strong> za ~<strong>${bp.estimatedWeeks} tyg.</strong> (${escapeHtml(bp.estimatedDateIso)})</div>` : ''}
+      <div class="blueprint-splits">
+        <div class="blueprint-splits-title">Optymalny podział na ${bp.mealSplits.length} posiłki:</div>
+        <div class="splits-grid">
+          ${bp.mealSplits.map((ms) => `
+            <div class="split-card">
+              <strong>${escapeHtml(ms.label)}</strong>
+              <span class="split-kcal">${ms.kcal} kcal</span>
+              <span class="split-macro">B ${ms.protein} · W ${ms.carbs} · T ${ms.fat}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  async function applyBlueprint(blueprint, goDiary = false) {
+    state.profile = await FitAPI.saveProfile({ ...state.profile, ...blueprint.profile });
+    state.autoPlanConfig = FitStorage.saveAutoPlanConfig({
+      ...state.autoPlanConfig,
+      dietMode: blueprint.profile.diet_style || state.autoPlanConfig.dietMode || 'balanced',
+      mealsPerDay: blueprint.profile.meals_per_day || 4
+    });
+    syncCalculatorInputs();
+    renderQuickBlueprintBox(blueprint);
+    renderDiary();
+    renderWater();
+    state.weeklyPlan = FitPlanner.generateWeeklyPlan(state.profile, getAllMeals(), state.autoPlanConfig);
+    FitStorage.saveWeeklyPlan(state.weeklyPlan);
+    if (goDiary) switchTab('diary');
   }
 
   function syncCalculatorInputs() {
     const p = state.profile;
     const ui = FitStorage.getUiState();
-    const qp = ui.qpDraft || {};
-    const cd = ui.calcDraft || {};
+    const qpDraft = ui.qpDraft || {};
+    const calcDraft = ui.calcDraft || {};
     const tools = ui.calcTools || {};
 
-    state.qpGender = qp.gender || p.gender || 'male';
-    state.qpGoal = qp.goal || (p.goal_type === 'bulk' ? 'gain' : p.goal_type === 'maintain' ? 'maintain' : 'lose');
-    document.getElementById('qpHeight').value = qp.height ?? p.height_cm;
-    document.getElementById('qpAge').value = qp.age ?? p.age;
-    document.getElementById('qpWeight').value = qp.weight ?? p.weight_kg;
-    document.getElementById('qpActivity').value = String(qp.activity ?? p.activity_level);
-    document.getElementById('qpMealsCount').value = String(qp.meals ?? (p.meals_per_day || 4));
-    document.querySelectorAll('[data-qp-gender]').forEach((b) => b.classList.toggle('active', b.dataset.qpGender === state.qpGender));
-    document.querySelectorAll('[data-qp-goal]').forEach((b) => b.classList.toggle('active', b.dataset.qpGoal === state.qpGoal));
+    state.qpGender = qpDraft.gender || p.gender || 'male';
+    const fallbackGoal = p.goal_type === 'bulk' ? 'gain' : p.goal_type === 'maintain' ? 'maintain' : 'lose';
+    state.qpGoal = qpDraft.goal || fallbackGoal;
 
-    document.getElementById('calcGender').value = cd.gender ?? p.gender;
-    document.getElementById('calcAge').value = cd.age ?? p.age;
-    document.getElementById('calcHeight').value = cd.height ?? p.height_cm;
-    document.getElementById('calcWeight').value = cd.weight ?? p.weight_kg;
-    document.getElementById('calcTargetWeight').value = cd.targetWeight ?? p.target_weight_kg;
-    document.getElementById('calcActivity').value = String(cd.activity ?? p.activity_level);
-    document.getElementById('calcGoal').value = cd.goal ?? p.goal_type;
-    document.getElementById('calcRate').value = String(cd.rate ?? p.weekly_rate_kg);
-    document.getElementById('calcProteinPerKg').value = cd.proteinPerKg ?? (p.protein_per_kg || 2.0);
-    document.getElementById('calcFatPercent').value = cd.fatPercent ?? (p.fat_percent || 28);
+    document.querySelectorAll('[data-qp-gender]').forEach((btn) => btn.classList.toggle('active', btn.dataset.qpGender === state.qpGender));
+    document.querySelectorAll('[data-qp-goal]').forEach((btn) => btn.classList.toggle('active', btn.dataset.qpGoal === state.qpGoal));
 
-    if (tools.rmWeight) document.getElementById('rmWeight').value = tools.rmWeight;
-    if (tools.rmReps) document.getElementById('rmReps').value = tools.rmReps;
-    if (tools.bfWaist) document.getElementById('bfWaist').value = tools.bfWaist;
-    if (tools.bfNeck) document.getElementById('bfNeck').value = tools.bfNeck;
-    if (tools.bfHip) document.getElementById('bfHip').value = tools.bfHip;
+    document.getElementById('qpHeight').value = qpDraft.height ?? p.height_cm;
+    document.getElementById('qpAge').value = qpDraft.age ?? p.age;
+    document.getElementById('qpWeight').value = qpDraft.weight ?? p.weight_kg;
+    document.getElementById('qpActivity').value = String(qpDraft.activity ?? p.activity_level ?? '1.55');
+    document.getElementById('qpMealsCount').value = String(qpDraft.meals ?? p.meals_per_day ?? '4');
+    const qpDietEl = document.getElementById('qpDietStyle');
+    if (qpDietEl) qpDietEl.value = String(qpDraft.dietStyle ?? p.diet_style ?? 'balanced');
+
+    document.getElementById('calcGender').value = calcDraft.gender ?? p.gender;
+    document.getElementById('calcAge').value = calcDraft.age ?? p.age;
+    document.getElementById('calcHeight').value = calcDraft.height ?? p.height_cm;
+    document.getElementById('calcWeight').value = calcDraft.weight ?? p.weight_kg;
+    document.getElementById('calcTargetWeight').value = calcDraft.targetWeight ?? p.target_weight_kg;
+    document.getElementById('calcActivity').value = String(calcDraft.activity ?? p.activity_level ?? '1.55');
+    document.getElementById('calcGoal').value = calcDraft.goal ?? p.goal_type;
+    document.getElementById('calcRate').value = String(calcDraft.rate ?? p.weekly_rate_kg ?? '0.5');
+    document.getElementById('calcProteinPerKg').value = calcDraft.proteinPerKg ?? p.protein_per_kg ?? 2.0;
+    document.getElementById('calcFatPercent').value = calcDraft.fatPercent ?? p.fat_percent ?? 28;
+    const bfEl = document.getElementById('calcBodyFatPct');
+    if (bfEl) bfEl.value = calcDraft.bodyFat ?? (p.body_fat_pct || '');
+    const calcDietEl = document.getElementById('calcDietStyle');
+    if (calcDietEl) calcDietEl.value = calcDraft.dietStyle ?? (p.diet_style || 'balanced');
+    const calcMealsEl = document.getElementById('calcMealsPerDay');
+    if (calcMealsEl) calcMealsEl.value = String(calcDraft.mealsPerDay ?? (p.meals_per_day || 4));
+
+    if (tools.rmWeight && document.getElementById('rmWeight')) document.getElementById('rmWeight').value = tools.rmWeight;
+    if (tools.rmReps && document.getElementById('rmReps')) document.getElementById('rmReps').value = tools.rmReps;
+    if (tools.bfWaist && document.getElementById('bfWaist')) document.getElementById('bfWaist').value = tools.bfWaist;
+    if (tools.bfNeck && document.getElementById('bfNeck')) document.getElementById('bfNeck').value = tools.bfNeck;
+    if (tools.bfHip && document.getElementById('bfHip')) document.getElementById('bfHip').value = tools.bfHip;
 
     updateCalcPreview();
     update1RMPreview();
@@ -1999,6 +2577,7 @@
   }
 
   function readCalcFormValues() {
+    const bfRaw = Number(document.getElementById('calcBodyFatPct')?.value || 0);
     return FitCalculator.calculate({
       gender: document.getElementById('calcGender').value,
       age: document.getElementById('calcAge').value,
@@ -2008,215 +2587,320 @@
       activity_level: document.getElementById('calcActivity').value,
       goal_type: document.getElementById('calcGoal').value,
       weekly_rate_kg: document.getElementById('calcRate').value,
+      meals_per_day: document.getElementById('calcMealsPerDay')?.value || state.profile.meals_per_day || 4,
+      diet_style: document.getElementById('calcDietStyle')?.value || 'balanced',
+      body_fat_pct: bfRaw > 4 ? bfRaw : null,
       protein_per_kg: document.getElementById('calcProteinPerKg').value,
-      fat_percent: document.getElementById('calcFatPercent').value,
-      meals_per_day: document.getElementById('qpMealsCount').value || 4
+      fat_percent: document.getElementById('calcFatPercent').value
     });
   }
 
   function updateCalcPreview() {
-    const res = readCalcFormValues();
-    document.getElementById('bfHipWrap').classList.toggle('hidden', res.gender !== 'female');
+    const calc = readCalcFormValues();
     document.getElementById('calcPreviewBox').innerHTML = `
-      <div class="stat-row"><span>BMR (podstawowa przemiana):</span><strong>${res.bmr_kcal} kcal</strong></div>
-      <div class="stat-row"><span>TDEE (całkowite spalanie):</span><strong>${res.tdee_kcal} kcal</strong></div>
-      <div class="stat-row"><span>Twój cel dzienny:</span><strong class="accent-brand">${res.target_kcal} kcal</strong></div>
-      <div class="calc-preview-grid">
-        <div class="calc-kpi"><strong>${res.target_protein_g} g</strong><span>Białko</span></div>
-        <div class="calc-kpi"><strong>${res.target_carbs_g} g</strong><span>Węgle</span></div>
-        <div class="calc-kpi"><strong>${res.target_fat_g} g</strong><span>Tłuszcze</span></div>
-      </div>
-      <div class="micro-strip">
-        <span>Błonnik: <strong>${res.target_fiber_g} g</strong></span>
-        <span>Woda: <strong>${res.target_water_ml} ml</strong></span>
+      <div class="preview-headline">Cel dzienny: <strong>${calc.target_kcal} kcal</strong> <span class="muted-xs">(${escapeHtml(calc.formula_used || 'Mifflin')})</span></div>
+      <div class="preview-grid">
+        <div><span>BMR</span><strong>${calc.bmr_kcal} kcal</strong></div>
+        <div><span>TDEE</span><strong>${calc.tdee_kcal} kcal</strong></div>
+        <div><span>Białko</span><strong style="color:var(--protein);">${calc.target_protein_g} g</strong></div>
+        <div><span>Węgle</span><strong style="color:var(--carbs);">${calc.target_carbs_g} g</strong></div>
+        <div><span>Tłuszcze</span><strong style="color:var(--fat);">${calc.target_fat_g} g</strong></div>
+        <div><span>Woda</span><strong style="color:var(--water);">${calc.target_water_ml} ml</strong></div>
       </div>
     `;
   }
 
   function update1RMPreview() {
-    const w = document.getElementById('rmWeight')?.value;
-    const r = document.getElementById('rmReps')?.value;
+    const res = FitCalculator.calculate1RM(document.getElementById('rmWeight')?.value, document.getElementById('rmReps')?.value);
     const box = document.getElementById('rmResultBox');
     if (!box) return;
-    const res = FitCalculator.calculate1RM(w, r);
     box.innerHTML = `
-      <div class="stat-row"><span>Szacowane 1RM (rekord):</span><strong class="accent-brand">${res.oneRm} kg</strong></div>
-      <div class="calc-preview-grid">
-        <div class="calc-kpi"><strong>${res.p90} kg</strong><span>90% (3–4 powt.)</span></div>
-        <div class="calc-kpi"><strong>${res.p80} kg</strong><span>80% (7–8 powt.)</span></div>
-        <div class="calc-kpi"><strong>${res.p70} kg</strong><span>70% (10–12 powt.)</span></div>
+      <div class="section-head" style="margin-bottom:6px;">
+        <div class="preview-headline" style="margin-bottom:0;">Szacowany Max (1RM): <strong>${res.oneRm} kg</strong></div>
+        <button id="openCalcPlatesBtn" type="button" class="mini-btn">${FitIcons.svg('plate', 13)} <span>Talerze</span></button>
+      </div>
+      <div class="preview-grid">
+        <div><span>90% (~4 powt.)</span><strong>${res.p90} kg</strong></div>
+        <div><span>80% (~8 powt.)</span><strong>${res.p80} kg</strong></div>
+        <div><span>70% (~12 powt.)</span><strong>${res.p70} kg</strong></div>
       </div>
     `;
+    document.getElementById('openCalcPlatesBtn')?.addEventListener('click', () => {
+      FitWorkouts.openPlateCalculatorModal(openModal, res.p80 || res.oneRm);
+    });
   }
 
   function updateBFPreview() {
+    const gender = document.getElementById('calcGender')?.value || state.profile.gender;
+    const hipWrap = document.getElementById('bfHipWrap');
+    if (hipWrap) hipWrap.classList.toggle('hidden', gender !== 'female');
+    const res = FitCalculator.calculateBodyFat({
+      gender,
+      heightCm: document.getElementById('calcHeight')?.value || state.profile.height_cm,
+      weightKg: document.getElementById('calcWeight')?.value || state.profile.weight_kg,
+      waistCm: document.getElementById('bfWaist')?.value,
+      neckCm: document.getElementById('bfNeck')?.value,
+      hipCm: document.getElementById('bfHip')?.value
+    });
     const box = document.getElementById('bfResultBox');
     if (!box) return;
-    const gender = document.getElementById('calcGender').value;
-    const heightCm = document.getElementById('calcHeight').value;
-    const weightKg = document.getElementById('calcWeight').value;
-    const waistCm = document.getElementById('bfWaist').value;
-    const neckCm = document.getElementById('bfNeck').value;
-    const hipCm = document.getElementById('bfHip').value;
-    const res = FitCalculator.calculateBodyFat({ gender, heightCm, weightKg, waistCm, neckCm, hipCm });
     box.innerHTML = `
-      <div class="calc-preview-grid" style="margin-top:0;">
-        <div class="calc-kpi"><strong>${res.bmi}</strong><span>BMI</span></div>
-        <div class="calc-kpi"><strong class="accent-brand">${res.bodyFatPct}%</strong><span>Tkanka tł.</span></div>
-        <div class="calc-kpi"><strong>${res.leanMass} kg</strong><span>Masa mięśniowa (LBM)</span></div>
+      <div class="section-head" style="margin-bottom:6px;">
+        <span class="muted-small">Wzór US Navy & BMI</span>
+        <button id="applyBfToCalcBtn" type="button" class="mini-btn">Wstaw ${res.bodyFatPct}% do Kcal</button>
+      </div>
+      <div class="preview-grid">
+        <div><span>BMI</span><strong>${res.bmi}</strong></div>
+        <div><span>Tkanka tł.</span><strong style="color:var(--brand-bright);">${res.bodyFatPct}%</strong></div>
+        <div><span>Mięśnie (LBM)</span><strong style="color:var(--emerald);">${res.leanMass} kg</strong></div>
       </div>
     `;
+    document.getElementById('applyBfToCalcBtn')?.addEventListener('click', () => {
+      const el = document.getElementById('calcBodyFatPct');
+      if (el) {
+        el.value = res.bodyFatPct;
+        updateCalcPreview();
+        showToast(`Użyto ${res.bodyFatPct}% BF — BMR liczone wzorem Katch-McArdle (LBM)!`);
+      }
+    });
   }
 
   function renderMeasurementsSummary() {
     const list = FitStorage.getMeasurements();
     const el = document.getElementById('measurementsSummary');
-    if (!el) return;
-    if (!list.length) {
-      el.innerHTML = '<p class="muted-small">Brak zapisanych obwodów — zapisz pierwszy pomiar, aby śledzić zmiany w cm.</p>';
-      return;
-    }
-    const first = list[0];
-    const latest = list[list.length - 1];
-    const fields = [
-      { key: 'waist', label: 'Pas / Talia' },
-      { key: 'chest', label: 'Klatka' },
-      { key: 'arm', label: 'Biceps' },
-      { key: 'thigh', label: 'Udo' },
-      { key: 'hips', label: 'Biodra' }
-    ];
-    el.innerHTML = fields
-      .filter((f) => latest[f.key] > 0)
-      .map((f) => {
-        const diff = first[f.key] > 0 ? Math.round((latest[f.key] - first[f.key]) * 10) / 10 : 0;
-        const diffText = diff === 0 ? 'bez zmian' : (diff > 0 ? `+${diff} cm` : `${diff} cm`);
-        return `
-          <div class="meal-split-row">
-            <span>${f.label} (${latest.date})</span>
-            <strong>${latest[f.key]} cm <span class="muted-small">(${diffText})</span></strong>
+    if (el) {
+      if (!list.length) {
+        el.innerHTML = '<p class="muted-small">Brak zapisanych pomiarów obwodów.</p>';
+      } else {
+        const first = list[0];
+        const latest = list[list.length - 1];
+        const delta = (key) => {
+          if (list.length < 2 || !latest[key] || !first[key]) return '';
+          const d = Math.round((latest[key] - first[key]) * 10) / 10;
+          return d === 0 ? '' : ` <span style="color:${d < 0 ? '#4ade80' : '#38bdf8'};">(${d > 0 ? '+' : ''}${d}cm)</span>`;
+        };
+        el.innerHTML = `
+          <div class="step-item" style="flex-direction:column; gap:6px;">
+            <div style="display:flex; justify-content:space-between; width:100%;">
+              <strong>Ostatni pomiar (${latest.date})</strong>
+              <button id="delLastMeasBtn" type="button" class="mini-btn" style="color:#fb7185;">Usuń ostatni</button>
+            </div>
+            <div class="muted-small">Pas: ${latest.waist || '—'}cm${delta('waist')} · Klatka: ${latest.chest || '—'}cm${delta('chest')} · Biceps: ${latest.arm || '—'}cm${delta('arm')} · Udo: ${latest.thigh || '—'}cm${delta('thigh')}</div>
           </div>
         `;
-      }).join('');
-  }
-
-  async function openWeeklyReportModal() {
-    const data = await FitAPI.getProgress(7);
-    const cals = data.calories || [];
-    const weights = data.weights || [];
-    const streak = FitPlanner.calculateStreak(FitStorage.getAllDiary());
-    const n = Math.max(1, cals.length);
-    const avgKcal = cals.length ? Math.round(cals.reduce((s, x) => s + Number(x.kcal || 0), 0) / n) : 0;
-    const avgP = cals.length ? Math.round(cals.reduce((s, x) => s + Number(x.protein_g || 0), 0) / n) : 0;
-    const avgC = cals.length ? Math.round(cals.reduce((s, x) => s + Number(x.carbs_g || 0), 0) / n) : 0;
-    const avgF = cals.length ? Math.round(cals.reduce((s, x) => s + Number(x.fat_g || 0), 0) / n) : 0;
-
-    let totalWorkouts = 0;
-    let totalBurned = 0;
-    for (let i = 0; i < 7; i++) {
-      const d = shiftDate(todayIso(), -i);
-      const wos = FitStorage.getWorkoutsByDate(d);
-      totalWorkouts += wos.length;
-      totalBurned += wos.reduce((s, w) => s + Number(w.kcal || 0), 0);
+        document.getElementById('delLastMeasBtn')?.addEventListener('click', () => {
+          FitStorage.deleteMeasurement(latest.date);
+          renderMeasurementsSummary();
+          refreshProgress();
+          showToast(`Usunięto pomiar z dnia ${latest.date}`);
+        });
+      }
     }
 
-    const wDelta = weights.length >= 2
-      ? (Number(weights[weights.length - 1].weight_kg) - Number(weights[0].weight_kg)).toFixed(1)
-      : 'brak danych';
+    const chartCont = document.getElementById('measurementsChartContainer');
+    const metricKey = document.getElementById('measurementsMetricSelect')?.value || 'waist';
+    if (chartCont && window.FitCharts?.renderMeasurementsChart) {
+      FitCharts.renderMeasurementsChart(chartCont, list, metricKey);
+    }
+  }
+
+  function openWeeklyReportModal() {
+    const allDiary = FitStorage.getAllDiary();
+    const weights = FitStorage.getWeights();
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = shiftDate(todayIso(), -i);
+      const entries = allDiary[d] || [];
+      days.push({
+        date: d,
+        kcal: entries.reduce((s, x) => s + Number(x.kcal || 0), 0),
+        protein: entries.reduce((s, x) => s + Number(x.protein_g || 0), 0),
+        carbs: entries.reduce((s, x) => s + Number(x.carbs_g || 0), 0),
+        fat: entries.reduce((s, x) => s + Number(x.fat_g || 0), 0)
+      });
+    }
+
+    const diag = window.FitCoach?.analyzeProgress
+      ? FitCoach.analyzeProgress({
+          profile: state.profile,
+          calories: days.map((d) => ({ entry_date: d.date, kcal: d.kcal, protein_g: d.protein, carbs_g: d.carbs, fat_g: d.fat })),
+          weights,
+          measurements: FitStorage.getMeasurements(),
+          checkins: FitStorage.getAllCheckins(),
+          workoutsCount: 0
+        })
+      : null;
 
     openModal(`
-      <div class="brand-banner-card card" style="margin-bottom:14px;">
-        <img src="assets/img/logo.jpg" alt="FitBestia" class="brand-banner-logo">
-        <div>
-          <h2 style="margin:0;">Raport 7-dniowy</h2>
-          <p class="muted-small">Podsumowanie formy FITBESTIA</p>
+      <h2>Raport Tygodniowy & Trener Bestii</h2>
+      <p class="muted-small">Analiza ostatnich 7 dni względem celu (${state.profile.target_kcal} kcal).</p>
+      <div class="detail-section">
+        <div class="macro-big-grid">
+          <div class="macro-big-card"><strong>${diag ? diag.avgKcal : 0}</strong><span>Śr. kcal/dzień</span></div>
+          <div class="macro-big-card"><strong style="color:var(--protein);">${diag ? diag.avgP : 0}g</strong><span>Śr. białko</span></div>
+          <div class="macro-big-card"><strong style="color:var(--emerald);">${diag ? diag.adherencePct : 0}%</strong><span>Dyscyplina</span></div>
+          <div class="macro-big-card"><strong>${diag && diag.slopePerWeek !== null ? (diag.slopePerWeek > 0 ? '+' : '') + diag.slopePerWeek : '—'}</strong><span>Tempo kg/tydz.</span></div>
         </div>
       </div>
 
-      <div class="calc-preview">
-        <div class="stat-row"><span>Dni z wpisami (ostatnie 7d):</span><strong>${cals.length} / 7</strong></div>
-        <div class="stat-row"><span>Aktualna passa (streak):</span><strong class="accent-brand">${streak} dni</strong></div>
-        <div class="stat-row"><span>Średnie kalorie:</span><strong>${avgKcal} / ${state.profile.target_kcal} kcal</strong></div>
-        <div class="stat-row"><span>Treningi w tygodniu:</span><strong>${totalWorkouts} (-${totalBurned} kcal)</strong></div>
-        <div class="stat-row"><span>Zmiana wagi (7d):</span><strong>${wDelta === 'brak danych' ? wDelta : wDelta + ' kg'}</strong></div>
-        <div class="calc-preview-grid">
-          <div class="calc-kpi"><strong>${avgP} g</strong><span>Śr. Białko</span></div>
-          <div class="calc-kpi"><strong>${avgC} g</strong><span>Śr. Węgle</span></div>
-          <div class="calc-kpi"><strong>${avgF} g</strong><span>Śr. Tłuszcz</span></div>
+      ${diag ? `
+        <div class="tip-box" style="margin-top:12px;">
+          <strong>Werdykt Trenera:</strong> ${escapeHtml(diag.coachVerdict)}
+          <div class="muted-small" style="margin-top:4px;">${escapeHtml(diag.etaText)}</div>
+        </div>
+      ` : ''}
+
+      <div class="detail-section">
+        <h3>Dzień po dniu</h3>
+        <div class="recipe-steps">
+          ${days.map((d) => `
+            <div class="step-item" style="justify-content:space-between;">
+              <strong>${escapeHtml(d.date.slice(5))}</strong>
+              <span>${Math.round(d.kcal)} kcal (B ${Math.round(d.protein)}g)</span>
+            </div>
+          `).join('')}
         </div>
       </div>
     `);
   }
 
   async function refreshProgress() {
-    renderWater();
-    const streak = FitPlanner.calculateStreak(FitStorage.getAllDiary());
-    document.getElementById('progressStreakBadge').innerHTML = `${FitIcons.svg('flame', 12)} <span>${streak} ${streak === 1 ? 'dzień' : 'dni'}</span>`;
-    FitCharts.renderHeatmap(
-      document.getElementById('consistencyHeatmap'),
-      FitStorage.getAllDiary(),
-      state.profile.target_kcal
-    );
-    renderMeasurementsSummary();
-
-    const days = Number(document.getElementById('chartRangeSelect').value || 14);
+    const days = Number(document.getElementById('chartRangeSelect')?.value || 14);
     const data = await FitAPI.getProgress(days);
+    const allWeights = FitStorage.getWeights();
     const weights = data.weights || [];
     const calories = data.calories || [];
+    const measurements = FitStorage.getMeasurements();
+    const checkins = FitStorage.getAllCheckins();
 
-    const statsEl = document.getElementById('weightStatsRow');
-    if (weights.length > 0) {
-      const latest = weights[weights.length - 1];
-      const first = weights[0];
-      const delta = (Number(latest.weight_kg) - Number(first.weight_kg)).toFixed(1);
-      const sign = Number(delta) > 0 ? '+' : '';
-      statsEl.innerHTML = `
-        <span>Aktualna: <strong>${Number(latest.weight_kg).toFixed(1)} kg</strong></span>
-        <span>Cel: <strong>${state.profile.target_weight_kg} kg</strong></span>
-        <span>Zmiana (${days}d): <strong>${sign}${delta} kg</strong></span>
-      `;
-    } else {
-      statsEl.innerHTML = `<span>Cel wagowy: <strong>${state.profile.target_weight_kg} kg</strong></span>`;
+    FitCharts.renderWeightChart(document.getElementById('weightChartContainer'), weights, state.profile.target_weight_kg);
+    FitCharts.renderCaloriesChart(document.getElementById('caloriesChartContainer'), calories, state.profile.target_kcal);
+    FitCharts.renderMacrosTrendChart(document.getElementById('macrosTrendChartContainer'), calories);
+    FitCharts.renderHeatmap(document.getElementById('consistencyHeatmap'), FitStorage.getAllDiary(), state.profile.target_kcal);
+
+    const wStatsEl = document.getElementById('weightStatsRow');
+    if (wStatsEl) {
+      if (weights.length > 0) {
+        const firstW = Number(weights[0].weight_kg);
+        const lastW = Number(weights[weights.length - 1].weight_kg);
+        const diffW = Math.round((lastW - firstW) * 10) / 10;
+        const leftW = Math.round((Number(state.profile.target_weight_kg) - lastW) * 10) / 10;
+        wStatsEl.innerHTML = `
+          <span>Ostatnia: <strong>${lastW} kg</strong></span>
+          <span>Zmiana: <strong style="color:${diffW <= 0 ? '#4ade80' : '#fbbf24'};">${diffW > 0 ? '+' : ''}${diffW} kg</strong></span>
+          <span>Do celu: <strong>${leftW > 0 ? '+' : ''}${leftW} kg</strong></span>
+        `;
+      } else {
+        wStatsEl.innerHTML = '';
+      }
     }
 
-    FitCharts.renderWeightChart(
-      document.getElementById('weightChartContainer'),
-      weights,
-      state.profile.target_weight_kg
-    );
-    FitCharts.renderCaloriesChart(
-      document.getElementById('caloriesChartContainer'),
-      calories,
-      state.profile.target_kcal
-    );
-    FitCharts.renderMacrosTrendChart(
-      document.getElementById('macrosTrendChartContainer'),
-      calories
-    );
-
-    const checkin = FitStorage.getCheckinByDate(todayIso());
-    const ciStatus = document.getElementById('checkinStatusText');
-    if (checkin && ciStatus) {
-      document.getElementById('ciSleep').value = checkin.sleep;
-      document.getElementById('ciEnergy').value = checkin.energy;
-      ciStatus.textContent = `Dzisiejszy zapis: ${checkin.sleep}h snu · Energia ${checkin.energy}/5`;
+    const wListEl = document.getElementById('weightHistoryList');
+    if (wListEl) {
+      const recentW = allWeights.slice(-6).reverse();
+      wListEl.innerHTML = recentW.length ? recentW.map((w) => `
+        <span class="chip-btn" style="display:inline-flex; gap:6px;">
+          <span>${w.log_date.slice(5)}: <strong>${w.weight_kg} kg</strong></span>
+          <button type="button" data-del-weight="${w.log_date}" style="background:none; border:none; color:#fb7185; cursor:pointer; padding:0;">&times;</button>
+        </span>
+      `).join('') : '';
+      wListEl.querySelectorAll('[data-del-weight]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          FitStorage.deleteWeight(btn.dataset.delWeight);
+          refreshProgress();
+          showToast('Usunięto pomiar wagi.');
+        });
+      });
     }
 
-    const avgBox = document.getElementById('avgMacrosSummary');
-    if (calories.length > 0) {
-      const n = calories.length;
-      const avgKcal = Math.round(calories.reduce((s, c) => s + Number(c.kcal || 0), 0) / n);
-      const avgP = Math.round(calories.reduce((s, c) => s + Number(c.protein_g || 0), 0) / n);
-      const avgC = Math.round(calories.reduce((s, c) => s + Number(c.carbs_g || 0), 0) / n);
-      const avgF = Math.round(calories.reduce((s, c) => s + Number(c.fat_g || 0), 0) / n);
-      avgBox.innerHTML = `
-        <span>Śr. kcal: <strong>${avgKcal}</strong></span>
-        <span>B: <strong>${avgP}g</strong></span>
-        <span>W: <strong>${avgC}g</strong></span>
-        <span>T: <strong>${avgF}g</strong></span>
-      `;
-    } else {
-      avgBox.innerHTML = '<span>Brak danych do średnich makroskładników.</span>';
+    const avgEl = document.getElementById('avgMacrosSummary');
+    if (avgEl) {
+      const activeDays = calories.filter((c) => Number(c.kcal) > 0);
+      if (activeDays.length > 0) {
+        const n = activeDays.length;
+        const avgK = Math.round(activeDays.reduce((s, c) => s + Number(c.kcal || 0), 0) / n);
+        const avgP = Math.round(activeDays.reduce((s, c) => s + Number(c.protein_g || 0), 0) / n);
+        const avgC = Math.round(activeDays.reduce((s, c) => s + Number(c.carbs_g || 0), 0) / n);
+        const avgF = Math.round(activeDays.reduce((s, c) => s + Number(c.fat_g || 0), 0) / n);
+        avgEl.innerHTML = `<span>Średnio (${n}d): <strong>${avgK} kcal</strong></span><span>B <strong>${avgP}g</strong></span><span>W <strong>${avgC}g</strong></span><span>T <strong>${avgF}g</strong></span>`;
+      } else {
+        avgEl.innerHTML = '';
+      }
     }
+
+    if (window.FitCoach?.analyzeProgress) {
+      const diag = FitCoach.analyzeProgress({
+        profile: state.profile,
+        calories,
+        weights: allWeights,
+        measurements,
+        checkins,
+        workoutsCount: state.workouts.length
+      });
+
+      const banner = document.getElementById('coachProgressBanner');
+      if (banner) {
+        const readiness = FitCoach.computeReadinessScore
+          ? FitCoach.computeReadinessScore({
+              sleep: diag.avgSleep || 7.5,
+              energy: diag.avgEnergy || 4,
+              adherencePct: diag.adherencePct || 80
+            })
+          : null;
+        const refeed = FitCoach.computeRefeedSchedule
+          ? FitCoach.computeRefeedSchedule(state.profile, Math.max(1, Math.round(diag.loggedDaysCount / 7)))
+          : null;
+        banner.innerHTML = `
+          <div class="section-head">
+            <div>
+              <strong>Trener Bestii — Diagnoza & Korekta</strong>
+              <div class="muted-xs">Dyscyplina ${diag.adherencePct}% · Trend 7-dniowy: ${diag.latestAvg} kg</div>
+            </div>
+            ${diag.suggestedKcalDelta !== 0 ? `<button id="applyCoachDeltaBtn" class="mini-btn primary" type="button">Koryguj ${diag.suggestedKcalDelta > 0 ? '+' : ''}${diag.suggestedKcalDelta} kcal</button>` : ''}
+          </div>
+          <p class="muted-small" style="margin-top:6px;">${escapeHtml(diag.coachVerdict)}</p>
+          <div class="muted-xs" style="margin-top:4px; color:#38bdf8;">${escapeHtml(diag.etaText)}</div>
+          ${readiness || refeed ? `
+            <div class="chips-row" style="margin-top:8px;">
+              ${readiness ? `<span class="badge ${readiness.score >= 75 ? 'emerald' : readiness.score >= 55 ? 'sky' : 'amber'}">Gotowość treningowa: ${readiness.score}/100 (${escapeHtml(readiness.zone)})</span>` : ''}
+              ${refeed && refeed.needed ? `<span class="badge kcal">${escapeHtml(refeed.title)}</span>` : ''}
+            </div>
+          ` : ''}
+        `;
+        document.getElementById('applyCoachDeltaBtn')?.addEventListener('click', async () => {
+          const nextKcal = Math.max(1300, state.profile.target_kcal + diag.suggestedKcalDelta);
+          const nextCarbs = Math.max(30, state.profile.target_carbs_g + Math.round(diag.suggestedKcalDelta / 4));
+          state.profile = await FitAPI.saveProfile({ ...state.profile, target_kcal: nextKcal, target_carbs_g: nextCarbs });
+          renderDiary();
+          refreshProgress();
+          showToast(`Skorygowano cel do ${nextKcal} kcal!`);
+        });
+      }
+
+      const bmEl = document.getElementById('bodyMetricsCards');
+      if (bmEl && diag.bodyMetrics) {
+        const bm = diag.bodyMetrics;
+        bmEl.innerHTML = `
+          <div class="macro-big-grid">
+            <div class="macro-big-card"><strong>${bm.bmi}</strong><span>BMI</span></div>
+            <div class="macro-big-card"><strong>${bm.whtr ?? '—'}</strong><span>WHtR (${bm.whtr ? escapeHtml(bm.whtrLabel.split(' ')[0]) : 'brak pasa'})</span></div>
+            <div class="macro-big-card"><strong style="color:var(--emerald);">${bm.ffmi ?? '—'}</strong><span>FFMI ${bm.ffmiTier ? '· ' + escapeHtml(bm.ffmiTier.split(' ')[0]) : ''}</span></div>
+            <div class="macro-big-card"><strong>${diag.avgSleep ? diag.avgSleep + 'h' : '—'}</strong><span>Śr. sen</span></div>
+          </div>
+        `;
+      }
+    }
+
+    const ciToday = FitStorage.getCheckinByDate(todayIso());
+    const ciEl = document.getElementById('checkinStatusText');
+    if (ciToday) {
+      document.getElementById('ciSleep').value = ciToday.sleep;
+      document.getElementById('ciEnergy').value = ciToday.energy;
+      if (ciEl) ciEl.textContent = `Dzisiejszy zapis: ${ciToday.sleep}h snu · Energia ${ciToday.energy}/5`;
+    }
+
+    renderMeasurementsSummary();
+    renderWater();
   }
 
   async function init() {
@@ -2282,17 +2966,27 @@
 
     document.getElementById('quickScanFromDiary').addEventListener('click', () => switchTab('scanner'));
     document.getElementById('quickWizardBtn').addEventListener('click', openQuickWizardModal);
-    document.getElementById('autoPlanFromDiary').addEventListener('click', openAutoPlanModal);
-    document.getElementById('autoPlanMealsBtn').addEventListener('click', openAutoPlanModal);
+    document.getElementById('autoPlanFromDiary').addEventListener('click', () => openAutoPlanModal(false));
+    document.getElementById('autoPlanMealsBtn').addEventListener('click', () => openAutoPlanModal(false));
     document.getElementById('smartRecommendBtn').addEventListener('click', openSmartRecommendModal);
-    const quickAddBtn = document.getElementById('quickAddFoodBtn');
-    if (quickAddBtn) {
-      quickAddBtn.addEventListener('click', () => {
-        const h = new Date().getHours();
-        const slot = h < 11 ? 'breakfast' : h < 13 ? 'second_breakfast' : h < 17 ? 'lunch' : h < 20 ? 'snack' : 'dinner';
-        openAddFoodModal(slot);
-      });
-    }
+
+    document.getElementById('clearDiaryDayBtn')?.addEventListener('click', async () => {
+      if (!state.entries.length) {
+        showToast('Dzisiejszy dziennik jest już pusty.');
+        return;
+      }
+      const cleared = await FitAPI.clearDiaryDate(state.selectedDate);
+      await loadDiary();
+      showToast(`Wyczyszczono ${cleared.length} wpisów z dnia ${formatDateLabel(state.selectedDate)}.`);
+    });
+
+    document.getElementById('quickAddFoodBtn')?.addEventListener('click', () => {
+      const h = new Date().getHours();
+      const mealsPerDay = Number(state.profile.meals_per_day || 4);
+      let slot = h < 11 ? 'breakfast' : h < 16 ? 'lunch' : h < 19 ? 'snack' : 'dinner';
+      if (mealsPerDay === 5 && h >= 11 && h < 13) slot = 'snack2';
+      openAddFoodModal(slot);
+    });
 
     document.getElementById('copyYesterdayBtn').addEventListener('click', async () => {
       const yesterday = shiftDate(state.selectedDate, -1);
@@ -2329,9 +3023,9 @@
       });
     });
     document.getElementById('openCombosBtn').addEventListener('click', openCombosModal);
-    document.getElementById('openRawCookedBtn').addEventListener('click', () => {
-      FitWorkouts.openRawCookedModal(openModal);
-    });
+    document.getElementById('openRawCookedBtn').addEventListener('click', () => FitWorkouts.openRawCookedModal(openModal));
+    document.getElementById('openPlateCalcBtn')?.addEventListener('click', () => FitWorkouts.openPlateCalculatorModal(openModal, 100));
+
     const saveCheckinLive = (notify) => {
       const sleep = Number(document.getElementById('ciSleep').value || 7.5);
       const energy = Number(document.getElementById('ciEnergy').value || 4);
@@ -2359,7 +3053,17 @@
     document.getElementById('mealsSubTabRecipes').addEventListener('click', () => openMealsSubTab('recipes'));
     document.getElementById('mealsSubTabWeekPlan').addEventListener('click', () => openMealsSubTab('week'));
     document.getElementById('regenWeekPlanBtn').addEventListener('click', () => {
-      state.weeklyPlan = FitPlanner.generateWeeklyPlan(state.profile, getAllMeals());
+      const eff = getEffectiveTargets();
+      const cfg = state.autoPlanConfig || {};
+      state.weeklyPlan = FitPlanner.generateWeeklyPlan(state.profile, getAllMeals(), {
+        targetKcal: eff.kcal,
+        targetProtein: eff.protein,
+        targetCarbs: eff.carbs,
+        targetFat: eff.fat,
+        dietMode: cfg.dietMode || 'balanced',
+        exclusions: cfg.exclusions || [],
+        mealsPerDay: cfg.mealsPerDay || state.profile.meals_per_day || 4
+      });
       FitStorage.saveWeeklyPlan(state.weeklyPlan);
       renderWeekPlan();
       showToast('Wygenerowano nowy plan 7-dniowy!');
@@ -2369,7 +3073,7 @@
       const allIngs = state.weeklyPlan.days.flatMap((d) => d.items.flatMap((i) => i.ingredients || []));
       FitStorage.addShoppingItems(allIngs);
       updateShoppingBadge();
-      showToast('Dodano zakupy na cały tydzień!');
+      showToast('Dodano posegregowane zakupy na cały tydzień!');
     });
 
     const searchInput = document.getElementById('mealSearchInput');
@@ -2401,6 +3105,19 @@
       });
     });
     document.getElementById('openCustomMealBtn').addEventListener('click', openCustomMealModal);
+    document.getElementById('openMealPrepBtn')?.addEventListener('click', () => {
+      if (window.FitMealPrep?.openMealPrepModal) {
+        FitMealPrep.openMealPrepModal({
+          allMeals: getAllMeals(),
+          selectedDate: state.selectedDate,
+          openModal,
+          closeModal,
+          showToast,
+          onDiaryUpdated: loadDiary,
+          onShopUpdated: updateShoppingBadge
+        });
+      }
+    });
 
     const saveQpDraft = () => {
       const qpDraft = {
@@ -2410,7 +3127,8 @@
         age: document.getElementById('qpAge').value,
         weight: document.getElementById('qpWeight').value,
         activity: document.getElementById('qpActivity').value,
-        meals: document.getElementById('qpMealsCount').value
+        meals: document.getElementById('qpMealsCount').value,
+        dietStyle: document.getElementById('qpDietStyle')?.value || 'balanced'
       };
       FitStorage.saveUiState({ qpDraft });
       renderQuickBlueprintBox(FitCalculator.buildQuickBlueprint({
@@ -2420,7 +3138,8 @@
         gender: qpDraft.gender,
         simpleGoal: qpDraft.goal,
         activity_level: qpDraft.activity,
-        meals_per_day: qpDraft.meals
+        meals_per_day: qpDraft.meals,
+        diet_style: qpDraft.dietStyle
       }));
     };
 
@@ -2449,7 +3168,8 @@
         gender: state.qpGender,
         simpleGoal: state.qpGoal,
         activity_level: document.getElementById('qpActivity').value,
-        meals_per_day: document.getElementById('qpMealsCount').value
+        meals_per_day: document.getElementById('qpMealsCount').value,
+        diet_style: document.getElementById('qpDietStyle')?.value || 'balanced'
       });
       await applyBlueprint(blueprint, true);
       FitStorage.setOnboarded();
@@ -2468,7 +3188,10 @@
           goal: document.getElementById('calcGoal').value,
           rate: document.getElementById('calcRate').value,
           proteinPerKg: document.getElementById('calcProteinPerKg').value,
-          fatPercent: document.getElementById('calcFatPercent').value
+          fatPercent: document.getElementById('calcFatPercent').value,
+          bodyFat: document.getElementById('calcBodyFatPct')?.value || '',
+          dietStyle: document.getElementById('calcDietStyle')?.value || 'balanced',
+          mealsPerDay: document.getElementById('calcMealsPerDay')?.value || '4'
         }
       });
     };
@@ -2478,13 +3201,22 @@
       updateCalcPreview();
       updateBFPreview();
     });
-    document.getElementById('calculatorForm').addEventListener('change', saveCalcDraft);
+    document.getElementById('calculatorForm').addEventListener('change', () => {
+      saveCalcDraft();
+      updateCalcPreview();
+    });
     document.getElementById('calculatorForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const nextProfile = readCalcFormValues();
       state.profile = await FitAPI.saveProfile({ ...state.profile, ...nextProfile });
+      state.autoPlanConfig = FitStorage.saveAutoPlanConfig({
+        ...state.autoPlanConfig,
+        dietMode: nextProfile.diet_style || state.autoPlanConfig.dietMode || 'balanced',
+        mealsPerDay: nextProfile.meals_per_day || 4
+      });
       FitStorage.saveUiState({ calcDraft: null });
       renderDiary();
+      renderWater();
       showToast(`Zapisano cel: ${state.profile.target_kcal} kcal!`);
       switchTab('diary');
     });
@@ -2568,8 +3300,10 @@
       });
       FitStorage.saveUiState({ measDraft: null });
       renderMeasurementsSummary();
+      refreshProgress();
       showToast('Zapisano dzisiejsze obwody ciała!');
     });
+    document.getElementById('measurementsMetricSelect')?.addEventListener('change', renderMeasurementsSummary);
 
     const chartSel = document.getElementById('chartRangeSelect');
     if (initialUi.chartRange) chartSel.value = String(initialUi.chartRange);
@@ -2629,7 +3363,8 @@
       gender: qpDraft.gender ?? state.profile.gender,
       simpleGoal: qpDraft.goal ?? (state.profile.goal_type === 'bulk' ? 'gain' : state.profile.goal_type === 'maintain' ? 'maintain' : 'lose'),
       activity_level: qpDraft.activity ?? state.profile.activity_level,
-      meals_per_day: qpDraft.meals ?? (state.profile.meals_per_day || 4)
+      meals_per_day: qpDraft.meals ?? (state.profile.meals_per_day || 4),
+      diet_style: qpDraft.dietStyle ?? (state.profile.diet_style || 'balanced')
     }));
     await loadDiary();
     renderMeals();

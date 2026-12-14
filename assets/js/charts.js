@@ -6,26 +6,29 @@ window.FitCharts = (function () {
       return;
     }
 
+    const withAvg = window.FitCoach?.computeMovingAverage ? FitCoach.computeMovingAverage(weights, 7) : weights.map((x) => ({ ...x, avg_kg: x.weight_kg }));
     const w = 340;
-    const h = 158;
+    const h = 166;
     const padX = 26;
     const padY = 22;
 
-    const vals = weights.map((x) => Number(x.weight_kg));
+    const vals = withAvg.flatMap((x) => [Number(x.weight_kg), Number(x.avg_kg)]);
     if (targetWeight) vals.push(Number(targetWeight));
     const minVal = Math.min(...vals) - 1;
     const maxVal = Math.max(...vals) + 1;
     const span = Math.max(1, maxVal - minVal);
 
-    const points = weights.map((item, idx) => {
-      const x = weights.length === 1
+    const points = withAvg.map((item, idx) => {
+      const x = withAvg.length === 1
         ? w / 2
-        : padX + (idx / (weights.length - 1)) * (w - padX * 2);
+        : padX + (idx / (withAvg.length - 1)) * (w - padX * 2);
       const y = h - padY - ((Number(item.weight_kg) - minVal) / span) * (h - padY * 2);
-      return { x, y, val: Number(item.weight_kg), date: item.log_date.slice(5) };
+      const yAvg = h - padY - ((Number(item.avg_kg) - minVal) / span) * (h - padY * 2);
+      return { x, y, yAvg, val: Number(item.weight_kg), avg: Number(item.avg_kg), date: item.log_date.slice(5) };
     });
 
     const polyPoints = points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    const avgPoints = points.map((p) => `${p.x.toFixed(1)},${p.yAvg.toFixed(1)}`).join(' ');
     const areaPath = points.length > 1
       ? `M ${points[0].x.toFixed(1)},${(h - padY).toFixed(1)} ` +
         points.map((p) => `L ${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ') +
@@ -37,10 +40,10 @@ window.FitCharts = (function () {
       : null;
 
     container.innerHTML = `
-      <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:158px; overflow:visible;">
+      <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:166px; overflow:visible;">
         <defs>
           <linearGradient id="fbWeightGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#ff2e42" stop-opacity="0.34"/>
+            <stop offset="0%" stop-color="#ff2e42" stop-opacity="0.32"/>
             <stop offset="100%" stop-color="#ff2e42" stop-opacity="0.0"/>
           </linearGradient>
         </defs>
@@ -48,15 +51,55 @@ window.FitCharts = (function () {
         <line x1="${padX}" y1="${h / 2}" x2="${w - padX}" y2="${h / 2}" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
         <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
         ${targetY !== null ? `
-          <line x1="${padX}" y1="${targetY.toFixed(1)}" x2="${w - padX}" y2="${targetY.toFixed(1)}" stroke="rgba(56,189,248,0.45)" stroke-dasharray="4 4" stroke-width="1.4"/>
-          <text x="${w - padX}" y="${(targetY - 5).toFixed(1)}" text-anchor="end" fill="#38bdf8" font-size="10" font-weight="700">Cel ${targetWeight} kg</text>
+          <line x1="${padX}" y1="${targetY.toFixed(1)}" x2="${w - padX}" y2="${targetY.toFixed(1)}" stroke="rgba(34,197,94,0.45)" stroke-dasharray="4 4" stroke-width="1.4"/>
+          <text x="${w - padX}" y="${(targetY - 5).toFixed(1)}" text-anchor="end" fill="#4ade80" font-size="10" font-weight="700">Cel ${targetWeight} kg</text>
         ` : ''}
         ${areaPath ? `<path d="${areaPath}" fill="url(#fbWeightGrad)"/>` : ''}
-        ${points.length > 1 ? `<polyline fill="none" stroke="#ff2e42" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}"/>` : ''}
+        ${points.length > 1 ? `<polyline fill="none" stroke="#ff2e42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}"/>` : ''}
+        ${points.length > 2 ? `<polyline fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round" points="${avgPoints}"/>` : ''}
         ${points.map((p, i) => `
-          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="#0b0d13" stroke="#ff2e42" stroke-width="2.4"/>
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="#0b0d13" stroke="#ff2e42" stroke-width="2.2"><title>${p.date}: ${p.val} kg (śr. ${p.avg} kg)</title></circle>
           ${(i === 0 || i === points.length - 1 || points.length <= 6) ? `
             <text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" fill="#f6f8fc" font-size="10" font-weight="700">${p.val.toFixed(1)}</text>
+            <text x="${p.x.toFixed(1)}" y="${h - 4}" text-anchor="middle" fill="#8490a7" font-size="9">${p.date}</text>
+          ` : ''}
+        `).join('')}
+      </svg>
+    `;
+  }
+
+  function renderMeasurementsChart(container, list, metricKey = 'waist') {
+    if (!container) return;
+    const valid = (list || []).filter((m) => Number(m[metricKey] || 0) > 0);
+    if (valid.length === 0) {
+      container.innerHTML = '<p class="muted-small">Brak zapisanych pomiarów wybranego obwodu.</p>';
+      return;
+    }
+
+    const w = 340;
+    const h = 136;
+    const padX = 26;
+    const padY = 20;
+    const vals = valid.map((x) => Number(x[metricKey]));
+    const minVal = Math.min(...vals) - 1;
+    const maxVal = Math.max(...vals) + 1;
+    const span = Math.max(1, maxVal - minVal);
+
+    const points = valid.map((item, idx) => {
+      const x = valid.length === 1 ? w / 2 : padX + (idx / (valid.length - 1)) * (w - padX * 2);
+      const y = h - padY - ((Number(item[metricKey]) - minVal) / span) * (h - padY * 2);
+      return { x, y, val: Number(item[metricKey]), date: String(item.date || '').slice(5) };
+    });
+
+    const polyPoints = points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    container.innerHTML = `
+      <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:136px; overflow:visible;">
+        <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        ${points.length > 1 ? `<polyline fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}"/>` : ''}
+        ${points.map((p, i) => `
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="#141418" stroke="#38bdf8" stroke-width="2.2"/>
+          ${(i === 0 || i === points.length - 1 || points.length <= 6) ? `
+            <text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" fill="#fafafa" font-size="10" font-weight="700">${p.val} cm</text>
             <text x="${p.x.toFixed(1)}" y="${h - 4}" text-anchor="middle" fill="#8490a7" font-size="9">${p.date}</text>
           ` : ''}
         `).join('')}
@@ -92,7 +135,7 @@ window.FitCharts = (function () {
       const fillUrl = isOver ? 'url(#fbBarOver)' : 'url(#fbBarOk)';
       const showLabel = calories.length <= 10 || idx === 0 || idx === calories.length - 1;
       return `
-        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="5" fill="${fillUrl}"/>
+        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="5" fill="${fillUrl}"><title>${c.entry_date}: ${val} kcal</title></rect>
         ${showLabel ? `<text x="${(x + barW / 2).toFixed(1)}" y="${h - 5}" text-anchor="middle" fill="#8490a7" font-size="9">${c.entry_date.slice(5)}</text>` : ''}
       `;
     }).join('');
@@ -247,5 +290,12 @@ window.FitCharts = (function () {
     `;
   }
 
-  return { renderWeightChart, renderCaloriesChart, renderMacrosTrendChart, renderHeatmap, renderStrengthChart };
+  return {
+    renderWeightChart,
+    renderMeasurementsChart,
+    renderCaloriesChart,
+    renderMacrosTrendChart,
+    renderHeatmap,
+    renderStrengthChart
+  };
 })();

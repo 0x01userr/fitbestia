@@ -6,26 +6,279 @@ window.FitWorkouts = (function () {
     },
     pull: {
       title: 'Pull (Plecy / Biceps)',
-      exercises: ['Podciąganie na drążku', 'Wiosłowanie sztangą', 'Ściąganie drążka wyciągu', 'Face Pull', 'Uginanie ramion ze sztangą']
+      exercises: ['Podciąganie na drążku', 'Wiosłowanie sztangą', 'Ściąganie wyciągu górnego', 'Face Pull', 'Uginanie ramion ze sztangą']
     },
     legs: {
       title: 'Legs (Nogi / Brzuch)',
-      exercises: ['Przysiad ze sztangą', 'Rumuński martwy ciąg', 'Wypychanie na suwnicy', 'Uginanie nóg leżąc', 'Wspięcia na łydki']
+      exercises: ['Przysiad ze sztangą', 'Rumuński martwy ciąg', 'Suwnica na nogi', 'Uginanie nóg (Dwugłowe)', 'Wspięcia na łydki']
     },
     fbw: {
       title: 'Full Body Workout',
-      exercises: ['Przysiad ze sztangą', 'Wyciskanie na ławce', 'Wiosłowanie hantlem', 'OHP', 'Martwy ciąg']
+      exercises: ['Przysiad ze sztangą', 'Wyciskanie sztangi na ławce', 'Wiosłowanie hantlem', 'OHP / Wyciskanie nad głowę', 'Martwy ciąg']
+    }
+  };
+
+  const WORKOUT_SPLITS = {
+    ppl: {
+      id: 'ppl',
+      title: 'Push / Pull / Legs (Hypertrophy PRO)',
+      subtitle: 'Klasyczny 3–6 dniowy podział pod maksymalną objętość i progres siły',
+      days: [
+        {
+          id: 'ppl-push',
+          name: 'Dzień 1 · PUSH (Klatka, Barki, Triceps)',
+          focus: 'Siła wyciskań + szerokość barków + długa głowa tricepsa',
+          items: [
+            { atlasId: 'bench-press', name: 'Wyciskanie sztangi na ławce poziomej', muscle: 'chest', sets: 4, reps: '5–8', rest: 150, rir: '1–2', trackLift: 'Wyciskanie sztangi na ławce' },
+            { atlasId: 'incline-db-press', name: 'Wyciskanie hantli na skosie górnym 30°', muscle: 'chest', sets: 3, reps: '8–12', rest: 120, rir: '1–2', trackLift: 'Wyciskanie hantli skos górny' },
+            { atlasId: 'ohp-barbell', name: 'Wyciskanie żołnierskie sztangi (OHP)', muscle: 'shoulders', sets: 3, reps: '6–10', rest: 120, rir: '2', trackLift: 'OHP / Wyciskanie nad głowę' },
+            { atlasId: 'lateral-raise', name: 'Wznosy hantli bokiem', muscle: 'shoulders', sets: 4, reps: '12–18', rest: 75, rir: '0–1', trackLift: 'Wznosy hantli bokiem' },
+            { atlasId: 'cable-fly', name: 'Rozpiętki na bramie / linkach wyciągu', muscle: 'chest', sets: 3, reps: '12–15', rest: 75, rir: '1', trackLift: 'Rozpiętki na bramie' },
+            { atlasId: 'skull-crusher', name: 'Wyciskanie francuskie sztangą łamaną', muscle: 'triceps', sets: 3, reps: '8–12', rest: 90, rir: '1', trackLift: 'Wyciskanie francuskie' },
+            { atlasId: 'triceps-pushdown', name: 'Prostowanie ramion z liną na wyciągu', muscle: 'triceps', sets: 3, reps: '12–15', rest: 75, rir: '0–1', trackLift: 'Prostowanie na wyciągu' }
+          ]
+        },
+        {
+          id: 'ppl-pull',
+          name: 'Dzień 2 · PULL (Plecy, Tył Barku, Biceps)',
+          focus: 'Szerokość V-taper + grubość grzbietu + pełne uginania ramion',
+          items: [
+            { atlasId: 'pull-up', name: 'Podciąganie na drążku szerokim chwytem', muscle: 'back', sets: 4, reps: '6–12', rest: 150, rir: '1–2', trackLift: 'Podciąganie na drążku' },
+            { atlasId: 'barbell-row', name: 'Wiosłowanie sztangą w opadzie tułowia', muscle: 'back', sets: 4, reps: '6–10', rest: 120, rir: '1–2', trackLift: 'Wiosłowanie sztangą' },
+            { atlasId: 'lat-pulldown', name: 'Ściąganie drążka wyciągu górnego', muscle: 'back', sets: 3, reps: '10–12', rest: 90, rir: '1', trackLift: 'Ściąganie wyciągu górnego' },
+            { atlasId: 'face-pull', name: 'Face Pull na wyciągu (tył barków)', muscle: 'shoulders', sets: 4, reps: '14–18', rest: 75, rir: '1', trackLift: 'Face Pull' },
+            { atlasId: 'incline-db-curl', name: 'Uginanie hantli na ławce skośnej 45°', muscle: 'biceps', sets: 3, reps: '10–12', rest: 90, rir: '1', trackLift: 'Uginanie na ławce skośnej' },
+            { atlasId: 'hammer-curl', name: 'Uginanie hantli młotkowe', muscle: 'biceps', sets: 3, reps: '10–14', rest: 75, rir: '0–1', trackLift: 'Curl hantlami / młotkowy' }
+          ]
+        },
+        {
+          id: 'ppl-legs',
+          name: 'Dzień 3 · LEGS (Nogi, Pośladki, Core)',
+          focus: 'Siła przysiadu + dwugłowe RDL + pełny zakres łydek i brzucha',
+          items: [
+            { atlasId: 'back-squat', name: 'Przysiad ze sztangą na plecach', muscle: 'quads', sets: 4, reps: '5–8', rest: 180, rir: '1–2', trackLift: 'Przysiad ze sztangą' },
+            { atlasId: 'rdl-barbell', name: 'Rumuński martwy ciąg (RDL)', muscle: 'hamstrings', sets: 4, reps: '6–10', rest: 150, rir: '1–2', trackLift: 'Rumuński martwy ciąg' },
+            { atlasId: 'bulgarian-split-squat', name: 'Przysiad bułgarski z hantlami', muscle: 'quads', sets: 3, reps: '8–12', rest: 90, rir: '1', trackLift: 'Przysiad bułgarski' },
+            { atlasId: 'seated-leg-curl', name: 'Uginanie nóg siedząc na maszynie', muscle: 'hamstrings', sets: 3, reps: '10–15', rest: 90, rir: '1', trackLift: 'Uginanie nóg (Dwugłowe)' },
+            { atlasId: 'standing-calf-raise', name: 'Wspięcia na palce stojąc (2s pauzy)', muscle: 'calves', sets: 4, reps: '12–18', rest: 60, rir: '0–1', trackLift: 'Wspięcia na łydki' },
+            { atlasId: 'cable-crunch', name: 'Allachy z liną na wyciągu', muscle: 'abs', sets: 3, reps: '12–16', rest: 60, rir: '1', trackLift: 'Allachy na wyciągu' }
+          ]
+        }
+      ]
+    },
+    upper_lower: {
+      id: 'upper_lower',
+      title: 'Upper / Lower (4 dni · Siła & Masa)',
+      subtitle: 'Optymalna częstotliwość 2x/tydz. na partię z balansem góra-dół',
+      days: [
+        {
+          id: 'ul-upper-a',
+          name: 'Góra A · Nacisk Poziomy + Siła',
+          focus: 'Ławka pozioma, ciężkie wiosłowanie i izolacja ramion',
+          items: [
+            { atlasId: 'bench-press', name: 'Wyciskanie sztangi na ławce poziomej', muscle: 'chest', sets: 4, reps: '5–7', rest: 150, rir: '2', trackLift: 'Wyciskanie sztangi na ławce' },
+            { atlasId: 'barbell-row', name: 'Wiosłowanie sztangą w opadzie', muscle: 'back', sets: 4, reps: '6–8', rest: 150, rir: '2', trackLift: 'Wiosłowanie sztangą' },
+            { atlasId: 'seated-db-ohp', name: 'Wyciskanie hantli siedząc 75°', muscle: 'shoulders', sets: 3, reps: '8–12', rest: 120, rir: '1', trackLift: 'Wyciskanie hantli barki' },
+            { atlasId: 'lat-pulldown', name: 'Ściąganie drążka wyciągu górnego', muscle: 'back', sets: 3, reps: '10–12', rest: 90, rir: '1', trackLift: 'Ściąganie wyciągu górnego' },
+            { atlasId: 'barbell-curl', name: 'Uginanie ramion ze sztangą', muscle: 'biceps', sets: 3, reps: '8–12', rest: 90, rir: '1', trackLift: 'Uginanie ramion ze sztangą' },
+            { atlasId: 'triceps-pushdown', name: 'Prostowanie ramion z liną', muscle: 'triceps', sets: 3, reps: '10–15', rest: 75, rir: '1', trackLift: 'Prostowanie na wyciągu' }
+          ]
+        },
+        {
+          id: 'ul-lower-a',
+          name: 'Dół A · Przysiad & Czworogłowe',
+          focus: 'Przysiad ze sztangą, suwnica i tylna taśma uzupełniająco',
+          items: [
+            { atlasId: 'back-squat', name: 'Przysiad ze sztangą na plecach', muscle: 'quads', sets: 4, reps: '5–8', rest: 180, rir: '2', trackLift: 'Przysiad ze sztangą' },
+            { atlasId: 'rdl-barbell', name: 'Rumuński martwy ciąg', muscle: 'hamstrings', sets: 3, reps: '8–10', rest: 150, rir: '2', trackLift: 'Rumuński martwy ciąg' },
+            { atlasId: 'leg-press', name: 'Wypychanie nóg na suwnicy', muscle: 'quads', sets: 3, reps: '10–15', rest: 120, rir: '1', trackLift: 'Suwnica na nogi' },
+            { atlasId: 'leg-extension', name: 'Wyprosty nóg siedząc', muscle: 'quads', sets: 3, reps: '12–16', rest: 75, rir: '0–1', trackLift: 'Wyprosty nóg siedząc' },
+            { atlasId: 'standing-calf-raise', name: 'Wspięcia na palce stojąc', muscle: 'calves', sets: 4, reps: '12–18', rest: 60, rir: '1', trackLift: 'Wspięcia na łydki' },
+            { atlasId: 'hanging-leg-raise', name: 'Unoszenie nóg w zwisie', muscle: 'abs', sets: 3, reps: '10–15', rest: 75, rir: '1', trackLift: 'Unoszenie nóg w zwisie' }
+          ]
+        },
+        {
+          id: 'ul-upper-b',
+          name: 'Góra B · Hipertrofia Skos + Szerokość',
+          focus: 'Górna klatka, podciąganie, boczny i tylny akton barków',
+          items: [
+            { atlasId: 'incline-db-press', name: 'Wyciskanie hantli na skosie górnym 30°', muscle: 'chest', sets: 4, reps: '8–12', rest: 120, rir: '1', trackLift: 'Wyciskanie hantli skos górny' },
+            { atlasId: 'pull-up', name: 'Podciąganie na drążku', muscle: 'back', sets: 4, reps: '6–12', rest: 150, rir: '1', trackLift: 'Podciąganie na drążku' },
+            { atlasId: 'cable-fly', name: 'Rozpiętki na bramie / linkach', muscle: 'chest', sets: 3, reps: '12–15', rest: 75, rir: '1', trackLift: 'Rozpiętki na bramie' },
+            { atlasId: 'cable-lateral-raise', name: 'Wznosy bokiem na wyciągu dolnym', muscle: 'shoulders', sets: 4, reps: '12–16', rest: 75, rir: '0–1', trackLift: 'Wznosy bokiem wyciąg' },
+            { atlasId: 'face-pull', name: 'Face Pull na wyciągu', muscle: 'shoulders', sets: 3, reps: '14–18', rest: 75, rir: '1', trackLift: 'Face Pull' },
+            { atlasId: 'overhead-cable-ext', name: 'Wyprosty triceps nad głową', muscle: 'triceps', sets: 3, reps: '10–15', rest: 75, rir: '1', trackLift: 'Wyprosty triceps nad głową' },
+            { atlasId: 'preacher-curl', name: 'Uginanie na modlitewniku', muscle: 'biceps', sets: 3, reps: '10–12', rest: 75, rir: '1', trackLift: 'Modlitewnik biceps' }
+          ]
+        },
+        {
+          id: 'ul-lower-b',
+          name: 'Dół B · Martwy Ciąg & Pośladki',
+          focus: 'Tylny łańcuch + przysiad bułgarski + łydki siedząc',
+          items: [
+            { atlasId: 'deadlift-classic', name: 'Martwy ciąg klasyczny', muscle: 'hamstrings', sets: 3, reps: '3–6', rest: 180, rir: '2', trackLift: 'Martwy ciąg' },
+            { atlasId: 'hip-thrust', name: 'Hip Thrust ze sztangą', muscle: 'hamstrings', sets: 4, reps: '8–12', rest: 120, rir: '1', trackLift: 'Hip Thrust' },
+            { atlasId: 'bulgarian-split-squat', name: 'Przysiad bułgarski z hantlami', muscle: 'quads', sets: 3, reps: '8–12', rest: 90, rir: '1', trackLift: 'Przysiad bułgarski' },
+            { atlasId: 'seated-leg-curl', name: 'Uginanie nóg na maszynie', muscle: 'hamstrings', sets: 3, reps: '12–15', rest: 90, rir: '1', trackLift: 'Uginanie nóg (Dwugłowe)' },
+            { atlasId: 'seated-calf-raise', name: 'Wspięcia na palce siedząc', muscle: 'calves', sets: 4, reps: '15–20', rest: 60, rir: '0–1', trackLift: 'Łydki siedząc' },
+            { atlasId: 'ab-wheel-rollout', name: 'Kółko na brzuch (Ab-Wheel)', muscle: 'abs', sets: 3, reps: '8–15', rest: 75, rir: '1', trackLift: 'Ab-Wheel Rollout' }
+          ]
+        }
+      ]
+    },
+    fbw: {
+      id: 'fbw',
+      title: 'Full Body Workout (FBW · 3 dni)',
+      subtitle: 'Kompleksowe wzmocnienie całego ciała w każdej jednostce',
+      days: [
+        {
+          id: 'fbw-a',
+          name: 'FBW A · Siła Bazowa',
+          focus: 'Przysiad, ławka pozioma, wiosłowanie i core',
+          items: [
+            { atlasId: 'back-squat', name: 'Przysiad ze sztangą', muscle: 'quads', sets: 4, reps: '5–8', rest: 180, rir: '2', trackLift: 'Przysiad ze sztangą' },
+            { atlasId: 'bench-press', name: 'Wyciskanie sztangi na ławce poziomej', muscle: 'chest', sets: 4, reps: '6–8', rest: 150, rir: '2', trackLift: 'Wyciskanie sztangi na ławce' },
+            { atlasId: 'barbell-row', name: 'Wiosłowanie sztangą', muscle: 'back', sets: 3, reps: '8–10', rest: 120, rir: '1–2', trackLift: 'Wiosłowanie sztangą' },
+            { atlasId: 'lateral-raise', name: 'Wznosy hantli bokiem', muscle: 'shoulders', sets: 3, reps: '12–16', rest: 75, rir: '1', trackLift: 'Wznosy hantli bokiem' },
+            { atlasId: 'barbell-curl', name: 'Uginanie ramion ze sztangą', muscle: 'biceps', sets: 2, reps: '10–12', rest: 75, rir: '1', trackLift: 'Uginanie ramion ze sztangą' },
+            { atlasId: 'plank-core', name: 'Deska RKC (Aktywny Plank)', muscle: 'abs', sets: 3, reps: '45s', rest: 60, rir: '1', trackLift: 'Plank' }
+          ]
+        },
+        {
+          id: 'fbw-b',
+          name: 'FBW B · Dynamika & Tylny Łańcuch',
+          focus: 'Martwy ciąg, OHP stojąc, podciąganie i dipsy',
+          items: [
+            { atlasId: 'deadlift-classic', name: 'Martwy ciąg klasyczny', muscle: 'hamstrings', sets: 3, reps: '4–6', rest: 180, rir: '2', trackLift: 'Martwy ciąg' },
+            { atlasId: 'ohp-barbell', name: 'Wyciskanie żołnierskie sztangi (OHP)', muscle: 'shoulders', sets: 4, reps: '6–8', rest: 120, rir: '1–2', trackLift: 'OHP / Wyciskanie nad głowę' },
+            { atlasId: 'pull-up', name: 'Podciąganie na drążku', muscle: 'back', sets: 3, reps: '6–10', rest: 120, rir: '1–2', trackLift: 'Podciąganie na drążku' },
+            { atlasId: 'incline-db-press', name: 'Wyciskanie hantli skos górny', muscle: 'chest', sets: 3, reps: '8–12', rest: 120, rir: '1', trackLift: 'Wyciskanie hantli skos górny' },
+            { atlasId: 'triceps-dips', name: 'Dipsy na poręczach', muscle: 'triceps', sets: 3, reps: '8–12', rest: 90, rir: '1', trackLift: 'Dipsy na poręczach' },
+            { atlasId: 'standing-calf-raise', name: 'Wspięcia na palce stojąc', muscle: 'calves', sets: 3, reps: '15', rest: 60, rir: '1', trackLift: 'Wspięcia na łydki' }
+          ]
+        }
+      ]
+    },
+    arnold: {
+      id: 'arnold',
+      title: 'Arnold Split (6 dni · Estetyka)',
+      subtitle: 'Klatka+Plecy / Barki+Ramiona / Nogi — klasyczny schemat Złotej Ery',
+      days: [
+        {
+          id: 'arn-chest-back',
+          name: 'Dzień 1 · Klatka + Plecy (Antagoniści)',
+          focus: 'Superserie antagonistyczne: maksymalna pompa klatki i grzbietu',
+          items: [
+            { atlasId: 'bench-press', name: 'Wyciskanie sztangi na ławce poziomej', muscle: 'chest', sets: 4, reps: '6–10', rest: 120, rir: '1–2', trackLift: 'Wyciskanie sztangi na ławce' },
+            { atlasId: 'pull-up', name: 'Podciąganie na drążku szerokim chwytem', muscle: 'back', sets: 4, reps: '8–12', rest: 120, rir: '1', trackLift: 'Podciąganie na drążku' },
+            { atlasId: 'incline-db-press', name: 'Wyciskanie hantli skos górny 30°', muscle: 'chest', sets: 4, reps: '8–12', rest: 90, rir: '1', trackLift: 'Wyciskanie hantli skos górny' },
+            { atlasId: 'barbell-row', name: 'Wiosłowanie sztangą w opadzie', muscle: 'back', sets: 4, reps: '8–10', rest: 90, rir: '1', trackLift: 'Wiosłowanie sztangą' },
+            { atlasId: 'cable-fly', name: 'Rozpiętki na bramie / linkach wyciągu', muscle: 'chest', sets: 3, reps: '12–15', rest: 60, rir: '0–1', trackLift: 'Rozpiętki na bramie' },
+            { atlasId: 'seated-cable-row', name: 'Wiosłowanie siedząc na wyciągu dolnym', muscle: 'back', sets: 3, reps: '10–14', rest: 75, rir: '1', trackLift: 'Wiosłowanie wyciągiem' }
+          ]
+        },
+        {
+          id: 'arn-arms-delts',
+          name: 'Dzień 2 · Barki + Biceps + Triceps',
+          focus: 'Budowa obręczy barkowej 3D i objętości ramion',
+          items: [
+            { atlasId: 'ohp-barbell', name: 'Wyciskanie żołnierskie sztangi (OHP)', muscle: 'shoulders', sets: 4, reps: '6–10', rest: 120, rir: '1–2', trackLift: 'OHP / Wyciskanie nad głowę' },
+            { atlasId: 'lateral-raise', name: 'Wznosy hantli bokiem', muscle: 'shoulders', sets: 4, reps: '12–18', rest: 60, rir: '0–1', trackLift: 'Wznosy hantli bokiem' },
+            { atlasId: 'face-pull', name: 'Face Pull na wyciągu (tył barku)', muscle: 'shoulders', sets: 3, reps: '15', rest: 60, rir: '1', trackLift: 'Face Pull' },
+            { atlasId: 'barbell-curl', name: 'Uginanie ramion ze sztangą', muscle: 'biceps', sets: 4, reps: '8–12', rest: 75, rir: '1', trackLift: 'Uginanie ramion ze sztangą' },
+            { atlasId: 'skull-crusher', name: 'Wyciskanie francuskie łamanym gryfem', muscle: 'triceps', sets: 4, reps: '8–12', rest: 75, rir: '1', trackLift: 'Wyciskanie francuskie' },
+            { atlasId: 'hammer-curl', name: 'Uginanie hantli młotkowe', muscle: 'biceps', sets: 3, reps: '10–14', rest: 60, rir: '1', trackLift: 'Curl hantlami / młotkowy' },
+            { atlasId: 'triceps-pushdown', name: 'Prostowanie z liną na wyciągu', muscle: 'triceps', sets: 3, reps: '12–15', rest: 60, rir: '0–1', trackLift: 'Prostowanie na wyciągu' }
+          ]
+        },
+        {
+          id: 'arn-legs',
+          name: 'Dzień 3 · Nogi + Brzuch',
+          focus: 'Kompleksowe przysiady, RDL, łydki oraz core',
+          items: [
+            { atlasId: 'back-squat', name: 'Przysiad ze sztangą na plecach', muscle: 'quads', sets: 4, reps: '6–10', rest: 180, rir: '1–2', trackLift: 'Przysiad ze sztangą' },
+            { atlasId: 'rdl-barbell', name: 'Rumuński martwy ciąg (RDL)', muscle: 'hamstrings', sets: 4, reps: '8–10', rest: 150, rir: '1–2', trackLift: 'Rumuński martwy ciąg' },
+            { atlasId: 'leg-extension', name: 'Wyprosty nóg na maszynie', muscle: 'quads', sets: 3, reps: '12–15', rest: 75, rir: '0–1', trackLift: 'Wyprosty nóg siedząc' },
+            { atlasId: 'seated-leg-curl', name: 'Uginanie nóg na maszynie', muscle: 'hamstrings', sets: 3, reps: '12–15', rest: 75, rir: '1', trackLift: 'Uginanie nóg (Dwugłowe)' },
+            { atlasId: 'standing-calf-raise', name: 'Wspięcia na palce stojąc', muscle: 'calves', sets: 4, reps: '15–20', rest: 60, rir: '0–1', trackLift: 'Wspięcia na łydki' },
+            { atlasId: 'hanging-leg-raise', name: 'Unoszenie nóg w zwisie', muscle: 'abs', sets: 3, reps: '12–15', rest: 60, rir: '1', trackLift: 'Unoszenie nóg w zwisie' }
+          ]
+        }
+      ]
+    },
+    phul: {
+      id: 'phul',
+      title: 'PHUL (4 dni · Power + Hipertrofia)',
+      subtitle: 'Dwa dni ciężkiej siły eksplozywnej + dwa dni hipertroficznego pompowania',
+      days: [
+        {
+          id: 'phul-p-upper',
+          name: 'Góra Power · Ciężkie Wyciskania i Wiosła',
+          focus: 'Niskie powtórzenia 3–5 dla maksymalnego wzrostu siły 1RM',
+          items: [
+            { atlasId: 'bench-press', name: 'Wyciskanie sztangi poziomo (Ciężko)', muscle: 'chest', sets: 4, reps: '3–5', rest: 180, rir: '2', trackLift: 'Wyciskanie sztangi na ławce' },
+            { atlasId: 'barbell-row', name: 'Wiosłowanie sztangą (Pendlay / opad)', muscle: 'back', sets: 4, reps: '3–5', rest: 150, rir: '2', trackLift: 'Wiosłowanie sztangą' },
+            { atlasId: 'ohp-barbell', name: 'OHP stojąc', muscle: 'shoulders', sets: 3, reps: '5–8', rest: 120, rir: '2', trackLift: 'OHP / Wyciskanie nad głowę' },
+            { atlasId: 'barbell-curl', name: 'Uginanie ze sztangą prostą', muscle: 'biceps', sets: 3, reps: '6–10', rest: 90, rir: '1', trackLift: 'Uginanie ramion ze sztangą' },
+            { atlasId: 'skull-crusher', name: 'Wyciskanie francuskie', muscle: 'triceps', sets: 3, reps: '6–10', rest: 90, rir: '1', trackLift: 'Wyciskanie francuskie' }
+          ]
+        },
+        {
+          id: 'phul-p-lower',
+          name: 'Dół Power · Przysiad & Martwy Ciąg',
+          focus: 'Fundament siłowy dolnych partii ciała',
+          items: [
+            { atlasId: 'back-squat', name: 'Przysiad ze sztangą', muscle: 'quads', sets: 4, reps: '3–5', rest: 180, rir: '2', trackLift: 'Przysiad ze sztangą' },
+            { atlasId: 'deadlift-classic', name: 'Martwy ciąg klasyczny', muscle: 'hamstrings', sets: 3, reps: '3–5', rest: 180, rir: '2', trackLift: 'Martwy ciąg' },
+            { atlasId: 'leg-press', name: 'Wypychanie na suwnicy', muscle: 'quads', sets: 3, reps: '8–12', rest: 120, rir: '1', trackLift: 'Suwnica na nogi' },
+            { atlasId: 'standing-calf-raise', name: 'Wspięcia na palce obciążone', muscle: 'calves', sets: 4, reps: '8–12', rest: 75, rir: '1', trackLift: 'Wspięcia na łydki' }
+          ]
+        },
+        {
+          id: 'phul-h-upper',
+          name: 'Góra Hipertrofia · Objętość & Kąty',
+          focus: 'Kontrolowane ekscentryki 8–15 powt. pod hipertrofię mięśniową',
+          items: [
+            { atlasId: 'incline-db-press', name: 'Skos górny hantlami 30°', muscle: 'chest', sets: 4, reps: '8–12', rest: 90, rir: '1', trackLift: 'Wyciskanie hantli skos górny' },
+            { atlasId: 'cable-fly', name: 'Rozpiętki na linkach wyciągu', muscle: 'chest', sets: 3, reps: '12–15', rest: 60, rir: '0–1', trackLift: 'Rozpiętki na bramie' },
+            { atlasId: 'lat-pulldown', name: 'Ściąganie drążka wyciągu górnego', muscle: 'back', sets: 4, reps: '10–12', rest: 90, rir: '1', trackLift: 'Ściąganie wyciągu górnego' },
+            { atlasId: 'one-arm-db-row', name: 'Wiosłowanie jednorącz hantlem', muscle: 'back', sets: 3, reps: '10–12', rest: 75, rir: '1', trackLift: 'Wiosłowanie hantlem' },
+            { atlasId: 'cable-lateral-raise', name: 'Wznosy bokiem na linkach', muscle: 'shoulders', sets: 4, reps: '12–18', rest: 60, rir: '0–1', trackLift: 'Wznosy bokiem wyciąg' },
+            { atlasId: 'incline-db-curl', name: 'Uginanie na ławce skośnej', muscle: 'biceps', sets: 3, reps: '10–14', rest: 60, rir: '1', trackLift: 'Uginanie na ławce skośnej' },
+            { atlasId: 'triceps-pushdown', name: 'Prostowanie z liną', muscle: 'triceps', sets: 3, reps: '12–15', rest: 60, rir: '0–1', trackLift: 'Prostowanie na wyciągu' }
+          ]
+        },
+        {
+          id: 'phul-h-lower',
+          name: 'Dół Hipertrofia · Czwórki, Dwójki & Pośladki',
+          focus: 'Izolacja i maksymalny stres metaboliczny nóg',
+          items: [
+            { atlasId: 'front-squat', name: 'Przysiad przedni / Hack Squat', muscle: 'quads', sets: 3, reps: '8–12', rest: 120, rir: '1–2', trackLift: 'Przysiad przedni' },
+            { atlasId: 'hip-thrust', name: 'Hip Thrust ze sztangą', muscle: 'hamstrings', sets: 4, reps: '8–12', rest: 120, rir: '1', trackLift: 'Hip Thrust' },
+            { atlasId: 'bulgarian-split-squat', name: 'Przysiad bułgarski z hantlami', muscle: 'quads', sets: 3, reps: '10–12', rest: 90, rir: '1', trackLift: 'Przysiad bułgarski' },
+            { atlasId: 'seated-leg-curl', name: 'Uginanie nóg siedząc', muscle: 'hamstrings', sets: 3, reps: '12–15', rest: 75, rir: '0–1', trackLift: 'Uginanie nóg (Dwugłowe)' },
+            { atlasId: 'seated-calf-raise', name: 'Wspięcia siedząc z pauzą', muscle: 'calves', sets: 4, reps: '15–20', rest: 60, rir: '0–1', trackLift: 'Łydki siedząc' },
+            { atlasId: 'cable-crunch', name: 'Allachy na wyciągu', muscle: 'abs', sets: 3, reps: '12–18', rest: 60, rir: '1', trackLift: 'Allachy na wyciągu' }
+          ]
+        }
+      ]
     }
   };
 
   const RAW_COOKED_ITEMS = [
     { id: 'rice', name: 'Ryż biały / basmati', ratio: 2.8, note: '100 g suchego = ok. 280 g ugotowanego' },
-    { id: 'pasta', name: 'Makaron pełnoziarnisty / durum', ratio: 2.3, note: '100 g suchego = ok. 230 g ugotowanego' },
-    { id: 'buckwheat', name: 'Kasza gryczana / jaglana', ratio: 2.6, note: '100 g suchej = ok. 260 g ugotowanej' },
-    { id: 'oats', name: 'Płatki owsiane na wodzie/mleku', ratio: 3.2, note: '100 g suchych = ok. 320 g owsianki' },
-    { id: 'chicken', name: 'Pierś z kurczaka / indyka', ratio: 0.74, note: '100 g surowego = ok. 74 g usmażonego' },
-    { id: 'beef', name: 'Wołowina chuda / mielona', ratio: 0.72, note: '100 g surowej = ok. 72 g usmażonej' },
-    { id: 'potato', name: 'Ziemniaki gotowane', ratio: 0.92, note: '100 g surowych = ok. 92 g ugotowanych' }
+    { id: 'brown_rice', name: 'Ryż brązowy pełnoziarnisty', ratio: 2.5, note: '100 g suchego = ok. 250 g ugotowanego' },
+    { id: 'pasta', name: 'Makaron pełnoziarnisty / durum', ratio: 2.3, note: '100 g suchego = ok. 230 g ugotowanego al dente' },
+    { id: 'buckwheat', name: 'Kasza gryczana / jaglana', ratio: 2.6, note: '100 g suchej = ok. 260 g ugotowanej na sypko' },
+    { id: 'quinoa', name: 'Komosa ryżowa (Quinoa)', ratio: 2.9, note: '100 g suchej = ok. 290 g ugotowanej' },
+    { id: 'oats', name: 'Płatki owsiane na wodzie/mleku', ratio: 3.2, note: '100 g suchych = ok. 320 g gęstej owsianki' },
+    { id: 'chicken', name: 'Pierś z kurczaka / indyka (smażona/pieczona)', ratio: 0.74, note: '100 g surowego = ok. 74 g po obróbce' },
+    { id: 'beef', name: 'Wołowina chuda / mielona (smażona)', ratio: 0.72, note: '100 g surowej = ok. 72 g usmażonej' },
+    { id: 'salmon', name: 'Łosoś atlantycki (pieczony)', ratio: 0.80, note: '100 g surowego = ok. 80 g po upieczeniu' },
+    { id: 'cod', name: 'Dorsz / biała ryba (parowana/pieczona)', ratio: 0.76, note: '100 g surowego = ok. 76 g gotowej ryby' },
+    { id: 'potato', name: 'Ziemniaki gotowane', ratio: 0.92, note: '100 g surowych obranych = ok. 92 g ugotowanych' },
+    { id: 'sweetpotato', name: 'Bataty pieczone w piekarniku', ratio: 0.82, note: '100 g surowych = ok. 82 g upieczonych' },
+    { id: 'lentils', name: 'Soczewica / ciecierzyca sucha', ratio: 2.4, note: '100 g suchej = ok. 240 g ugotowanej i odsączonej' }
   ];
 
   let restInterval = null;
@@ -60,17 +313,17 @@ window.FitWorkouts = (function () {
   function openRawCookedModal(openModal) {
     openModal(`
       <h2>${FitIcons.svg('refresh', 18, 'accent-brand')} <span>Przelicznik Surowy / Ugotowany</span></h2>
-      <p class="muted-small">Dokładnie przelicz wagę po obróbce na gramaturę surowego produktu z etykiety.</p>
+      <p class="muted-small">Dokładnie przelicz wagę po obróbce termicznej na gramaturę surowego produktu z etykiety.</p>
       <div class="stack-form">
         <label class="field">
-          <span>Produkt</span>
+          <span>Produkt (${RAW_COOKED_ITEMS.length} wariantów)</span>
           <select id="rcItemSelect">
             ${RAW_COOKED_ITEMS.map((item) => `<option value="${item.id}">${item.name}</option>`).join('')}
           </select>
         </label>
         <div class="gender-switch">
-          <button type="button" class="pill active" data-rc-dir="cookedToRaw">Mam ugotowane &rarr; ile surowego?</button>
-          <button type="button" class="pill" data-rc-dir="rawToCooked">Mam surowe &rarr; ile wyjdzie?</button>
+          <button type="button" class="pill active" data-rc-dir="cookedToRaw">Mam ugotowane → ile surowego?</button>
+          <button type="button" class="pill" data-rc-dir="rawToCooked">Mam surowe → ile wyjdzie?</button>
         </div>
         <label class="field">
           <span>Waga na wadze kuchennej (g)</span>
@@ -85,7 +338,7 @@ window.FitWorkouts = (function () {
     let dir = rcSaved.dir || 'cookedToRaw';
     const sel = document.getElementById('rcItemSelect');
     const gramsIn = document.getElementById('rcGramsInput');
-    if (rcSaved.item) sel.value = rcSaved.item;
+    if (rcSaved.item && RAW_COOKED_ITEMS.some((i) => i.id === rcSaved.item)) sel.value = rcSaved.item;
     if (rcSaved.grams) gramsIn.value = rcSaved.grams;
     document.querySelectorAll('[data-rc-dir]').forEach((x) => x.classList.toggle('active', x.dataset.rcDir === dir));
     const box = document.getElementById('rcResultBox');
@@ -112,6 +365,84 @@ window.FitWorkouts = (function () {
         update();
       });
     });
+  }
+
+  function openPlateCalculatorModal(openModal, initialWeight = 100) {
+    let barWeight = 20;
+    let totalWeight = Math.max(20, Number(initialWeight || 100));
+
+    function renderPlates() {
+      const calc = window.FitCalculator?.calculatePlates
+        ? FitCalculator.calculatePlates(totalWeight, barWeight)
+        : { targetWeight: totalWeight, barWeight, actualTotal: totalWeight, diffKg: 0, perSide: [] };
+
+      const countsMap = new Map();
+      calc.perSide.forEach((p) => countsMap.set(p, (countsMap.get(p) || 0) + 1));
+
+      openModal(`
+        <h2>${FitIcons.svg('plate', 18, 'accent-brand')} <span>Kalkulator Talerzy na Sztangę</span></h2>
+        <p class="muted-small">Oblicz dokładny zestaw krążków zakładanych na każdą stronę gryfu.</p>
+
+        <div class="stack-form" style="margin-top:10px;">
+          <label class="field">
+            <span>Docelowy ciężar całkowity (kg)</span>
+            <input id="plateTargetKg" type="number" step="2.5" min="10" max="450" value="${totalWeight}">
+          </label>
+          <div class="pills-scroll">
+            ${[60, 80, 100, 120, 140, 160, 180].map((preset) => `
+              <button type="button" class="pill ${totalWeight === preset ? 'active' : ''}" data-plate-preset="${preset}">${preset} kg</button>
+            `).join('')}
+          </div>
+          <div class="gender-switch">
+            <button type="button" class="pill ${barWeight === 20 ? 'active' : ''}" data-bar-kg="20">Gryf Olimpijski (20 kg)</button>
+            <button type="button" class="pill ${barWeight === 15 ? 'active' : ''}" data-bar-kg="15">Gryf 15 kg</button>
+            <button type="button" class="pill ${barWeight === 10 ? 'active' : ''}" data-bar-kg="10">Łamany (10 kg)</button>
+          </div>
+        </div>
+
+        <div class="barbell-visual-card">
+          <div class="barbell-schematic">
+            <div class="bb-plates left">${calc.perSide.slice().reverse().map((p) => `<span class="bb-disc d-${String(p).replace('.', '_')}">${p}</span>`).join('')}</div>
+            <div class="bb-sleeve"></div>
+            <div class="bb-shaft">${calc.barWeight} kg</div>
+            <div class="bb-sleeve"></div>
+            <div class="bb-plates right">${calc.perSide.map((p) => `<span class="bb-disc d-${String(p).replace('.', '_')}">${p}</span>`).join('')}</div>
+          </div>
+          <div class="calc-preview-grid" style="margin-top:12px;">
+            <div class="calc-kpi"><strong>${calc.actualTotal} kg</strong><span>Założono łącznie</span></div>
+            <div class="calc-kpi"><strong>${((calc.actualTotal - calc.barWeight) / 2).toFixed(2)} kg</strong><span>Na jedną stronę</span></div>
+            <div class="calc-kpi"><strong>${calc.perSide.length} szt.</strong><span>Krążków / stronę</span></div>
+          </div>
+          <div class="chips-row" style="margin-top:10px; justify-content:center;">
+            ${countsMap.size === 0
+              ? '<span class="muted-small">Sam gryf — brak talerzy na stronie.</span>'
+              : Array.from(countsMap.entries()).map(([kg, cnt]) => `<span class="badge kcal">${cnt} × ${kg} kg na stronę</span>`).join('')}
+          </div>
+          ${Math.abs(calc.diffKg) > 0.1 ? `<p class="muted-xs" style="text-align:center; margin-top:6px;">Zaokrąglono do najbliższego talerza 1.25 kg (różnica ${calc.diffKg > 0 ? '+' : ''}${calc.diffKg} kg).</p>` : ''}
+        </div>
+      `);
+
+      const inEl = document.getElementById('plateTargetKg');
+      inEl?.addEventListener('change', () => {
+        totalWeight = Math.max(barWeight, Number(inEl.value || barWeight));
+        renderPlates();
+      });
+      document.querySelectorAll('[data-plate-preset]').forEach((b) => {
+        b.addEventListener('click', () => {
+          totalWeight = Number(b.dataset.platePreset);
+          renderPlates();
+        });
+      });
+      document.querySelectorAll('[data-bar-kg]').forEach((b) => {
+        b.addEventListener('click', () => {
+          barWeight = Number(b.dataset.barKg);
+          if (totalWeight < barWeight) totalWeight = barWeight;
+          renderPlates();
+        });
+      });
+    }
+
+    renderPlates();
   }
 
   function openStrengthModal({ date, weightKg, openModal, showToast, onSaved }) {
@@ -318,20 +649,220 @@ window.FitWorkouts = (function () {
   let trainingDeps = null;
 
   function setTrainingSubTab(mode) {
-    const isPr = mode !== 'atlas';
-    FitStorage.saveUiState({ trainingSubTab: isPr ? 'pr' : 'atlas' });
-    document.getElementById('trainingSubTabPr')?.classList.toggle('active', isPr);
-    document.getElementById('trainingSubTabAtlas')?.classList.toggle('active', !isPr);
-    document.getElementById('trainingPrPane')?.classList.toggle('hidden', !isPr);
-    document.getElementById('trainingAtlasPane')?.classList.toggle('hidden', isPr);
-    if (isPr) renderPrDashboard();
+    const valid = ['pr', 'plan', 'atlas'].includes(mode) ? mode : 'pr';
+    FitStorage.saveUiState({ trainingSubTab: valid });
+    document.getElementById('trainingSubTabPr')?.classList.toggle('active', valid === 'pr');
+    document.getElementById('trainingSubTabPlan')?.classList.toggle('active', valid === 'plan');
+    document.getElementById('trainingSubTabAtlas')?.classList.toggle('active', valid === 'atlas');
+    document.getElementById('trainingPrPane')?.classList.toggle('hidden', valid !== 'pr');
+    document.getElementById('trainingPlanPane')?.classList.toggle('hidden', valid !== 'plan');
+    document.getElementById('trainingAtlasPane')?.classList.toggle('hidden', valid !== 'atlas');
+    if (valid === 'pr') renderPrDashboard();
+    else if (valid === 'plan') renderProgramPane();
     else renderAtlasView();
+  }
+
+  function computeWeeklyMuscleSets() {
+    const history = FitStorage.getStrengthHistory();
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - 7);
+    const cutoffIso = cutoff.toISOString().slice(0, 10);
+
+    const allEx = window.FitAtlas?.getAllExercises ? FitAtlas.getAllExercises() : [];
+    const setsByMuscle = {};
+    (window.FitAtlas?.MUSCLE_GROUPS || []).forEach((m) => {
+      setsByMuscle[m.id] = 0;
+    });
+
+    history
+      .filter((h) => String(h.date || '') >= cutoffIso)
+      .forEach((h) => {
+        let mId = h.muscle;
+        if (!mId) {
+          const exMatch = allEx.find((e) => e.trackLift === h.exercise || e.name === h.exercise);
+          if (exMatch) mId = exMatch.muscle;
+        }
+        if (!mId) {
+          const k = String(h.exercise || '').toLowerCase();
+          if (k.includes('ławk') || k.includes('klatk') || k.includes('rozpiętk')) mId = 'chest';
+          else if (k.includes('ohp') || k.includes('bark') || k.includes('wznos') || k.includes('face')) mId = 'shoulders';
+          else if (k.includes('biceps') || k.includes('curl') || k.includes('młotk') || k.includes('uginanie ramion')) mId = 'biceps';
+          else if (k.includes('triceps') || k.includes('francusk') || k.includes('prostowanie na wyciągu') || k.includes('dipsy')) mId = 'triceps';
+          else if (k.includes('przysiad') || k.includes('suwnic') || k.includes('wyprosty nóg')) mId = 'quads';
+          else if (k.includes('martwy') || k.includes('rdl') || k.includes('hip thrust') || k.includes('uginanie nóg')) mId = 'hamstrings';
+          else if (k.includes('podciąg') || k.includes('wiosłow') || k.includes('ściąganie')) mId = 'back';
+          else if (k.includes('łydk')) mId = 'calves';
+          else if (k.includes('brzuch') || k.includes('allach') || k.includes('plank')) mId = 'abs';
+          else if (k.includes('nadgarst') || k.includes('farmer')) mId = 'forearms';
+        }
+        if (mId && setsByMuscle[mId] !== undefined) {
+          setsByMuscle[mId] += Number(h.sets || 1);
+        }
+      });
+
+    return setsByMuscle;
+  }
+
+  function renderProgramPane() {
+    const progState = FitStorage.getWorkoutProgramsState();
+    const activeSplitId = WORKOUT_SPLITS[progState.activeSplit] ? progState.activeSplit : 'ppl';
+    const split = WORKOUT_SPLITS[activeSplitId];
+    const dayIdx = Math.min(split.days.length - 1, Math.max(0, Number(progState.dayIndex || 0)));
+    const day = split.days[dayIdx];
+    const history = FitStorage.getStrengthHistory();
+    const prs = FitStorage.getPersonalRecords();
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const todayLogs = history.filter((h) => h.date === todayIso);
+    const weeklySets = computeWeeklyMuscleSets();
+
+    const splitSelEl = document.getElementById('programSplitPills');
+    if (splitSelEl) {
+      splitSelEl.innerHTML = Object.values(WORKOUT_SPLITS).map((sp) => `
+        <button type="button" class="pill ${sp.id === activeSplitId ? 'active' : ''}" data-prog-split="${sp.id}">${sp.title.split('(')[0].trim()}</button>
+      `).join('');
+      splitSelEl.querySelectorAll('[data-prog-split]').forEach((b) => {
+        b.addEventListener('click', () => {
+          FitStorage.saveWorkoutProgramsState({ ...progState, activeSplit: b.dataset.progSplit, dayIndex: 0 });
+          renderProgramPane();
+        });
+      });
+    }
+
+    const dayTabsEl = document.getElementById('programDayPills');
+    if (dayTabsEl) {
+      dayTabsEl.innerHTML = split.days.map((d, idx) => `
+        <button type="button" class="tag-chip ${idx === dayIdx ? 'active' : ''}" data-prog-day="${idx}">${d.name.split('·')[0].trim()}</button>
+      `).join('');
+      dayTabsEl.querySelectorAll('[data-prog-day]').forEach((b) => {
+        b.addEventListener('click', () => {
+          FitStorage.saveWorkoutProgramsState({ ...progState, activeSplit: activeSplitId, dayIndex: Number(b.dataset.progDay) });
+          renderProgramPane();
+        });
+      });
+    }
+
+    const dayHeaderEl = document.getElementById('programDayHeader');
+    if (dayHeaderEl) {
+      dayHeaderEl.innerHTML = `
+        <div class="section-head">
+          <div>
+            <h3>${day.name}</h3>
+            <p class="muted-small">${day.focus}</p>
+          </div>
+          <div class="chips-row">
+            <button id="openIntervalTimerBtn" type="button" class="mini-btn">${FitIcons.svg('clock', 12)} <span>HIIT / EMOM</span></button>
+            <span class="badge kcal">${day.items.length} ćw.</span>
+          </div>
+        </div>
+      `;
+      document.getElementById('openIntervalTimerBtn')?.addEventListener('click', openIntervalTimerModal);
+    }
+
+    const exListEl = document.getElementById('programExercisesList');
+    if (exListEl) {
+      exListEl.innerHTML = day.items.map((item, idx) => {
+        const allMatch = window.FitAtlas?.getAllExercises ? FitAtlas.getAllExercises().find((e) => e.id === item.atlasId) : null;
+        const past = history.filter((h) => h.exercise === item.trackLift && h.date !== todayIso);
+        const lastPerf = past.length ? past[past.length - 1] : null;
+        const doneToday = todayLogs.filter((h) => h.exercise === item.trackLift);
+        const todaySetsCount = doneToday.reduce((s, x) => s + Number(x.sets || 1), 0);
+        const pr = prs[item.trackLift];
+        const suggestedKg = lastPerf ? Math.round((Number(lastPerf.weightKg) + 2.5) * 2) / 2 : 60;
+        const thumbHtml = allMatch && window.FitAtlas?.renderDemoThumb
+          ? FitAtlas.renderDemoThumb(allMatch.demo, allMatch.muscle, allMatch.id)
+          : '';
+
+        return `
+          <div class="card prog-ex-card">
+            <div class="prog-ex-top">
+              <div class="atlas-ex-thumb" data-open-atlas-id="${item.atlasId}" style="cursor:pointer;">${thumbHtml}</div>
+              <div style="flex:1; min-width:0;">
+                <div class="chips-row" style="margin-bottom:3px;">
+                  <span class="badge kcal">${item.sets} s × ${item.reps}</span>
+                  <span class="badge">RIR ${item.rir}</span>
+                  <span class="badge">${item.rest}s</span>
+                  ${todaySetsCount > 0 ? `<span class="badge emerald">Dziś: ${todaySetsCount} s</span>` : ''}
+                </div>
+                <strong class="prog-ex-title" data-open-atlas-id="${item.atlasId}">${idx + 1}. ${item.name}</strong>
+                <div class="muted-small">
+                  ${lastPerf ? `Ostatnio: ${lastPerf.weightKg} kg × ${lastPerf.reps} · Sugestia: ${suggestedKg} kg` : 'Brak wcześniejszych wpisów'}
+                  ${pr ? ` · 1RM ${pr.est1RM} kg` : ''}
+                </div>
+              </div>
+              <button type="button" class="mini-btn" data-open-atlas-id="${item.atlasId}" title="Zobacz technikę 1:1">${FitIcons.svg('info', 14)}</button>
+            </div>
+
+            <form class="prog-quick-log" data-prog-log-form="${idx}">
+              <input type="number" step="0.5" min="1" max="500" class="prog-w-in" value="${lastPerf ? lastPerf.weightKg : 60}" aria-label="Ciężar kg" required>
+              <span class="muted-xs">kg ×</span>
+              <input type="number" step="1" min="1" max="50" class="prog-r-in" value="${lastPerf ? lastPerf.reps : 8}" aria-label="Powtórzenia" required>
+              <span class="muted-xs">powt.</span>
+              <input type="number" step="1" min="1" max="10" class="prog-s-in" value="1" aria-label="Serie" required>
+              <span class="muted-xs">s</span>
+              <button type="submit" class="mini-btn primary">+ Seria</button>
+            </form>
+          </div>
+        `;
+      }).join('');
+
+      exListEl.querySelectorAll('[data-open-atlas-id]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const id = el.dataset.openAtlasId;
+          const found = window.FitAtlas?.getAllExercises ? FitAtlas.getAllExercises().find((e) => e.id === id) : null;
+          if (found) openExerciseDetailModal(found);
+        });
+      });
+
+      exListEl.querySelectorAll('[data-prog-log-form]').forEach((form) => {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const item = day.items[Number(form.dataset.progLogForm)];
+          const w = Number(form.querySelector('.prog-w-in').value || 60);
+          const r = Number(form.querySelector('.prog-r-in').value || 8);
+          const s = Number(form.querySelector('.prog-s-in').value || 1);
+          const res = FitStorage.logLiftProgress({
+            exercise: item.trackLift,
+            muscle: item.muscle,
+            weightKg: w,
+            reps: r,
+            sets: s,
+            date: todayIso
+          });
+          trainingDeps?.showToast?.(
+            res.isNewPR
+              ? `Nowy rekord 1RM w ${item.trackLift}: ${res.est1RM} kg!`
+              : `Zapisano ${s} × ${w} kg (${item.reps} powt.)`
+          );
+          renderProgramPane();
+        });
+      });
+    }
+
+    const volEl = document.getElementById('weeklyVolumeBars');
+    if (volEl) {
+      const muscles = window.FitAtlas?.MUSCLE_GROUPS || [];
+      volEl.innerHTML = muscles.map((m) => {
+        const sets = weeklySets[m.id] || 0;
+        const pct = Math.min(100, Math.round((sets / 20) * 100));
+        const status = sets >= 10 ? 'Optimum' : sets >= 5 ? 'W toku' : 'Niska';
+        return `
+          <div class="vol-row">
+            <div class="vol-row-head">
+              <span>${m.name}</span>
+              <strong>${sets} <span class="muted-xs">/ 10–20 serii · ${status}</span></strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill ${sets >= 10 ? 'protein' : 'carbs'}" style="width:${pct}%;"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
   }
 
   function renderPrDashboard() {
     const ui = FitStorage.getUiState();
     const prs = FitStorage.getPersonalRecords();
     const history = FitStorage.getStrengthHistory();
+    const profile = FitStorage.getProfile();
     const selectedLift = ui.selectedLift || FEATURED_LIFTS[0].key;
 
     const allKnownLifts = Array.from(new Set([
@@ -376,10 +907,12 @@ window.FitWorkouts = (function () {
     const first = liftLogs.length ? liftLogs[0] : null;
     const peak1RM = pr ? Number(pr.est1RM) : (liftLogs.length ? Math.max(...liftLogs.map((x) => Number(x.est1RM))) : 0);
     const progDelta = latest && first ? Math.round((Number(latest.est1RM) - Number(first.est1RM)) * 10) / 10 : 0;
+    const level = window.FitCalculator?.evaluateStrengthLevel ? FitCalculator.evaluateStrengthLevel(selectedLift, peak1RM, profile.weight_kg) : null;
 
     const heroValEl = document.getElementById('prHeroVal');
     const heroDeltaEl = document.getElementById('prHeroDelta');
     const heroMetaEl = document.getElementById('prHeroMeta');
+    const levelEl = document.getElementById('prStrengthLevel');
     if (heroValEl) heroValEl.textContent = peak1RM ? `${peak1RM} kg` : '—';
     if (heroDeltaEl) {
       heroDeltaEl.textContent = progDelta > 0 ? `+${progDelta} kg` : progDelta < 0 ? `${progDelta} kg` : '';
@@ -390,6 +923,27 @@ window.FitWorkouts = (function () {
         ? `Ostatnio: ${latest.weightKg} kg x ${latest.reps} · ${latest.date}`
         : `Wpisz ciężar i powtórzenia poniżej, aby policzyć Max 1RM`;
     }
+    if (levelEl) {
+      const sq = Number(prs['Przysiad ze sztangą']?.est1RM || 0);
+      const bp = Number(prs['Wyciskanie sztangi na ławce']?.est1RM || 0);
+      const dl = Number(prs['Martwy ciąg']?.est1RM || 0);
+      const totalBig3 = Math.round((sq + bp + dl) * 10) / 10;
+      const bw = Math.max(40, Number(profile.weight_kg || 78));
+      let dotsStr = '';
+      if (sq > 0 && bp > 0 && dl > 0) {
+        const coeff = profile.gender === 'female'
+          ? 500 / (-57.96288 + 13.6175032 * bw - 0.1126655495 * bw * bw + 0.0003885 * bw * bw * bw)
+          : 500 / (-307.75076 + 24.0900756 * bw - 0.1918759221 * bw * bw + 0.0007391293 * bw * bw * bw - 0.000001093 * Math.pow(bw, 4));
+        const dots = Math.max(0, Math.round(totalBig3 * Math.max(0.45, Math.min(1.4, coeff))));
+        dotsStr = `<span class="badge sky">Total Big 3: ${totalBig3} kg · DOTS ${dots}</span>`;
+      }
+      if (level || dotsStr) {
+        levelEl.classList.remove('hidden');
+        levelEl.innerHTML = `<div class="chips-row">${level ? `<span class="badge" style="border-color:${level.color}; color:${level.color};">${level.tier} · ${level.ratio}x masy ciała</span>` : ''}${dotsStr}</div>${level?.nextTargetKg ? `<div class="muted-xs" style="margin-top:3px;">Następny próg siły: ${level.nextTargetKg} kg</div>` : ''}`;
+      } else {
+        levelEl.classList.add('hidden');
+      }
+    }
 
     const zonesEl = document.getElementById('prWorkZones');
     if (zonesEl) {
@@ -397,9 +951,14 @@ window.FitWorkouts = (function () {
         const pcts = [90, 85, 80, 75, 70];
         zonesEl.innerHTML = pcts.map((pct) => {
           const kg = Math.round((peak1RM * (pct / 100)) * 2) / 2;
-          return `<span class="pr-zone-chip"><strong>${pct}%</strong> ${kg} kg</span>`;
+          return `<button type="button" class="pr-zone-chip" data-open-plate-kg="${kg}"><strong>${pct}%</strong> ${kg} kg</button>`;
         }).join('');
         zonesEl.classList.remove('hidden');
+        zonesEl.querySelectorAll('[data-open-plate-kg]').forEach((b) => {
+          b.addEventListener('click', () => {
+            if (trainingDeps?.openModal) openPlateCalculatorModal(trainingDeps.openModal, Number(b.dataset.openPlateKg));
+          });
+        });
       } else {
         zonesEl.innerHTML = '';
         zonesEl.classList.add('hidden');
@@ -441,12 +1000,17 @@ window.FitWorkouts = (function () {
     const muscle = FitAtlas.getMuscle(ex.muscle || FitStorage.getUiState().selectedMuscle || 'chest');
     const prs = FitStorage.getPersonalRecords();
     const curPr = ex.trackLift ? prs[ex.trackLift] : null;
+    const allExercises = FitAtlas.getAllExercises();
+    const alts = (ex.alternatives || [])
+      .map((altId) => allExercises.find((e) => e.id === altId))
+      .filter(Boolean);
 
     trainingDeps.openModal(`
       <div class="section-head" style="margin-bottom:6px;">
         <div class="chips-row">
           <span class="badge kcal">${muscle.name} · ${ex.tier}</span>
           ${ex.equip ? `<span class="badge">${ex.equip}</span>` : ''}
+          ${ex.mechanics ? `<span class="badge">${ex.mechanics}</span>` : ''}
         </div>
         <span class="muted-small">Tempo ${ex.tempo} · ${ex.reps}</span>
       </div>
@@ -457,7 +1021,7 @@ window.FitWorkouts = (function () {
       </div>
 
       <div class="demo-stage">
-        <div id="demoSvgWrap" class="demo-svg-wrap">${FitAtlas.renderDemoStage(ex.demo, { mode: 'play1', dur: '2.3s', muscle: muscle.id })}</div>
+        <div id="demoSvgWrap" class="demo-svg-wrap">${FitAtlas.renderDemoStage(ex.demo, { mode: 'play1', dur: '2.3s', muscle: muscle.id, exId: ex.id })}</div>
         <div id="demoPhaseTrack" class="demo-phase-track">
           <div class="demo-phase-fill"></div>
         </div>
@@ -474,9 +1038,18 @@ window.FitWorkouts = (function () {
         </div>
       </div>
 
+      ${ex.difficulty || ex.stimulus || ex.breathing ? `
+        <div class="micro-strip" style="margin-top:10px;">
+          ${ex.difficulty ? `<span>Poziom: <strong>${ex.difficulty}</strong></span>` : ''}
+          ${ex.stimulus ? `<span>Bodziec: <strong>${ex.stimulus}</strong></span>` : ''}
+          ${ex.restSec ? `<span>Przerwa: <strong>${ex.restSec}s</strong></span>` : ''}
+        </div>
+      ` : ''}
+
       <div class="detail-section">
         <h3>Pozycja startowa 1:1</h3>
         <p class="muted-small" style="margin-top:4px; line-height:1.5;">${ex.setup}</p>
+        ${ex.breathing ? `<p class="muted-small" style="margin-top:6px;"><strong>Oddech:</strong> ${ex.breathing}</p>` : ''}
       </div>
 
       <div class="detail-section">
@@ -486,10 +1059,35 @@ window.FitWorkouts = (function () {
         </div>
       </div>
 
+      ${(ex.cues && ex.cues.length) ? `
+        <div class="detail-section">
+          <h3>Kluczowe check-punkty techniki</h3>
+          <div class="recipe-steps">
+            ${ex.cues.map((c) => `<div class="step-item">${FitIcons.svg('check', 13, 'accent-brand')} <span>${c}</span></div>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      ${ex.warmup ? `
+        <div class="detail-section">
+          <h3>Protokół rozgrzewki wstępnej</h3>
+          <p class="muted-small" style="margin-top:4px; line-height:1.5;">${ex.warmup}</p>
+        </div>
+      ` : ''}
+
       <div class="detail-section">
         <h3>Czego unikać</h3>
         <p class="muted-small" style="margin-top:4px; line-height:1.5;">${ex.mistakes}</p>
       </div>
+
+      ${alts.length ? `
+        <div class="detail-section">
+          <h3>Alternatywy (gdy maszyna zajęta)</h3>
+          <div class="chips-row" style="margin-top:8px;">
+            ${alts.map((alt) => `<button type="button" class="chip-btn" data-open-alt="${alt.id}">${alt.name}</button>`).join('')}
+          </div>
+        </div>
+      ` : ''}
 
       ${ex.trackLift ? `
         <div class="detail-section">
@@ -497,9 +1095,14 @@ window.FitWorkouts = (function () {
             <span>Twój aktualny Max PR:</span>
             <strong class="accent-brand">${curPr ? curPr.est1RM + ' kg (' + curPr.weightKg + 'x' + curPr.reps + ')' : 'Brak wpisu'}</strong>
           </div>
-          <button id="jumpToPrBtn" class="btn-primary full" type="button">
-            ${FitIcons.svg('trend', 16)} <span>Wpisz ciężar i policz Max PR</span>
-          </button>
+          <div class="form-row two-col">
+            <button id="jumpToPrBtn" class="btn-primary" type="button">
+              ${FitIcons.svg('trend', 16)} <span>Policz Max PR</span>
+            </button>
+            <button id="openPlatesFromExBtn" class="btn-secondary" type="button">
+              ${FitIcons.svg('plate', 16)} <span>Talerze</span>
+            </button>
+          </div>
         </div>
       ` : ''}
     `);
@@ -513,7 +1116,7 @@ window.FitWorkouts = (function () {
         document.querySelectorAll('[data-demo-mode]').forEach((b) => b.classList.toggle('active', b === btn));
         if (!demoWrap) return;
         const dur = mode === 'slow' ? '4.6s' : '2.3s';
-        demoWrap.innerHTML = FitAtlas.renderDemoStage(ex.demo, { mode, dur, muscle: muscle.id });
+        demoWrap.innerHTML = FitAtlas.renderDemoStage(ex.demo, { mode, dur, muscle: muscle.id, exId: ex.id });
         const svg = demoWrap.querySelector('svg');
         if (phaseFill) {
           phaseFill.style.animation = 'none';
@@ -539,6 +1142,17 @@ window.FitWorkouts = (function () {
           svg.unpauseAnimations();
         }
       });
+    });
+
+    document.querySelectorAll('[data-open-alt]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const found = allExercises.find((e) => e.id === btn.dataset.openAlt);
+        if (found) openExerciseDetailModal(found);
+      });
+    });
+
+    document.getElementById('openPlatesFromExBtn')?.addEventListener('click', () => {
+      openPlateCalculatorModal(trainingDeps.openModal, curPr ? curPr.weightKg : 80);
     });
 
     document.getElementById('jumpToPrBtn')?.addEventListener('click', () => {
@@ -576,9 +1190,10 @@ window.FitWorkouts = (function () {
 
     const pillsEl = document.getElementById('atlasMusclePills');
     if (pillsEl) {
-      pillsEl.innerHTML = FitAtlas.MUSCLE_GROUPS.map((m) => `
-        <button type="button" class="pill ${m.id === selectedMuscleId ? 'active' : ''}" data-atlas-muscle="${m.id}">${m.name}</button>
-      `).join('');
+      pillsEl.innerHTML = FitAtlas.MUSCLE_GROUPS.map((m) => {
+        const cnt = (FitAtlas.EXERCISES[m.id] || []).length;
+        return `<button type="button" class="pill ${m.id === selectedMuscleId ? 'active' : ''}" data-atlas-muscle="${m.id}">${m.name} <span class="muted-xs">${cnt}</span></button>`;
+      }).join('');
       pillsEl.querySelectorAll('[data-atlas-muscle]').forEach((b) => {
         b.addEventListener('click', () => {
           const m = FitAtlas.getMuscle(b.dataset.atlasMuscle);
@@ -612,7 +1227,7 @@ window.FitWorkouts = (function () {
           const pr = ex.trackLift ? prs[ex.trackLift] : null;
           return `
             <div class="card atlas-ex-card" data-open-ex="${ex.id}" data-open-muscle="${ex.muscle || selectedMuscleId}" role="button" tabindex="0">
-              <div class="atlas-ex-thumb">${FitAtlas.renderDemoThumb(ex.demo, ex.muscle || selectedMuscleId)}</div>
+              <div class="atlas-ex-thumb">${FitAtlas.renderDemoThumb(ex.demo, ex.muscle || selectedMuscleId, ex.id)}</div>
               <div class="atlas-ex-info">
                 <div class="atlas-ex-top">
                   <span class="badge kcal">${ex.tier}</span>
@@ -634,7 +1249,138 @@ window.FitWorkouts = (function () {
           });
         });
       }
+
+      if (!searchQuery && window.FitAtlas?.getMobility) {
+        const mob = FitAtlas.getMobility(selectedMuscleId);
+        listEl.insertAdjacentHTML('beforeend', `
+          <div class="card" style="margin-top:4px;">
+            <div class="section-head">
+              <h3>Rozgrzewka & Mobilność (${muscle.name})</h3>
+              <span class="badge emerald">Prewencja kontuzji</span>
+            </div>
+            <ul class="ingredient-list" style="margin-top:8px;">
+              ${mob.warmup.map((w, i) => `<li><span><strong>${i + 1}.</strong> ${w}</span></li>`).join('')}
+            </ul>
+            <div class="tip-box"><strong>Regeneracja po serii:</strong> ${mob.recovery}</div>
+          </div>
+        `);
+      }
     }
+  }
+
+  function openIntervalTimerModal() {
+    if (!trainingDeps) return;
+    stopRestTimer();
+    let mode = 'tabata';
+    let workSec = 20;
+    let restSec = 10;
+    let rounds = 8;
+    let currRound = 1;
+    let isWork = true;
+    let secLeft = workSec;
+    let timerId = null;
+
+    function stopLocal() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function renderTimerUi() {
+      const disp = document.getElementById('intClockDisp');
+      const phaseEl = document.getElementById('intPhaseLbl');
+      const rndEl = document.getElementById('intRoundLbl');
+      if (disp) disp.textContent = `00:${String(Math.max(0, secLeft)).padStart(2, '0')}`;
+      if (phaseEl) {
+        phaseEl.textContent = isWork ? 'PRACA / MAX MOC' : 'PRZERWA / ODDECH';
+        phaseEl.style.color = isWork ? '#ff3b4e' : '#34d399';
+      }
+      if (rndEl) rndEl.textContent = `Runda ${currRound} / ${rounds}`;
+    }
+
+    trainingDeps.openModal(`
+      <h2>Timer Interwałowy (Tabata / EMOM / HIIT)</h2>
+      <p class="muted-small">Sygnał dźwiękowy oraz wibracja przy każdej zmianie fazy.</p>
+
+      <div class="pills-scroll" style="margin-top:10px;">
+        <button type="button" class="pill active" data-int-preset="tabata">Tabata (20s / 10s × 8)</button>
+        <button type="button" class="pill" data-int-preset="hiit">HIIT 40/20 (× 10)</button>
+        <button type="button" class="pill" data-int-preset="emom">EMOM (50s / 10s × 10)</button>
+      </div>
+
+      <div class="card" style="margin-top:12px; text-align:center; padding:22px 14px;">
+        <div id="intPhaseLbl" style="font-size:12px; font-weight:800; letter-spacing:0.08em; color:#ff3b4e;">PRACA / MAX MOC</div>
+        <div id="intClockDisp" style="font-family:var(--font-display); font-size:58px; font-weight:900; line-height:1.05; margin:6px 0;">00:20</div>
+        <div id="intRoundLbl" class="muted-small">Runda 1 / 8</div>
+      </div>
+
+      <div class="form-row two-col" style="margin-top:12px;">
+        <button id="intResetBtn" class="btn-secondary" type="button">Resetuj</button>
+        <button id="intStartBtn" class="btn-primary" type="button">Start / Wznów</button>
+      </div>
+    `);
+
+    const applyPreset = (p) => {
+      stopLocal();
+      mode = p;
+      if (p === 'tabata') { workSec = 20; restSec = 10; rounds = 8; }
+      else if (p === 'hiit') { workSec = 40; restSec = 20; rounds = 10; }
+      else { workSec = 50; restSec = 10; rounds = 10; }
+      currRound = 1;
+      isWork = true;
+      secLeft = workSec;
+      renderTimerUi();
+    };
+
+    document.querySelectorAll('[data-int-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-int-preset]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyPreset(btn.dataset.intPreset);
+        document.getElementById('intStartBtn').textContent = 'Start / Wznów';
+      });
+    });
+
+    document.getElementById('intResetBtn').addEventListener('click', () => {
+      applyPreset(mode);
+      document.getElementById('intStartBtn').textContent = 'Start / Wznów';
+    });
+
+    document.getElementById('intStartBtn').addEventListener('click', (e) => {
+      if (timerId) {
+        stopLocal();
+        e.target.textContent = 'Wznów';
+        return;
+      }
+      e.target.textContent = 'Pauza';
+      timerId = setInterval(() => {
+        if (!document.getElementById('intClockDisp')) {
+          stopLocal();
+          return;
+        }
+        secLeft--;
+        if (secLeft < 0) {
+          beep();
+          if (isWork) {
+            isWork = false;
+            secLeft = restSec;
+          } else {
+            if (currRound >= rounds) {
+              stopLocal();
+              trainingDeps.showToast('Trening interwałowy zakończony!');
+              e.target.textContent = 'Start / Wznów';
+              applyPreset(mode);
+              return;
+            }
+            currRound++;
+            isWork = true;
+            secLeft = workSec;
+          }
+        }
+        renderTimerUi();
+      }, 1000);
+    });
   }
 
   function initTrainingTab(deps) {
@@ -643,7 +1389,13 @@ window.FitWorkouts = (function () {
     const prDraft = ui.prDraft || {};
 
     document.getElementById('trainingSubTabPr')?.addEventListener('click', () => setTrainingSubTab('pr'));
+    document.getElementById('trainingSubTabPlan')?.addEventListener('click', () => setTrainingSubTab('plan'));
     document.getElementById('trainingSubTabAtlas')?.addEventListener('click', () => setTrainingSubTab('atlas'));
+
+    document.getElementById('openPlateCalcBtn')?.addEventListener('click', () => {
+      const wVal = Number(document.getElementById('prWeightInput')?.value || 100);
+      openPlateCalculatorModal(trainingDeps.openModal, wVal);
+    });
 
     document.getElementById('mqFrontBtn')?.addEventListener('click', () => {
       FitStorage.saveUiState({ mannequinSide: 'front' });
@@ -681,7 +1433,7 @@ window.FitWorkouts = (function () {
     if (wIn && prDraft.weight) wIn.value = prDraft.weight;
     if (rIn && prDraft.reps) rIn.value = prDraft.reps;
     if (sIn && prDraft.sets) sIn.value = prDraft.sets;
-    if (customIn && prDraft.customName) customIn.value = prDraft.customName;
+    if (customIn && prDraft.customExercise) customIn.value = prDraft.customExercise;
 
     const savePrDraft = () => {
       FitStorage.saveUiState({
@@ -690,56 +1442,63 @@ window.FitWorkouts = (function () {
           reps: rIn?.value || '5',
           sets: sIn?.value || '3',
           date: dIn?.value || '',
-          customName: customIn?.value || ''
+          customExercise: customIn?.value || ''
         }
       });
     };
+
     [wIn, rIn, sIn, dIn, customIn].forEach((el) => el?.addEventListener('input', savePrDraft));
 
-    selEl?.addEventListener('change', () => {
-      if (selEl.value === '__custom__') {
-        customWrap?.classList.remove('hidden');
-        customIn?.focus();
-      } else {
-        customWrap?.classList.add('hidden');
-        FitStorage.saveUiState({ selectedLift: selEl.value });
-        renderPrDashboard();
-      }
-    });
+    if (selEl) {
+      selEl.addEventListener('change', () => {
+        if (selEl.value === '__custom__') {
+          customWrap?.classList.remove('hidden');
+          customIn?.focus();
+        } else {
+          customWrap?.classList.add('hidden');
+          FitStorage.saveUiState({ selectedLift: selEl.value });
+          renderPrDashboard();
+        }
+      });
+    }
 
     document.getElementById('prLogForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const chosen = selEl?.value === '__custom__' ? (customIn?.value || '').trim() : selEl?.value;
-      if (!chosen) return;
-      const weightKg = Math.max(0.5, Number(wIn?.value || 0));
-      const reps = Math.max(1, Math.round(Number(rIn?.value || 1)));
-      const sets = Math.max(1, Math.round(Number(sIn?.value || 1)));
-      const date = dIn?.value || new Date().toISOString().slice(0, 10);
-      if (!weightKg) return;
+      const chosen = selEl?.value === '__custom__' ? (customIn?.value.trim() || 'Własne ćwiczenie') : selEl?.value;
+      const w = Number(wIn?.value || 0);
+      const r = Number(rIn?.value || 1);
+      const s = Number(sIn?.value || 3);
+      const dt = dIn?.value || new Date().toISOString().slice(0, 10);
+      if (!chosen || w <= 0) return;
 
-      const res = FitStorage.logLiftProgress({ exercise: chosen, weightKg, reps, sets, date });
-      FitStorage.saveUiState({ selectedLift: chosen, prDraft: { ...FitStorage.getUiState().prDraft, weight: '', customName: '' } });
-      if (wIn) wIn.value = '';
+      const res = FitStorage.logLiftProgress({
+        exercise: chosen,
+        weightKg: w,
+        reps: r,
+        sets: s,
+        date: dt
+      });
+      FitStorage.saveUiState({ selectedLift: chosen, prDraft: { ...FitStorage.getUiState().prDraft, weight: String(w) } });
       if (customIn) customIn.value = '';
-      customWrap?.classList.add('hidden');
       renderPrDashboard();
-      deps.showToast(res.isNewPR ? `Nowy rekord PR (${chosen}): ${res.est1RM} kg!` : `Zapisano wynik: ${weightKg} kg x ${reps}`);
+      deps.showToast(res.isNewPR ? `Nowy rekord 1RM w ${chosen}: ${res.est1RM} kg!` : `Zapisano wynik 1RM: ${res.est1RM} kg`);
     });
 
-    setTrainingSubTab(ui.trainingSubTab || 'pr');
-  }
-
-  function renderTrainingTab() {
-    const ui = FitStorage.getUiState();
     setTrainingSubTab(ui.trainingSubTab || 'pr');
   }
 
   return {
-    openStrengthModal,
+    TEMPLATES,
+    WORKOUT_SPLITS,
     openRawCookedModal,
+    openPlateCalculatorModal,
+    openStrengthModal,
     stopRestTimer,
     initTrainingTab,
-    renderTrainingTab,
-    setTrainingSubTab
+    setTrainingSubTab,
+    renderPrDashboard,
+    renderProgramPane,
+    renderAtlasView,
+    openExerciseDetailModal
   };
 })();

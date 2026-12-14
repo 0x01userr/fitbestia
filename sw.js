@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fitbestia-v20';
+const CACHE_NAME = 'fitbestia-v23';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -12,10 +12,18 @@ const STATIC_ASSETS = [
   './assets/img/exercises/curl.jpg',
   './assets/img/exercises/skullcrusher.jpg',
   './assets/img/exercises/squat.jpg',
+  './assets/img/exercises/deadlift-classic.jpg',
+  './assets/img/exercises/incline-db-press.jpg',
+  './assets/img/exercises/ohp-barbell.jpg',
+  './assets/img/exercises/barbell-row.jpg',
+  './assets/img/exercises/lat-pulldown.jpg',
   './assets/js/icons.js',
   './assets/js/storage.js',
   './assets/js/api.js',
+  './assets/js/foods_db.js',
+  './assets/js/coach.js',
   './assets/js/meals_data.js',
+  './assets/js/prep.js',
   './assets/js/calculator.js',
   './assets/js/planner.js',
   './assets/js/atlas.js',

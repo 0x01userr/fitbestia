@@ -36,6 +36,12 @@
     return phpAvailable && dbConnected && Boolean(FitStorage.getToken());
   }
 
+  function mapCloudSlot(slot) {
+    if (['breakfast', 'lunch', 'dinner', 'snack'].includes(slot)) return slot;
+    if (slot === 'snack2') return 'snack';
+    return 'snack';
+  }
+
   return {
     async checkStatus() {
       try {
@@ -160,25 +166,29 @@
     },
 
     async addDiaryEntry(entry) {
-      const localEntry = {
+      const normalized = {
         ...entry,
+        meal_slot: entry.meal_slot || 'lunch'
+      };
+      const localEntry = {
+        ...normalized,
         id: Date.now() + Math.floor(Math.random() * 1000)
       };
       if (isCloudActive()) {
         const res = await request('api/diary.php', {
           method: 'POST',
-          body: JSON.stringify(entry)
+          body: JSON.stringify({ ...normalized, meal_slot: mapCloudSlot(normalized.meal_slot) })
         });
         localEntry.id = res.id;
       }
-      const current = FitStorage.getDiaryByDate(entry.entry_date);
+      const current = FitStorage.getDiaryByDate(normalized.entry_date);
       current.push(localEntry);
-      FitStorage.saveDiaryByDate(entry.entry_date, current);
+      FitStorage.saveDiaryByDate(normalized.entry_date, current);
       FitStorage.addRecentFood(localEntry);
       return localEntry;
     },
 
-    async updateDiaryEntryGrams(date, id, newGrams) {
+    async updateDiaryEntryGrams(date, id, newGrams, newSlot = null) {
       const list = FitStorage.getDiaryByDate(date);
       const item = list.find((e) => String(e.id) === String(id));
       if (item) {
@@ -191,28 +201,45 @@
         item.fat_g = Math.round(item.fat_g * ratio * 10) / 10;
         item.fiber_g = Math.round((item.fiber_g || 0) * ratio * 10) / 10;
         item.salt_g = Math.round((item.salt_g || 0) * ratio * 100) / 100;
+        if (newSlot) item.meal_slot = newSlot;
         FitStorage.saveDiaryByDate(date, list);
       }
       if (isCloudActive()) {
         await request('api/diary.php', {
           method: 'PATCH',
-          body: JSON.stringify({ id, grams: newGrams })
+          body: JSON.stringify({ id, grams: newGrams, meal_slot: newSlot ? mapCloudSlot(newSlot) : undefined })
         });
       }
     },
 
     async deleteDiaryEntry(date, id) {
-      const list = FitStorage.getDiaryByDate(date).filter((e) => String(e.id) !== String(id));
-      FitStorage.saveDiaryByDate(date, list);
+      const list = FitStorage.getDiaryByDate(date);
+      const removed = list.find((e) => String(e.id) === String(id)) || null;
+      const next = list.filter((e) => String(e.id) !== String(id));
+      FitStorage.saveDiaryByDate(date, next);
       if (isCloudActive()) {
         await request('api/diary.php?id=' + encodeURIComponent(id), {
           method: 'DELETE'
         });
       }
+      return removed;
     },
 
-    async copyDay(fromDate, toDate) {
+    async clearDiaryDate(date) {
+      const list = FitStorage.getDiaryByDate(date);
+      FitStorage.saveDiaryByDate(date, []);
       if (isCloudActive()) {
+        for (const item of list) {
+          await request('api/diary.php?id=' + encodeURIComponent(item.id), { method: 'DELETE' }).catch(() => {});
+        }
+      }
+      return list;
+    },
+
+    async copyDay(fromDate, toDate, onlySlot = null) {
+      const source = FitStorage.getDiaryByDate(fromDate).filter((e) => !onlySlot || e.meal_slot === onlySlot);
+      if (!source.length) return 0;
+      if (isCloudActive() && !onlySlot) {
         const res = await request('api/diary.php', {
           method: 'POST',
           body: JSON.stringify({ action: 'copy_day', from_date: fromDate, to_date: toDate })
@@ -220,12 +247,10 @@
         await this.getDiary(toDate);
         return res.copied || 0;
       }
-      const source = FitStorage.getDiaryByDate(fromDate);
-      if (!source.length) return 0;
       const target = FitStorage.getDiaryByDate(toDate);
       const cloned = source.map((e, idx) => ({
         ...e,
-        id: Date.now() + idx,
+        id: Date.now() + idx + Math.floor(Math.random() * 100),
         entry_date: toDate
       }));
       FitStorage.saveDiaryByDate(toDate, [...target, ...cloned]);
@@ -321,6 +346,14 @@
       return localMeal;
     },
 
+    async deleteCustomMeal(meal) {
+      const next = FitStorage.deleteCustomMeal(meal.slug);
+      if (isCloudActive() && meal.db_id) {
+        await request('api/meals.php?id=' + encodeURIComponent(meal.db_id), { method: 'DELETE' }).catch(() => {});
+      }
+      return next;
+    },
+
     async lookupBarcode(code) {
       const custom = FitStorage.getCustomFoods().find((f) => f.barcode === code);
       if (custom) {
@@ -361,9 +394,7 @@
         sat_fat_100g: Math.round(Number(n['saturated-fat_100g'] || 0) * 10) / 10,
         fiber_100g: Math.round(Number(n.fiber_100g || 0) * 10) / 10,
         salt_100g: Math.round(Number(n.salt_100g || 0) * 100) / 100,
-        serving_g: Number(p.serving_quantity || 100),
-        image_url: p.image_front_small_url || '',
-        source: 'openfoodfacts'
+        serving_g: Number(p.serving_quantity || 100) || 100
       };
     }
   };

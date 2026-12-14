@@ -106,13 +106,17 @@ if ($method === 'PATCH') {
 
     $oldGrams = max(1.0, (float) $entry['grams']);
     $ratio = $newGrams / $oldGrams;
+    $newSlot = in_array($b['meal_slot'] ?? '', ['breakfast', 'lunch', 'dinner', 'snack'], true)
+        ? $b['meal_slot']
+        : $entry['meal_slot'];
 
     $uStmt = $pdo->prepare(
         'UPDATE food_entries
-         SET grams = ?, kcal = ?, protein_g = ?, carbs_g = ?, sugar_g = ?, fat_g = ?, fiber_g = ?, salt_g = ?
+         SET meal_slot = ?, grams = ?, kcal = ?, protein_g = ?, carbs_g = ?, sugar_g = ?, fat_g = ?, fiber_g = ?, salt_g = ?
          WHERE id = ? AND user_id = ?'
     );
     $uStmt->execute([
+        $newSlot,
         round($newGrams, 1),
         round((float) $entry['kcal'] * $ratio, 1),
         round((float) $entry['protein_g'] * $ratio, 1),

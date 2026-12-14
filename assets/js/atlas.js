@@ -12,121 +12,169 @@ window.FitAtlas = (function () {
     { id: 'calves', name: 'Łydki', fullName: 'Łydki', side: 'back', focus: 'Pełna pauza na dole w rozciągnięciu (2s) bez odbijania ze ścięgna.' }
   ];
 
-  const EXERCISES = {
+  const RAW_EXERCISES = {
     chest: [
       {
         id: 'bench-press',
         name: 'Wyciskanie sztangi na ławce poziomej',
         tier: 'S-Tier',
         equip: 'Sztanga',
+        difficulty: 'Średni',
+        mechanics: 'Złożone',
+        stimulus: 'Środek zakresu',
+        restSec: 150,
         trackLift: 'Wyciskanie sztangi na ławce',
         demo: 'bench',
         tempo: '3-1-1-0',
         reps: '5–8 powt.',
         target: 'Środek klatki piersiowej',
         synergists: 'Przedni bark, Triceps',
+        breathing: 'Wdech głęboko do przepony przed opuszczeniem, wydech po przejściu martwego punktu w górę.',
         setup: 'Oczy pod gryfem, łopatki ściągnięte w dół i do siebie, lekki mostek piersiowy, stopy mocno wbite w podłogę.',
         steps: [
           'Zdejmij sztangę nad linię barków i ustabilizuj nadgarstki pionowo nad przedramionami.',
           'Opuszczaj gryf przez 3 sekundy na dolną część mostka — łokcie pod kątem ok. 45° do tułowia.',
           'Zatrzymaj krótko na klatce bez odbijania i wypchnij dynamicznie w górę lekko w stronę stojaków.'
         ],
-        mistakes: 'Odbijanie sztangi od mostka, łokcie szeroko pod kątem 90° oraz odrywanie pośladków od ławki.'
+        cues: ['Łopatki wklejone w ławkę przez całą serię', 'Łokcie pod kątem 45° bez rozkładania do 90°', 'Przedramiona pionowo do podłoża na dole', 'Pośladki stale dotykają siedziska'],
+        warmup: '20 kg × 15 powt. → 40% × 8 → 65% × 5 → 82% × 2 przed serią roboczą.',
+        mistakes: 'Odbijanie sztangi od mostka, łokcie szeroko pod kątem 90° oraz odrywanie pośladków od ławki.',
+        alternatives: ['incline-machine-press', 'weighted-pushups']
       },
       {
         id: 'incline-db-press',
         name: 'Wyciskanie hantli na skosie górnym 30°',
         tier: 'S-Tier',
         equip: 'Hantle',
+        difficulty: 'Średni',
+        mechanics: 'Złożone',
+        stimulus: 'Rozciągnięcie',
+        restSec: 120,
         trackLift: 'Wyciskanie hantli skos górny',
         demo: 'incline',
         tempo: '3-1-1-0',
         reps: '8–12 powt.',
         target: 'Górna część klatki (obojczykowa)',
         synergists: 'Przedni bark, Triceps',
+        breathing: 'Wdech przy powolnym opuszczaniu hantli do mostka, wydech przy wyciskaniu po łuku.',
         setup: 'Ustaw oparcie ławki na 30°. Łopatki dociśnięte do oparcia, łokcie pod kątem 45° od tułowia.',
         steps: [
           'Opuść hantle głęboko po bokach górnej klatki, utrzymując przedramiona pionowo do podłogi.',
           'Poczuj pełne rozciągnięcie górnych włókien na dole i zatrzymaj na pół sekundy.',
           'Wypchnij hantle w górę i lekko do środka, nie obijając ich o siebie na szczycie.'
         ],
-        mistakes: 'Zbyt stromy skos oparcia (45–60° przejmuje bark), płytkie zejście oraz wypychanie barkami.'
+        cues: ['Kąt ławki dokładnie 30°, nie 45°+', 'Klatka uniesiona dumnie do góry', 'Neutralny lub lekko skręcony chwyt', 'Pełna kontrola zejścia 3 sekundy'],
+        warmup: '2 lekkie serie rozgrzewkowe hantlami po 12 i 8 powtórzeń.',
+        mistakes: 'Zbyt stromy skos oparcia (45–60° przejmuje bark), płytkie zejście oraz wypychanie barkami.',
+        alternatives: ['incline-machine-press', 'bench-press']
       },
       {
         id: 'incline-machine-press',
         name: 'Wyciskanie na maszynie Hammer / Smith skos',
         tier: 'S-Tier',
         equip: 'Maszyna',
+        difficulty: 'Początkujący',
+        mechanics: 'Złożone',
+        stimulus: 'Środek zakresu',
+        restSec: 120,
         trackLift: 'Wyciskanie na maszynie klatka',
         demo: 'incline',
         tempo: '3-1-1-1',
         reps: '8–12 powt.',
         target: 'Górna i środkowa klatka (maksymalna stabilność)',
         synergists: 'Przedni akton barków, Triceps',
+        breathing: 'Kontrolowany wdech przy zejściu, wydech w fazie wypychania ramion maszyny.',
         setup: 'Dobierz wysokość siedziska tak, aby uchwyty były na poziomie górnej/środkowej części klatki.',
         steps: [
           'Dociśnij plecy i łopatki do oparcia przez cały czas trwania serii.',
           'Wypychaj ciężar skupiając się na zbliżaniu bicepsów do siebie, bez zamykania barków do przodu.',
           'Wracaj powoli przez 3 sekundy do głębokiego rozciągnięcia klatki bez odkładania stosu.'
         ],
-        mistakes: 'Odrywanie łopatek od oparcia na końcu wyprostu i zbyt wysokie ustawienie siedziska.'
+        cues: ['Wysokość siedzenia na linii sutków/mostka', 'Nie zamykaj barków w przód na szczycie', 'Płynne zbieżne wypychanie ramion', 'Stałe napięcie bez odpoczynku stosu'],
+        warmup: '1–2 serie po 12 powtórzeń z lekkim ciężarem dla wyczucia toru maszyny.',
+        mistakes: 'Odrywanie łopatek od oparcia na końcu wyprostu i zbyt wysokie ustawienie siedziska.',
+        alternatives: ['incline-db-press', 'bench-press']
       },
       {
         id: 'cable-fly',
         name: 'Rozpiętki na bramie / linkach wyciągu',
         tier: 'A-Tier',
         equip: 'Wyciąg',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Szczyt skurczu',
+        restSec: 75,
         trackLift: 'Rozpiętki na bramie',
         demo: 'fly',
         tempo: '3-0-1-1',
         reps: '12–15 powt.',
         target: 'Przywodzenie ramion, środek klatki',
         synergists: 'Przedni bark',
+        breathing: 'Wdech przy otwarciu ramion w tył, mocny wydech na skurczu dłoni z przodu.',
         setup: 'Bloczki na wysokości barków, pół kroku w przód, lekkie ugięcie w kolanach i zablokowane łokcie (~15°).',
         steps: [
           'Otwórz ramiona szeroko w tył po dużym łuku, utrzymując klatkę wysoko.',
           'Przyciągaj dłonie do przodu tak, jakbyś chciał zbliżyć do siebie wewnętrzne części łokci.',
           'Przytrzymaj 1 sekundę silnego dopięcia na środku i wróć wolno do rozciągnięcia.'
         ],
-        mistakes: 'Zginanie rąk w łokciach przy zbyt dużym ciężarze zamiast czystego ruchu łukowego.'
+        cues: ['Kąt w łokciach zamrożony (~15°)', 'Kieruj łokcie do siebie, nie same dłonie', 'Klatka wypięta do przodu przy otwarciu', '1s szczytowego skurczu na środku'],
+        warmup: '15 lekkich powtórzeń na otwarcie stawu barkowego.',
+        mistakes: 'Zginanie rąk w łokciach przy zbyt dużym ciężarze zamiast czystego ruchu łukowego.',
+        alternatives: ['db-fly-flat', 'incline-machine-press']
       },
       {
         id: 'db-fly-flat',
         name: 'Rozpiętki z hantlami na ławce poziomej',
         tier: 'A-Tier',
         equip: 'Hantle',
+        difficulty: 'Średni',
+        mechanics: 'Izolowane',
+        stimulus: 'Rozciągnięcie',
+        restSec: 75,
         trackLift: 'Rozpiętki z hantlami',
         demo: 'bench',
         tempo: '3-1-1-0',
         reps: '10–15 powt.',
         target: 'Rozciągnięcie mięśnia piersiowego większego',
         synergists: 'Przedni akton barku',
+        breathing: 'Głęboki wdech podczas rozkładania ramion na boki, wydech w powrocie.',
         setup: 'Łopatki ściągnięte, hantle nad klatką, dłonie skierowane do siebie, łokcie miękko ugięte na stałym kącie.',
         steps: [
           'Rozkładaj hantle powoli na boki w dół po szerokim łuku, aż poczujesz głębokie rozciągnięcie klatki.',
           'Zatrzymaj na 1 sekundę w dolnej pozycji (dłonie na wysokości klatki, nie niżej niż barki).',
           'Wróć po tym samym łuku do góry, zatrzymując ruch zanim napięcie zniknie nad samą klatką.'
         ],
-        mistakes: 'Opuszczanie prostych rąk w stawie łokciowym i za niski zjazd obciążający torebkę stawową barku.'
+        cues: ['Lekko ugięte łokcie przez cały ruch', 'Szeroki łuk jak obejmowanie dużego drzewa', 'Pauza w rozciągnięciu równolegle do tułowia', 'Zatrzymaj tuż przed złączeniem hantli u góry'],
+        warmup: '12 powtórzeń z bardzo lekkimi hantlami.',
+        mistakes: 'Opuszczanie prostych rąk w stawie łokciowym i za niski zjazd obciążający torebkę stawową barku.',
+        alternatives: ['cable-fly', 'weighted-pushups']
       },
       {
         id: 'weighted-pushups',
         name: 'Pompki klasyczne / z obciążeniem na plecach',
         tier: 'A-Tier',
         equip: 'Ciało',
+        difficulty: 'Początkujący',
+        mechanics: 'Złożone',
+        stimulus: 'Środek zakresu',
+        restSec: 90,
         trackLift: 'Pompki z obciążeniem',
         demo: 'plank',
         tempo: '2-1-1-0',
         reps: '10–20 powt.',
         target: 'Klatka piersiowa i stabilizacja obręczy',
         synergists: 'Triceps, Przedni bark, Core',
+        breathing: 'Wdech w drodze w dół do podłogi, dynamiczny wydech w górę.',
         setup: 'Dłonie nieco szerzej niż barki, ciało sztywne w linii prostej (napięte pośladki i brzuch).',
         steps: [
           'Zejdź kontrolowanie klatką aż prawie dotknie podłoża — łokcie pod kątem 45° do tułowia.',
           'Utrzymaj napięcie brzucha bez zapadania bioder w dół.',
           'Odepchnij się dynamicznie do pełnego wyprostu i lekkiego wypchnięcia łopatek (protrakcji).'
         ],
-        mistakes: 'Opadające biodra, łokcie na 90° oraz niepełne zejścia w dół.'
+        cues: ['Ciało jak sztywna deska od pięt do głowy', 'Łokcie skierowane w tył pod 45°', 'Klatka schodzi do podłogi przed brodą', 'Łopatki pracują naturalnie w protrakcji'],
+        warmup: '10 spokojnych pompek bez ciężaru lub na podwyższeniu.',
+        mistakes: 'Opadające biodra, łokcie na 90° oraz niepełne zejścia w dół.',
+        alternatives: ['bench-press', 'cable-fly']
       }
     ],
     shoulders: [
@@ -135,114 +183,162 @@ window.FitAtlas = (function () {
         name: 'Wyciskanie żołnierskie sztangi stojąc (OHP)',
         tier: 'S-Tier',
         equip: 'Sztanga',
+        difficulty: 'Średni',
+        mechanics: 'Złożone',
+        stimulus: 'Środek zakresu',
+        restSec: 150,
         trackLift: 'OHP / Wyciskanie nad głowę',
         demo: 'ohp',
         tempo: '2-1-1-0',
         reps: '5–8 powt.',
         target: 'Przedni i boczny akton barków',
         synergists: 'Górna klatka, Triceps, Core',
+        breathing: 'Pełny wdech przed wyciśnięciem, wydech po minięciu czubka głowy.',
         setup: 'Chwyt nieco szerzej niż barki, przedramiona pionowo. Napnij mocno pośladki i brzuch jak do deski.',
         steps: [
           'Cofnij lekko głowę, aby gryf przeszedł pionowo tuż przy nosie.',
           'Wypchnij sztangę nad środek głowy i po minięciu czoła wejdź minimalnie tułowiem pod ciężar.',
           'Opuść pod kontrolą na obojczyki z łokciami lekko przed linią gryfu.'
         ],
-        mistakes: 'Przeprost w odcinku lędźwiowym oraz wypychanie sztangi daleko przed siebie.'
+        cues: ['Pośladki i brzuch zablokowane na 100%', 'Przedramiona pionowo pod gryfem', 'Łokcie lekko przed sztangą na dole', 'Głowa wraca pod sztangę u góry'],
+        warmup: '20 kg × 12 powt. → 50% × 6 → 75% × 3.',
+        mistakes: 'Przeprost w odcinku lędźwiowym oraz wypychanie sztangi daleko przed siebie.',
+        alternatives: ['seated-db-ohp', 'lateral-raise']
       },
       {
         id: 'seated-db-ohp',
         name: 'Wyciskanie hantli siedząc (ławka 75°)',
         tier: 'S-Tier',
         equip: 'Hantle',
+        difficulty: 'Początkujący',
+        mechanics: 'Złożone',
+        stimulus: 'Rozciągnięcie',
+        restSec: 120,
         trackLift: 'Wyciskanie hantli barki',
         demo: 'ohp',
         tempo: '3-1-1-0',
         reps: '8–12 powt.',
         target: 'Przedni i boczny akton naramiennego',
         synergists: 'Triceps, Czworoboczny górny',
+        breathing: 'Wdech w drodze do poziomu uszu, wydech przy wyciskaniu nad głowę.',
         setup: 'Oparcie ustawione o jeden ząbek poniżej pionu (ok. 75°), łokcie ustawione w płaszczyźnie łopatki (~30° w przód).',
         steps: [
           'Opuść hantle nisko aż do poziomu uszu/barków z przedramionami idealnie pionowo.',
           'Wypchnij oba hantle płynnie nad głowę bez wyginania pleców od oparcia.',
           'Zatrzymaj tuż przed zderzeniem hantli u góry i zejdź wolno przez 3 sekundy.'
         ],
-        mistakes: 'Odbijanie się plecami od ławki i kierowanie łokci idealnie na boki w jednej linii.'
+        cues: ['Ławka lekko odchylona (~75°), nie 90°', 'Łokcie lekko w przód w płaszczyźnie łopatki', 'Plecy dociśnięte do poduszki', 'Zejście minimum na wysokość uszu'],
+        warmup: '2 serie lekkimi hantlami z pełną kontrolą toru.',
+        mistakes: 'Odbijanie się plecami od ławki i kierowanie łokci idealnie na boki w jednej linii.',
+        alternatives: ['ohp-barbell', 'lateral-raise']
       },
       {
         id: 'lateral-raise',
         name: 'Wznosy hantli bokiem (szerokość barków)',
         tier: 'S-Tier',
         equip: 'Hantle',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Szczyt skurczu',
+        restSec: 75,
         trackLift: 'Wznosy hantli bokiem',
         demo: 'lateral',
         tempo: '2-0-1-1',
         reps: '12–20 powt.',
         target: 'Środkowy akton mięśnia naramiennego',
         synergists: 'Czworoboczny, Nadgrzebieniowy',
+        breathing: 'Wydech w fazie unoszenia na boki, kontrolowany wdech przy opuszczaniu.',
         setup: 'Lekkie pochylenie tułowia (~10°), hantle przed udami, barki opuszczone w dół.',
         steps: [
           'Unoś ramiona na boki w płaszczyźnie łopatki (25° przed ciałem), prowadząc łokcie w górę i na zewnątrz.',
           'Zatrzymaj dłonie tuż poniżej linii barków bez podciągania kapturów do uszu.',
           'Opuszczaj wolno przez 2 sekundy i zatrzymaj hantle kilka centymetrów przed udami.'
         ],
-        mistakes: 'Bujanie całym tułowiem i unoszenie barków w stronę uszu.'
+        cues: ['Prowadź ruch łokciem, nie nadgarstkiem', 'Wynoszenie w lekkim skosie 25° w przód', 'Barki nisko z dala od uszu', 'Zero zamachu z bioder'],
+        warmup: '15 powtórzeń z lekkim ciężarem dla ukrwienia stożka rotatorów.',
+        mistakes: 'Bujanie całym tułowiem i unoszenie barków w stronę uszu.',
+        alternatives: ['cable-lateral-raise', 'ohp-barbell']
       },
       {
         id: 'cable-lateral-raise',
         name: 'Wznosy bokiem jednorącz na wyciągu dolnym',
         tier: 'S-Tier',
         equip: 'Wyciąg',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Rozciągnięcie',
+        restSec: 60,
         trackLift: 'Wznosy bokiem wyciąg',
         demo: 'lateral',
         tempo: '2-1-1-1',
         reps: '12–16 / strona',
         target: 'Środkowy akton barku (stałe napięcie od samego dołu)',
         synergists: 'Czworoboczny',
+        breathing: 'Wydech przy wyjściu w bok, wdech w kontrolowanym opuszczaniu.',
         setup: 'Ustaw bloczek na wysokości nadgarstka lub kolana, stań bokiem i złap uchwyt z linką przed lub za biodrem.',
         steps: [
           'Wyciągnij rękę daleko w bok na zewnątrz, jakbyś chciał sięgnąć ściany.',
           'Zatrzymaj na wysokości barku na 1 sekundę bez przechylania tułowia.',
           'Wróć kontrolowanie w dół, nie pozwalając ciężarowi odpocząć na stosie.'
         ],
-        mistakes: 'Przeciąganie linki szarpnięciem tułowia i uciekanie łokciem w tył.'
+        cues: ['Wolna ręka trzyma słupek bramy stabilnie', 'Odciągaj rączkę po szerokim łuku', 'Brak odkładania stosu na dole', 'Nadgarstek w jednej linii z przedramieniem'],
+        warmup: '12 lekkich powtórzeń przed serią roboczą.',
+        mistakes: 'Przeciąganie linki szarpnięciem tułowia i uciekanie łokciem w tył.',
+        alternatives: ['lateral-raise', 'seated-db-ohp']
       },
       {
         id: 'face-pull',
         name: 'Face Pull na wyciągu (tył barków)',
         tier: 'S-Tier',
         equip: 'Wyciąg',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Szczyt skurczu',
+        restSec: 75,
         trackLift: 'Face Pull',
         demo: 'facepull',
         tempo: '2-1-1-1',
         reps: '12–16 powt.',
         target: 'Tylny akton barków, stożek rotatorów',
         synergists: 'Równoległoboczny, Czworoboczny środek',
+        breathing: 'Wydech przy przyciąganiu liny do skroni i rotacji zewnętrznej.',
         setup: 'Lina na wysokości oczu, chwyt z kciukami skierowanymi w tył.',
         steps: [
           'Przyciągaj linę w stronę czoła, jednocześnie rozrywając końce liny na boki.',
           'W końcowej fazie przedramiona ustawiają się pionowo obok uszu.',
           'Przytrzymaj 1 sekundę spięcia tyłu barków i wróć wolno w przód.'
         ],
-        mistakes: 'Ciągnięcie do klatki zamiast twarzy oraz odchylanie tułowia.'
+        cues: ['Kciuki prowadzą ruch w tył', 'Pozycja podwójnego bicepsa na końcu', 'Łokcie wysoko na wysokości barków', 'Powolny powrót bez odpuszczania napięcia'],
+        warmup: '15 lekkich powtórzeń jako obowiązkowy element rozgrzewki każdego Push/Pull.',
+        mistakes: 'Ciągnięcie do klatki zamiast twarzy oraz odchylanie tułowia.',
+        alternatives: ['rear-delt-fly', 'seated-cable-row']
       },
       {
         id: 'rear-delt-fly',
         name: 'Odwrotne rozpiętki na maszynie / w opadzie',
         tier: 'A-Tier',
         equip: 'Maszyna',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Środek zakresu',
+        restSec: 75,
         trackLift: 'Odwrotne rozpiętki',
         demo: 'facepull',
         tempo: '2-1-1-1',
         reps: '12–18 powt.',
         target: 'Izolacja tylnego aktonu barków',
         synergists: 'Równoległoboczny, Czworoboczny',
+        breathing: 'Wydech przy rozkładaniu ramion w tył, wdech przy kontrolowanym powrocie.',
         setup: 'Usiądź przodem do oparcia maszyny, ramiona wyciągnięte w przód z lekkim ugięciem łokci.',
         steps: [
           'Rozprowadzaj ramiona szeroko w tył po łuku, nie ściskając łopatek zbyt wcześnie na starcie.',
           'Skup się na odpychaniu dłoni jak najdalej w bok od tułowia.',
           'Zatrzymaj w linii ciała i wróć kontrolowanie w przód.'
         ],
-        mistakes: 'Zbyt mocne zginanie łokci i przejmowanie pracy przez sam środek pleców.'
+        cues: ['Klatka cały czas przyklejona do oparcia', 'Odpychaj uchwyty po najszerszym kole', 'Nie zderzaj łopatek na siłę', 'Zatrzymaj na sekundę w tylnej linii'],
+        warmup: '12 lekkich powtórzeń na maszynie.',
+        mistakes: 'Zbyt mocne zginanie łokci i przejmowanie pracy przez sam środek pleców.',
+        alternatives: ['face-pull', 'one-arm-db-row']
       }
     ],
     biceps: [
@@ -251,114 +347,162 @@ window.FitAtlas = (function () {
         name: 'Uginanie ramion ze sztangą stojąc',
         tier: 'S-Tier',
         equip: 'Sztanga',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Środek zakresu',
+        restSec: 90,
         trackLift: 'Uginanie ramion ze sztangą',
         demo: 'curl',
         tempo: '3-0-1-1',
         reps: '8–12 powt.',
         target: 'Obie głowy bicepsa',
         synergists: 'Ramienny, Przedramię',
+        breathing: 'Wydech przy uginaniu sztangi w górę, kontrolowany wdech przy 3-sekundowym zejściu.',
         setup: 'Sylwetka sztywna (napięty brzuch i pośladki), chwyt podchwytem na szerokość barków, łokcie przy żebrach.',
         steps: [
           'Zegnij przedramiona płynnie w górę, trzymając łokcie nieruchomo przy tułowiu.',
           'Dopinaj mocno biceps na szczycie ruchu przez 1 sekundę.',
           'Opuszczaj sztangę wolno (3 sekundy) prawie do pełnego wyprostu.'
         ],
-        mistakes: 'Zarzucanie ciężaru biodrami i skracanie dolnej fazy rozciągnięcia.'
+        cues: ['Łokcie wklejone po bokach żeber', 'Brak bujania biodrami w przód', 'Nadgarstki sztywno w linii przedramion', 'Pełne wyprostowanie łokci w dole'],
+        warmup: '15 powtórzeń pustym gryfem przed seriami roboczymi.',
+        mistakes: 'Zarzucanie ciężaru biodrami i skracanie dolnej fazy rozciągnięcia.',
+        alternatives: ['cable-curl', 'supinated-db-curl']
       },
       {
         id: 'supinated-db-curl',
         name: 'Uginanie hantli z supinacją stojąc',
         tier: 'S-Tier',
         equip: 'Hantle',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Szczyt skurczu',
+        restSec: 90,
         trackLift: 'Uginanie hantli z supinacją',
         demo: 'curl',
         tempo: '3-0-1-1',
         reps: '8–12 powt.',
         target: 'Szczyt bicepsa i pełna supinacja przedramienia',
         synergists: 'Ramienny, Ramienno-promieniowy',
+        breathing: 'Wydech w fazie supinacji i skurczu, wdech przy powrocie do chwytu neutralnego.',
         setup: 'Hantle wzdłuż boków chwytem neutralnym, łokcie przy tułowiu.',
         steps: [
           'Zaczynając zgięcie łokcia, obracaj płynnie nadgarstek dłonią w górę (mały palec wyżej od kciuka).',
           'Napnij szczytowo biceps u góry na 1 sekundę.',
           'Opuść powoli przez 3 sekundy wracając do neutralnego chwytu na dole.'
         ],
-        mistakes: 'Skręcanie barków i zbyt wczesne wysuwanie łokci do przodu.'
+        cues: ['Obrót małego palca mocno na zewnątrz u góry', 'Brak skrętu w odcinku piersiowym', 'Stała pozycja łokcia przy ciele', 'Kontrola fazy opuszczania 3s'],
+        warmup: '12 naprzemiennych ugięć lekkimi hantlami.',
+        mistakes: 'Skręcanie barków i zbyt wczesne wysuwanie łokci do przodu.',
+        alternatives: ['incline-db-curl', 'barbell-curl']
       },
       {
         id: 'hammer-curl',
         name: 'Uginanie hantli młotkowe (Hammer Curl)',
         tier: 'S-Tier',
         equip: 'Hantle',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Środek zakresu',
+        restSec: 75,
         trackLift: 'Curl hantlami / młotkowy',
         demo: 'curl',
         tempo: '2-0-1-1',
         reps: '10–14 powt.',
         target: 'Mięsień ramienny (grubość), ramienno-promieniowy',
         synergists: 'Biceps, Zginacze przedramion',
+        breathing: 'Wydech podczas unoszenia kciukiem w górę, wdech w opuszczeniu.',
         setup: 'Chwyt neutralny (kciuki skierowane w przód/górę), łokcie stabilnie przy bokach.',
         steps: [
           'Unieś hantle równolegle do tułowia bez wykręcania nadgarstka.',
           'Mocno napnij ramię i przedramię w szczytowym punkcie.',
           'Wróć wolno w dół pod pełną kontrolą.'
         ],
-        mistakes: 'Rotowanie dłoni w trakcie ruchu oraz kołysanie plecami.'
+        cues: ['Kciuk zawsze prowadzi ruch pionowo w górę', 'Brak rotacji nadgarstków', 'Kaptury rozluźnione w dół', 'Łokieć stabilny jak zawias'],
+        warmup: '12 powtórzeń lekkimi hantlami chwytem młotkowym.',
+        mistakes: 'Rotowanie dłoni w trakcie ruchu oraz kołysanie plecami.',
+        alternatives: ['reverse-curl', 'barbell-curl']
       },
       {
         id: 'incline-db-curl',
         name: 'Uginanie hantli na ławce skośnej 45°',
         tier: 'S-Tier',
         equip: 'Hantle',
+        difficulty: 'Średni',
+        mechanics: 'Izolowane',
+        stimulus: 'Rozciągnięcie',
+        restSec: 90,
         trackLift: 'Uginanie na ławce skośnej',
         demo: 'curl',
         tempo: '3-1-1-0',
         reps: '10–12 powt.',
         target: 'Głowa długa bicepsa w pełnym rozciągnięciu',
         synergists: 'Ramienny',
+        breathing: 'Wdech w pełnym zwisie na dole, wydech podczas uginania przedramion.',
         setup: 'Oparcie pod kątem 45–60°, ramiona zwisają pionowo lekko za linią tułowia.',
         steps: [
           'Utrzymując łokcie cofnięte za tułów, zegnij przedramiona płynnie w górę.',
           'Zatrzymaj u góry z pełnym spięciem bez przesuwania łokcia do przodu.',
           'Opuść powoli do maksymalnego rozciągnięcia głowy długiej na dole.'
         ],
-        mistakes: 'Przesuwanie łokci do przodu w trakcie ruchu.'
+        cues: ['Głowa i łopatki dociśnięte do ławki', 'Łokieć wycelowany w podłogę przez cały ruch', '1s pauza w pełnym rozciągnięciu na dole', 'Ostatnie powtórzenia bez pomagania barkiem'],
+        warmup: '12 powtórzeń bardzo lekkimi hantlami dla adaptacji ścięgna głowy długiej.',
+        mistakes: 'Przesuwanie łokci do przodu w trakcie ruchu.',
+        alternatives: ['cable-curl', 'supinated-db-curl']
       },
       {
         id: 'preacher-curl',
         name: 'Uginanie na modlitewniku (Preacher Curl)',
         tier: 'S-Tier',
         equip: 'Sztanga',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Rozciągnięcie',
+        restSec: 90,
         trackLift: 'Modlitewnik biceps',
         demo: 'curl',
         tempo: '3-1-1-0',
         reps: '8–12 powt.',
         target: 'Głowa krótka i dół bicepsa (zero oszukiwania)',
         synergists: 'Ramienny',
+        breathing: 'Wdech na 3-sekundowym zejściu, wydech w drodze do góry.',
         setup: 'Pachy dociśnięte do górnej krawędzi poduszki modlitewnika, tylne ramiona oparte całą powierzchnią.',
         steps: [
           'Opuszczaj ciężar bardzo powoli (3s) w dół do prawie pełnego wyprostu (zostaw 5° bezpieczeństwa dla stawu).',
           'Zatrzymaj na dole na ułamek sekundy bez odbijania.',
           'Podnieś płynnie w górę aż do ok. 110° zgięcia, zanim napięcie spadnie.'
         ],
-        mistakes: 'Odrywanie łokci od poduszki lub prostowanie stawu z gwałtownym szarpnięciem na dole.'
+        cues: ['Tylne ramiona wklejone w poduszkę', 'Zero wyrywania klatką w górę', 'Powolne wyjście z dołu bez szarpnięcia', 'Chwyt na szerokość barków na gryfie łamanym'],
+        warmup: '12 powtórzeń z lekkim ciężarem przed docelową serią.',
+        mistakes: 'Odrywanie łokci od poduszki lub prostowanie stawu z gwałtownym szarpnięciem na dole.',
+        alternatives: ['cable-curl', 'barbell-curl']
       },
       {
         id: 'cable-curl',
         name: 'Uginanie ramion na wyciągu dolnym',
         tier: 'A-Tier',
         equip: 'Wyciąg',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Szczyt skurczu',
+        restSec: 75,
         trackLift: 'Curl na wyciągu',
         demo: 'curl',
         tempo: '2-0-1-1',
         reps: '12–15 powt.',
         target: 'Biceps (stałe napięcie w całym zakresie)',
         synergists: 'Ramienny, Przedramiona',
+        breathing: 'Wydech przy skurczu u góry, powolny wdech w zejściu.',
         setup: 'Zrób krok w tył od dolnego bloczka, aby linka ciągnęła dłonie lekko w przód już na starcie.',
         steps: [
           'Zegnij przedramiona w górę, utrzymując łokcie nieruchomo.',
           'Zatrzymaj na 1 sekundę przy pełnym zgięciu pod ciągłym oporem linki.',
           'Wróć wolno do wyprostu bez odkładania stosu.'
         ],
-        mistakes: 'Podchodzenie zbyt blisko wyciągu (brak oporu w dole) i wysuwanie łokci.'
+        cues: ['Stos nie dotyka podstawy między powtórzeniami', 'Łokcie lekko z przodu lub przy żebrach', 'Pełne napięcie od pierwszego centymetra', 'Klatka wysoko, stabilny tułów'],
+        warmup: '15 lekkich powtórzeń na wyciągu dolnym.',
+        mistakes: 'Podchodzenie zbyt blisko wyciągu (brak oporu w dole) i wysuwanie łokci.',
+        alternatives: ['incline-db-curl', 'preacher-curl']
       }
     ],
     triceps: [
@@ -367,114 +511,162 @@ window.FitAtlas = (function () {
         name: 'Prostowanie ramion z liną na wyciągu górnym',
         tier: 'S-Tier',
         equip: 'Wyciąg',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Szczyt skurczu',
+        restSec: 75,
         trackLift: 'Prostowanie na wyciągu',
         demo: 'pushdown',
         tempo: '2-1-1-1',
         reps: '10–15 powt.',
         target: 'Głowa boczna i przyśrodkowa tricepsa',
         synergists: 'Łokciowy',
+        breathing: 'Wydech przy pełnym wyproście i rozerwaniu liny na dole.',
         setup: 'Lekkie pochylenie tułowia, łokcie zablokowane sztywno przy bokach żeber.',
         steps: [
           'Wyprostuj przedramiona w dół i lekko rozchyl końce liny na boki na dole ruchu.',
           'Przytrzymaj 1 sekundę maksymalnego skurczu.',
           'Wróć powoli tylko trochę powyżej kąta 90° bez odrywania łokci od tułowia.'
         ],
-        mistakes: 'Wędrówka łokci w górę i pchanie ciężaru klatką oraz barkami.'
+        cues: ['Łokcie przyspawane do żeber', 'Rozrywaj końcówki liny na zewnątrz na dole', 'Pełny wyprost przedramion', 'Powrót trochę powyżej kąta 90°'],
+        warmup: '15–20 lekkich powtórzeń na rozgrzanie stawów łokciowych.',
+        mistakes: 'Wędrówka łokci w górę i pchanie ciężaru klatką oraz barkami.',
+        alternatives: ['single-arm-pushdown', 'triceps-dips']
       },
       {
         id: 'skull-crusher',
         name: 'Wyciskanie francuskie sztangą łamaną',
         tier: 'S-Tier',
         equip: 'Sztanga',
+        difficulty: 'Średni',
+        mechanics: 'Izolowane',
+        stimulus: 'Rozciągnięcie',
+        restSec: 90,
         trackLift: 'Wyciskanie francuskie',
         demo: 'skullcrusher',
         tempo: '3-1-1-0',
         reps: '8–12 powt.',
         target: 'Głowa długa tricepsa (buduje objętość ramienia)',
         synergists: 'Głowa boczna i przyśrodkowa',
+        breathing: 'Wdech podczas opuszczania gryfu za głowę, mocny wydech w górę.',
         setup: 'Połóż się na ławce i ustaw ramiona lekko za głowę (~15° za pion) dla stałego napięcia.',
         steps: [
           'Utrzymując ramiona nieruchomo za głową, zegnij łokcie i opuść gryf tuż za czubek głowy.',
           'Poczuj głębokie rozciągnięcie tricepsa na dole.',
           'Wyprostuj łokcie z powrotem nad linię za oczami.'
         ],
-        mistakes: 'Rozkładanie łokci na boki i opuszczanie gryfu na czoło przy pionowych ramionach.'
+        cues: ['Ramiona odchylone 15° za linię pionu', 'Łokcie skierowane do sufitu, nie na boki', 'Gryf schodzi za czubek głowy, nie na nos', 'Stałe napięcie w pełnym wyproście'],
+        warmup: '15 lekkich wyprostów lub pushdownów z liną przed cięższym francuzem.',
+        mistakes: 'Rozkładanie łokci na boki i opuszczanie gryfu na czoło przy pionowych ramionach.',
+        alternatives: ['overhead-cable-ext', 'close-grip-bench']
       },
       {
         id: 'overhead-cable-ext',
         name: 'Wyprosty ramion z liną nad głową (wyciąg)',
         tier: 'S-Tier',
         equip: 'Wyciąg',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Rozciągnięcie',
+        restSec: 75,
         trackLift: 'Wyprosty triceps nad głową',
         demo: 'skullcrusher',
         tempo: '3-1-1-0',
         reps: '10–15 powt.',
         target: 'Głowa długa tricepsa w maksymalnym rozciągnięciu',
         synergists: 'Głowa boczna, Core',
+        breathing: 'Głęboki wdech w pełnym zgięciu za głową, wydech podczas wyprostu.',
         setup: 'Stań tyłem do wyciągu w wykroku, pochyl tułów do przodu (~30°), łokcie uniesione obok głowy.',
         steps: [
           'Zegnij mocno łokcie za głowę, pozwalając ciężarowi maksymalnie rozciągnąć tricepsy.',
           'Zrób krótką pauzę w rozciągnięciu.',
           'Wyprostuj przedramiona dynamicznie przed siebie i lekko w górę.'
         ],
-        mistakes: 'Rozchodzenie się łokci szeroko oraz falowanie całym tułowiem.'
+        cues: ['Pozycja w stabilnym wykroku', 'Łokcie blisko głowy skierowane w przód', 'Maksymalne rozciągnięcie za karkiem', 'Brzuch napięty przeciw przeprostowi pleców'],
+        warmup: '15 powtórzeń z małym ciężarem dla przygotowania ścięgna tricepsa.',
+        mistakes: 'Rozchodzenie się łokci szeroko oraz falowanie całym tułowiem.',
+        alternatives: ['skull-crusher', 'triceps-pushdown']
       },
       {
         id: 'triceps-dips',
         name: 'Pompki na poręczach (Dipsy w pionie)',
         tier: 'S-Tier',
         equip: 'Ciało',
+        difficulty: 'Średni',
+        mechanics: 'Złożone',
+        stimulus: 'Rozciągnięcie',
+        restSec: 120,
         trackLift: 'Dipsy na poręczach',
         demo: 'dip',
         tempo: '3-1-1-0',
         reps: '6–12 powt.',
         target: 'Wszystkie trzy głowy tricepsa',
         synergists: 'Dolna klatka, Przedni bark',
+        breathing: 'Wdech w drodze w dół do kąta 90°, wydech podczas wypchnięcia w górę.',
         setup: 'Tułów niemal pionowo, łokcie blisko ciała skierowane w tył, barki opuszczone.',
         steps: [
           'Zejdź powoli do kąta ok. 90° w łokciach.',
           'Utrzymuj barki daleko od uszu w dolnej pozycji.',
           'Wypchnij ciało mocno w górę wyprostem tricepsa.'
         ],
-        mistakes: 'Płytkie pół-ruchy i zapadanie się w barkach na dole.'
+        cues: ['Pionowa sylwetka pod triceps', 'Łokcie kierowane prosto do tyłu', 'Barki aktywnie spychane w dół', 'Pełny wyprost na górze'],
+        warmup: '10 łatwych dipsów na ławce lub serii pushdownów.',
+        mistakes: 'Płytkie pół-ruchy i zapadanie się w barkach na dole.',
+        alternatives: ['close-grip-bench', 'triceps-pushdown']
       },
       {
         id: 'close-grip-bench',
         name: 'Wyciskanie sztangi wąskim chwytem',
         tier: 'S-Tier',
         equip: 'Sztanga',
+        difficulty: 'Średni',
+        mechanics: 'Złożone',
+        stimulus: 'Środek zakresu',
+        restSec: 120,
         trackLift: 'Wyciskanie wąskim chwytem',
         demo: 'bench',
         tempo: '3-1-1-0',
         reps: '6–10 powt.',
         target: 'Siła i masa całego tricepsa',
         synergists: 'Środek klatki, Przedni bark',
+        breathing: 'Wdech na ławce podczas zejścia łokciami przy żebrach, wydech w wyproście.',
         setup: 'Chwyt na szerokość barków (nie węższy niż barki, żeby nie wykręcać nadgarstków), łokcie przy ciele.',
         steps: [
           'Opuszczaj gryf wolno na dolną granicę klatki / splot słoneczny z łokciami przy żebrach.',
           'Zrób krótką pauzę na dole.',
           'Wypchnij mocno w górę prostując tricepsy.'
         ],
-        mistakes: 'Zbyt wąskie złączenie dłoni (ból nadgarstków) i rozchodzenie się łokci.'
+        cues: ['Dłonie na szerokość barków', 'Łokcie ślizgają się blisko tułowia', 'Gryf dotyka dolnej linii mostka', 'Łopatki stabilnie na ławce'],
+        warmup: '20 kg × 12 → 50% × 6 przed serią roboczą.',
+        mistakes: 'Zbyt wąskie złączenie dłoni (ból nadgarstków) i rozchodzenie się łokci.',
+        alternatives: ['triceps-dips', 'skull-crusher']
       },
       {
         id: 'single-arm-pushdown',
         name: 'Prostowanie jednorącz na wyciągu (podchwyt/neutral)',
         tier: 'A-Tier',
         equip: 'Wyciąg',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Szczyt skurczu',
+        restSec: 60,
         trackLift: 'Prostowanie jednorącz',
         demo: 'pushdown',
         tempo: '2-1-1-1',
         reps: '12–15 / strona',
         target: 'Wyrównanie dysproporcji i głowa przyśrodkowa',
         synergists: 'Łokciowy',
+        breathing: 'Wydech w pełnym wyproście w dół, wdech w powrocie.',
         setup: 'Złap pojedynczą rączkę wyciągu górnego, łokieć wklejony przy biodrze.',
         steps: [
           'Wyprostuj ramię całkowicie w dół do zablokowania stawu.',
           'Przytrzymaj 1 sekundę silnego spięcia.',
           'Wróć kontrolowanie w górę bez ruchu barku.'
         ],
-        mistakes: 'Skręcanie tułowia w stronę pracującej ręki.'
+        cues: ['Równy nacisk lewej i prawej ręki', 'Zero rotacji w tułowiu', 'Łokieć przyklejony do tułowia', '1s zatrzymanie na pełnym wyproście'],
+        warmup: '12 powtórzeń z najlżejszą sztabką.',
+        mistakes: 'Skręcanie tułowia w stronę pracującej ręki.',
+        alternatives: ['triceps-pushdown', 'overhead-cable-ext']
       }
     ],
     forearms: [
@@ -483,95 +675,162 @@ window.FitAtlas = (function () {
         name: 'Uginanie nadgarstków ze sztangą (podchwyt)',
         tier: 'S-Tier',
         equip: 'Sztanga',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Szczyt skurczu',
+        restSec: 60,
         trackLift: 'Uginanie nadgarstków',
         demo: 'wrist',
         tempo: '2-1-1-1',
         reps: '15–25 powt.',
         target: 'Zginacze przedramion (wewnętrzna część)',
         synergists: 'Mięśnie dłoni i chwytu',
+        breathing: 'Spokojny wydech przy zwijaniu dłoni w górę.',
         setup: 'Przedramiona oparte płasko na ławce, same dłonie wystają poza krawędź.',
         steps: [
           'Opuść gryf w dół w stronę palców, w pełni otwierając nadgarstek.',
           'Zaciśnij dłoń i zegnij nadgarstki maksymalnie w górę bez odrywania przedramion.',
           'Przytrzymaj 1 sekundę u góry i opuść pod kontrolą.'
         ],
-        mistakes: 'Podnoszenie przedramion z ławki i szarpanie ciężaru.'
+        cues: ['Przedramiona całkowicie przyklejone do ławki', 'Rozwijaj dłoń w palce dla pełnego zakresu', 'Ściskaj gryf na szczycie przez 1s', 'Brak szarpania z łokci'],
+        warmup: '15 powtórzeń bez ciężaru lub z bardzo lekkim gryfem.',
+        mistakes: 'Podnoszenie przedramion z ławki i szarpanie ciężaru.',
+        alternatives: ['wrist-roller', 'wrist-extension']
       },
       {
         id: 'reverse-curl',
         name: 'Odwrócone uginanie ze sztangą nachwytem',
         tier: 'S-Tier',
         equip: 'Sztanga',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Środek zakresu',
+        restSec: 75,
         trackLift: 'Uginanie nachwytem',
         demo: 'curl',
         tempo: '3-0-1-1',
         reps: '10–15 powt.',
         target: 'Mięsień ramienno-promieniowy i prostowniki',
         synergists: 'Ramienny, Biceps',
+        breathing: 'Wydech w fazie unoszenia sztangi nachwytem.',
         setup: 'Chwyt nachwytem (grzbiety dłoni w górę) na szerokość barków.',
         steps: [
           'Zegnij łokcie, utrzymując nadgarstki idealnie prosto w przedłużeniu przedramion.',
           'Dopinaj górę przedramienia przez 1 sekundę u góry.',
           'Opuść wolno przez 3 sekundy.'
         ],
-        mistakes: 'Zbyt duży ciężar wymuszający zginanie nadgarstków w dół.'
+        cues: ['Nadgarstki sztywno proste, bez zginania', 'Łokcie blisko boków ciała', 'Gryf łamany oszczędza nadgarstki', 'Pełna kontrola zejścia'],
+        warmup: '15 lekkich powtórzeń gryfem łamanym.',
+        mistakes: 'Zbyt duży ciężar wymuszający zginanie nadgarstków w dół.',
+        alternatives: ['hammer-curl', 'wrist-extension']
       },
       {
         id: 'wrist-extension',
         name: 'Prostowanie nadgarstków nachwytem',
         tier: 'A-Tier',
         equip: 'Hantle',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Szczyt skurczu',
+        restSec: 60,
         trackLift: 'Prostowanie nadgarstków',
         demo: 'wrist',
         tempo: '2-1-1-1',
         reps: '15–25 powt.',
         target: 'Prostowniki przedramion (zewnętrzna część)',
         synergists: 'Ramienno-promieniowy',
+        breathing: 'Wydech przy podciąganiu grzbietów dłoni ku górze.',
         setup: 'Przedramiona na ławce grzbietem dłoni w górę, lekkie hantle lub gryf.',
         steps: [
           'Opuść nadgarstki w dół w kontrolowany sposób.',
           'Podciągnij grzbiety dłoni jak najwyżej w górę.',
           'Zatrzymaj na 1 sekundę i opuść.'
         ],
-        mistakes: 'Zbyt duży ciężar powodujący ból ścięgien łokcia.'
+        cues: ['Lekki ciężar, wysokie powtórzenia 15–25', 'Ruch wyłącznie w samym nadgarstku', 'Płynne tempo bez rwania', 'Utrzymuj stały kontakt łokcia z podparciem'],
+        warmup: 'Krążenia nadgarstkami przez 30 sekund.',
+        mistakes: 'Zbyt duży ciężar powodujący ból ścięgien łokcia.',
+        alternatives: ['reverse-curl', 'wrist-curl']
       },
       {
         id: 'farmer-walk',
         name: 'Spacer farmera z ciężkimi hantlami',
         tier: 'S-Tier',
         equip: 'Hantle',
+        difficulty: 'Początkujący',
+        mechanics: 'Złożone',
+        stimulus: 'Izometria',
+        restSec: 90,
         trackLift: 'Spacer farmera',
         demo: 'deadlift',
         tempo: 'Izometria',
         reps: '30–45 sek.',
         target: 'Siła chwytu, przedramiona',
         synergists: 'Kaptury, Core, Łydki',
+        breathing: 'Krótkie, kontrolowane oddechy brzuszne podczas chodu.',
         setup: 'Podnieś ciężar prostymi plecami, ściągnij łopatki i napnij brzuch.',
         steps: [
           'Maszeruj pewnym, równym krokiem bez kołysania hantlami.',
           'Ściskaj rączki z pełną siłą przez cały dystans.',
           'Odłóż ciężar kontrolując kolana i plecy.'
         ],
-        mistakes: 'Garbienie się i obijanie hantli o uda.'
+        cues: ['Sylwetka wyprostowana jak struna', 'Barki mocno ściągnięte w dół i tył', 'Brak obijania ciężarów o biodra', 'Szybki, kontrolowany drobny krok'],
+        warmup: '20 sekund marszu z umiarkowanymi hantlami.',
+        mistakes: 'Garbienie się i obijanie hantli o uda.',
+        alternatives: ['dead-hang', 'tiptoe-farmer-walk']
       },
       {
         id: 'dead-hang',
         name: 'Zwis na drążku (Chwyt i dekompresja)',
         tier: 'A-Tier',
         equip: 'Ciało',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Izometria',
+        restSec: 75,
         trackLift: 'Zwis na drążku',
         demo: 'pullup',
         tempo: 'Izometria',
         reps: '40–60 sek.',
         target: 'Wytrzymałość zginaczy palców i przedramion',
         synergists: 'Najszerszy grzbietu, Barki',
+        breathing: 'Głęboki, spokojny wydech rozluźniający kręgosłup lędźwiowy.',
         setup: 'Chwyć drążek pewnie pełną dłonią z kciukiem zamkniętym od dołu.',
         steps: [
           'Rozluźnij nogi w zwisie z lekko aktywnymi łopatkami.',
           'Oddychaj spokojnie i trzymaj pełny ścisk na drążku.',
           'Dla progresji przejdź do zwisu na ręczniku lub z ciężarem.'
         ],
-        mistakes: 'Puszczanie chwytu na same opuszki palców.'
+        cues: ['Kciuk owinięty wokół drążka od spodu', 'Brak huśtania nogami', 'Wersja aktywna: barki lekko w dół', 'Regularnie zwiększaj czas o 5s'],
+        warmup: '10-sekundowe lekkie rozciągnięcie zwisem.',
+        mistakes: 'Puszczanie chwytu na same opuszki palców.',
+        alternatives: ['farmer-walk', 'wrist-curl']
+      },
+      {
+        id: 'wrist-roller',
+        name: 'Zwijanie ciężarka drążkiem (Wrist Roller)',
+        tier: 'S-Tier',
+        equip: 'Ciało',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Szczyt skurczu',
+        restSec: 75,
+        trackLift: 'Wrist Roller',
+        demo: 'wrist',
+        tempo: 'Ciągłe',
+        reps: '2–3 pełne cykle',
+        target: 'Ekstremalne ukrwienie zginaczy i prostowników przedramion',
+        synergists: 'Przedni bark',
+        breathing: 'Równy rytmiczny oddech mimo narastającego palenia przedramion.',
+        setup: 'Stań wyprostowany, ramiona wyciągnięte przed siebie na wysokości barków (lub z łokciami przy ciele pod odciążenie barków).',
+        steps: [
+          'Zwijaj linkę naprzemiennymi obrotami nadgarstków aż talerz dotknie wałka.',
+          'Kontroluj odwijanie w dół ruchem wstecznym — nie puszczaj linki grawitacyjnie!',
+          'Wróć do góry tym samym kontrolowanym ruchem.'
+        ],
+        cues: ['Równe obroty obiema dłońmi', 'Kontrola fazy opuszczania krążka w dół', 'Barki utrzymane stabilnie na wysokości klatki', 'Użyj 2.5–5 kg, ciężar szybko rośnie w paleniu'],
+        warmup: '1 lekka runda bez ciężaru lub z 1.25 kg.',
+        mistakes: 'Zbyt szybkie puszczanie ciężaru w dół zamiast kontrolowanego odwijania.',
+        alternatives: ['wrist-curl', 'wrist-extension']
       }
     ],
     back: [
@@ -580,114 +839,162 @@ window.FitAtlas = (function () {
         name: 'Podciąganie na drążku szerokim chwytem',
         tier: 'S-Tier',
         equip: 'Ciało',
+        difficulty: 'Średni',
+        mechanics: 'Złożone',
+        stimulus: 'Rozciągnięcie',
+        restSec: 150,
         trackLift: 'Podciąganie na drążku',
         demo: 'pullup',
         tempo: '3-1-1-0',
         reps: '6–12 powt.',
         target: 'Najszerszy grzbietu (szerokość pleców)',
         synergists: 'Biceps, Tylny bark, Czworoboczny dół',
+        breathing: 'Wydech przy podciąganiu mostka do drążka, pełny wdech przy zejściu do zwisu.',
         setup: 'Chwyt nachwytem nieco szerzej niż barki. Pełny zwis na starcie bez machania nogami.',
         steps: [
           'Ściągnij najpierw łopatki w dół, a następnie ciągnij łokcie w dół w stronę bioder.',
           'Wyciągnij górę klatki w kierunku drążka ponad linię dłoni.',
           'Opuszczaj powoli przez 3 sekundy do pełnego rozciągnięcia.'
         ],
-        mistakes: 'Pół-ruchy bez pełnego zejścia na dół i kopanie nogami.'
+        cues: ['Inicjuj ruch depresją łopatek w dół', 'Ciągnij łokcie do kieszeni spodni', 'Mostek patrzy w sufit na szczycie', 'Pełny prosty zwis na dole każdego powtórzenia'],
+        warmup: '2 lekkie serie po 12 powtórzeń na wyciągu górnym lub 20s aktywnego zwisu.',
+        mistakes: 'Pół-ruchy bez pełnego zejścia na dół i kopanie nogami.',
+        alternatives: ['lat-pulldown', 'straight-arm-pulldown']
       },
       {
         id: 'barbell-row',
         name: 'Wiosłowanie sztangą w opadzie tułowia',
         tier: 'S-Tier',
         equip: 'Sztanga',
+        difficulty: 'Średni',
+        mechanics: 'Złożone',
+        stimulus: 'Środek zakresu',
+        restSec: 120,
         trackLift: 'Wiosłowanie sztangą',
         demo: 'row',
         tempo: '2-1-1-1',
         reps: '6–10 powt.',
         target: 'Grubość środka pleców i czworoboczny',
         synergists: 'Najszerszy, Tylny bark, Biceps, Prostowniki',
+        breathing: 'Wdech w pełnym zawiasie i spięcie brzucha, wydech przy przyciągnięciu sztangi.',
         setup: 'Pochylenie tułowia ok. 45°, kolana lekko ugięte, proste plecy i napięty brzuch.',
         steps: [
           'Prowadź łokcie w tył i w górę, przyciągając gryf w stronę pępka/dolnych żeber.',
           'Ściśnij mocno łopatki u góry przez 1 sekundę.',
           'Opuść sztangę płynnie w dół do pełnego rozciągnięcia pleców.'
         ],
-        mistakes: 'Prostowanie pleców w trakcie serii (zarzucanie) oraz zaokrąglanie lędźwi.'
+        cues: ['Kąt pochylenia tułowia zamrożony na 45°', 'Neutralna, płaska linia kręgosłupa', 'Gryf wędruje w stronę bioder, nie szyi', 'Łokcie blisko tułowia w górze'],
+        warmup: '20–40 kg × 12 → 60% × 8 przed serią roboczą.',
+        mistakes: 'Prostowanie pleców w trakcie serii (zarzucanie) oraz zaokrąglanie lędźwi.',
+        alternatives: ['one-arm-db-row', 'seated-cable-row']
       },
       {
         id: 'one-arm-db-row',
         name: 'Wiosłowanie hantlem jednorącz w oparciu o ławkę',
         tier: 'S-Tier',
         equip: 'Hantle',
+        difficulty: 'Początkujący',
+        mechanics: 'Złożone',
+        stimulus: 'Rozciągnięcie',
+        restSec: 90,
         trackLift: 'Wiosłowanie hantlem',
         demo: 'row',
         tempo: '2-1-1-1',
         reps: '8–12 / strona',
         target: 'Najszerszy grzbietu i mięśnie równoległoboczne',
         synergists: 'Tylny bark, Biceps',
+        breathing: 'Wdech w dolnym rozciągnięciu łopatki, wydech podczas łuku do biodra.',
         setup: 'Jedna ręka i kolano oparte stabilnie na ławce, kręgosłup poziomo w neutralnej linii.',
         steps: [
           'Rozciągnij bark lekko w dół na starcie bez skręcania tułowia.',
           'Ciągnij hantel po lekkim łuku w stronę kieszeni/biodra (nie pionowo w bark!).',
           'Przytrzymaj 1 sekundę u góry i opuść powoli.'
         ],
-        mistakes: 'Ciągnięcie łokcia w pionie do barku (pracuje wtedy sam biceps/kaptur) i rotacja kręgosłupa.'
+        cues: ['Łukowy tor ruchu hantla do biodra', 'Płaskie plecy równolegle do podłogi', 'Pozwól łopatce zejść w dół na dole', 'Zero rotowania klatki na szczycie'],
+        warmup: '10 lekkich powtórzeń na każdą stronę.',
+        mistakes: 'Ciągnięcie łokcia w pionie do barku (pracuje wtedy sam biceps/kaptur) i rotacja kręgosłupa.',
+        alternatives: ['barbell-row', 'seated-cable-row']
       },
       {
         id: 'lat-pulldown',
         name: 'Ściąganie drążka wyciągu górnego',
         tier: 'S-Tier',
         equip: 'Wyciąg',
+        difficulty: 'Początkujący',
+        mechanics: 'Złożone',
+        stimulus: 'Środek zakresu',
+        restSec: 90,
         trackLift: 'Ściąganie wyciągu górnego',
-        demo: 'pullup',
+        demo: 'pulldown',
         tempo: '3-1-1-0',
         reps: '10–12 powt.',
         target: 'Najszerszy grzbietu i obły większy',
         synergists: 'Biceps, Dolny czworoboczny',
+        breathing: 'Wydech przy ściąganiu drążka do obojczyków, wdech w kontrolowanym powrocie.',
         setup: 'Uda zablokowane pod wałkami, lekki odchyl tułowia 10–15°.',
         steps: [
           'Obniż barki i ciągnij łokcie w dół w stronę bioder do dotknięcia górnej klatki.',
           'Przytrzymaj sekundę spięcia na dole.',
           'Wróć wolno do pełnego wyprostu rąk u góry.'
         ],
-        mistakes: 'Ciągnięcie za kark i mocne bujanie tułowiem do poziomu.'
+        cues: ['Lekki stały odchyl ~15° w tył', 'Ciągnij łokciami pionowo w dół', 'Przedramiona pozostają w linii linki', 'Pełne rozciągnięcie u góry'],
+        warmup: '15 lekkich powtórzeń na pobudzenie łopatek.',
+        mistakes: 'Ciągnięcie za kark i mocne bujanie tułowiem do poziomu.',
+        alternatives: ['pull-up', 'straight-arm-pulldown']
       },
       {
         id: 'seated-cable-row',
         name: 'Przyciąganie wąskiego uchwytu siedząc (Wyciąg)',
         tier: 'S-Tier',
         equip: 'Wyciąg',
+        difficulty: 'Początkujący',
+        mechanics: 'Złożone',
+        stimulus: 'Szczyt skurczu',
+        restSec: 90,
         trackLift: 'Wiosłowanie na wyciągu',
         demo: 'facepull',
         tempo: '2-1-1-1',
         reps: '10–12 powt.',
         target: 'Środkowa część pleców i najszerszy',
         synergists: 'Tylny bark, Biceps',
+        breathing: 'Wydech podczas przyciągnięcia uchwytu do pępka, wdech przy otwieraniu łopatek.',
         setup: 'Kolana lekko ugięte, klatka wypchnięta dumnie, tułów pionowo.',
         steps: [
           'Pozwól łopatkom lekko rozciągnąć się w przód bez garbienia dołu pleców.',
           'Ściągnij łopatki i przyciągnij trójkąt do dolnej części brzucha.',
           'Przytrzymaj sekundę mocnego spięcia i wróć wolno.'
         ],
-        mistakes: 'Huśtanie tułowiem przód-tył przy dużym ciężarze.'
+        cues: ['Tułów niemal nieruchomy podczas całej serii', 'Łopatki pracują w pełnym zakresie przód-tył', 'Klatka wypchnięta w stronę uchwytu', 'Łokcie ślizgają się blisko żeber'],
+        warmup: '12 powtórzeń z małym ciężarem na rozruch odcinka piersiowego.',
+        mistakes: 'Huśtanie tułowiem przód-tył przy dużym ciężarze.',
+        alternatives: ['barbell-row', 'one-arm-db-row']
       },
       {
         id: 'straight-arm-pulldown',
         name: 'Narciarz — ściąganie prostych ramion na wyciągu',
         tier: 'A-Tier',
         equip: 'Wyciąg',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Rozciągnięcie',
+        restSec: 75,
         trackLift: 'Narciarz plecy',
         demo: 'pushdown',
         tempo: '3-0-1-1',
         reps: '12–15 powt.',
         target: 'Izolacja najszerszego grzbietu (bez udziału bicepsa)',
         synergists: 'Głowa długa tricepsa, Core',
+        breathing: 'Wdech u góry nad głową, wydech podczas ściągnięcia drążka do ud.',
         setup: 'Pochyl tułów ok. 35°, ramiona wyciągnięte przed siebie z minimalnym ugięciem łokci.',
         steps: [
           'Ściągnij drążek/linę po dużym łuku w dół prosto w stronę ud siłą samych pleców.',
           'Dopinaj najszerszy na dole przy udach przez 1 sekundę.',
           'Wróć powoli w górę powyżej linii głowy do pełnego rozciągnięcia.'
         ],
-        mistakes: 'Zginanie łokci w trakcie ruchu (zamiana na pushdown tricepsa).'
+        cues: ['Kąt w łokciach zamrożony (~10–15°)', 'Wyobraź sobie popychanie powietrza pod pachy', 'Zejście głową między ramiona na górze', 'Silne dopięcie najszerszego przy udach'],
+        warmup: '15 lekkich powtórzeń przed cięższymi ćwiczeniami na plecy.',
+        mistakes: 'Zginanie łokci w trakcie ruchu (zamiana na pushdown tricepsa).',
+        alternatives: ['pull-up', 'lat-pulldown']
       }
     ],
     abs: [
@@ -696,95 +1003,162 @@ window.FitAtlas = (function () {
         name: 'Allachy — brzuszki z liną na wyciągu',
         tier: 'S-Tier',
         equip: 'Wyciąg',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Szczyt skurczu',
+        restSec: 60,
         trackLift: 'Allachy na wyciągu',
         demo: 'crunch',
         tempo: '2-1-1-1',
         reps: '12–16 powt.',
         target: 'Mięsień prosty brzucha',
         synergists: 'Skośne brzucha',
+        breathing: 'Pełny, głośny wydech przy zwinięciu żeber w stronę spojenia łonowego.',
         setup: 'Klęk przed wyciągiem, lina przy skroniach, biodra zablokowane nieruchomo.',
         steps: [
           'Zwijaj kręgosłup kręg po kręgu w dół, kierując żebra do miednicy.',
           'Zrób pełny wydech i przytrzymaj spięcie brzucha przez 1 sekundę.',
           'Wróć kontrolowanie w górę bez utraty napięcia.'
         ],
-        mistakes: 'Zginanie się w samych biodrach z prostymi plecami.'
+        cues: ['Biodra zablokowane nieruchomo nad kolanami', 'Zwijasz plecy w literę C, nie kłaniasz się z bioder', 'Dłonie z liną przyklejone przy skroniach', 'Pełne opróżnienie płuc na dole skurczu'],
+        warmup: '15 powtórzeń z niewielkim oporem.',
+        mistakes: 'Zginanie się w samych biodrach z prostymi plecami.',
+        alternatives: ['hanging-leg-raise', 'ab-wheel-rollout']
       },
       {
         id: 'hanging-leg-raise',
         name: 'Unoszenie nóg w zwisie na drążku',
         tier: 'S-Tier',
         equip: 'Ciało',
+        difficulty: 'Średni',
+        mechanics: 'Izolowane',
+        stimulus: 'Szczyt skurczu',
+        restSec: 75,
         trackLift: 'Unoszenie nóg w zwisie',
         demo: 'legraise',
         tempo: '2-1-1-0',
         reps: '10–15 powt.',
         target: 'Dolna i środkowa część brzucha',
         synergists: 'Zginacze bioder, Przedramiona',
+        breathing: 'Wydech podczas podwijania miednicy i kolan pod klatkę.',
         setup: 'Spokojny zwis na drążku bez rozbujania ciała.',
         steps: [
           'Unieś nogi wyżej poziomu, podwijając na końcu miednicę do przodu i w górę.',
           'Zatrzymaj bez zamachu na górze.',
           'Opuść powoli w dół, wyhamowując kołysanie.'
         ],
-        mistakes: 'Machanie samymi nogami bez podwinięcia miednicy.'
+        cues: ['Klucz: podwiń ogon (miednicę) w stronę pępka', 'Zero kołysania tułowiem', 'Wyhamuj każde opuszczenie do zera', 'Możesz zacząć od ugiętych kolan'],
+        warmup: '10 uniesień kolan w zwisie.',
+        mistakes: 'Machanie samymi nogami bez podwinięcia miednicy.',
+        alternatives: ['cable-crunch', 'plank-core']
       },
       {
         id: 'ab-wheel-rollout',
         name: 'Kółko na brzuch (Ab-Wheel Rollout)',
         tier: 'S-Tier',
         equip: 'Ciało',
+        difficulty: 'Zaawansowany',
+        mechanics: 'Złożone',
+        stimulus: 'Rozciągnięcie',
+        restSec: 90,
         trackLift: 'Ab-Wheel Rollout',
         demo: 'plank',
         tempo: '3-1-1-0',
         reps: '8–15 powt.',
         target: 'Cały prosty brzucha i anty-wyprost lędźwi',
         synergists: 'Najszerszy grzbietu, Barki',
+        breathing: 'Wdech przez brzuch podczas wyjazdu, wydech po powrocie pod kolana.',
         setup: 'Klęk z podwiniętą miednicą pod siebie (koci grzbiet w lędźwiach), ramiona proste na kółku.',
         steps: [
           'Wyjedź płynnie kółkiem do przodu tak daleko, jak pozwala na to napięty brzuch (bez zapadania lędźwi!).',
           'Zatrzymaj przez sekundę z maksymalnie napiętym brzuchem.',
           'Wróć ciągnąc biodra w tył siłą brzucha i najszerszego.'
         ],
-        mistakes: 'Wyginanie dolnego odcinka pleców w dół podczas wyjazdu.'
+        cues: ['Zacznij od lekkiego kociego grzbietu i pośladków na 100%', 'Jedź biodrami razem z ramionami', 'Zatrzymaj przed pierwszym załamaniem w lędźwiach', 'Ciągnij z powrotem z brzucha, nie samych bioder'],
+        warmup: '30 sekund deski RKC przed pierwszą serią.',
+        mistakes: 'Wyginanie dolnego odcinka pleców w dół podczas wyjazdu.',
+        alternatives: ['plank-core', 'hanging-leg-raise']
       },
       {
         id: 'cable-woodchopper',
         name: 'Drwal na wyciągu (Skośne brzucha)',
         tier: 'A-Tier',
         equip: 'Wyciąg',
+        difficulty: 'Początkujący',
+        mechanics: 'Złożone',
+        stimulus: 'Środek zakresu',
+        restSec: 60,
         trackLift: 'Woodchopper wyciąg',
         demo: 'crunch',
         tempo: '2-0-1-1',
         reps: '12–15 / strona',
         target: 'Mięśnie skośne brzucha i rotacja core',
         synergists: 'Prosty brzucha, Barki',
+        breathing: 'Mocny wydech w skręcie przez korpus, spokojny wdech w powrocie.',
         setup: 'Stań bokiem do wyciągu, ramiona niemal proste, stopy szerzej niż barki.',
         steps: [
           'Obracaj klatkę piersiową i tułów po skosie (od góry do przeciwnego biodra lub poziomo).',
           'Pracuj rotacją samego tułowia, nie samymi rękami.',
           'Wróć wolno pod pełną kontrolą oporu.'
         ],
-        mistakes: 'Ciągnięcie samymi ramionami ze sztywnym kręgosłupem.'
+        cues: ['Ramiona proste jak długi drążek', 'Rotuj klatkę w odcinku piersiowym', 'Tylna stopa naturalnie odrywa piętę przy skręcie', 'Wyhamuj powrót bez szarpnięcia stosu'],
+        warmup: '12 rotacji z bardzo lekką linką na stronę.',
+        mistakes: 'Ciągnięcie samymi ramionami ze sztywnym kręgosłupem.',
+        alternatives: ['pallof-press', 'cable-crunch']
       },
       {
         id: 'plank-core',
         name: 'Deska RKC (Aktywny Plank)',
         tier: 'A-Tier',
         equip: 'Ciało',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Izometria',
+        restSec: 60,
         trackLift: 'Plank',
         demo: 'plank',
         tempo: 'Izometria',
         reps: '30–60 sek.',
         target: 'Poprzeczny brzucha i głęboki core',
         synergists: 'Pośladki, Czworogłowe, Barki',
+        breathing: 'Krótkie, silne wydechy przez zaciśnięty core bez rozluźniania brzucha.',
         setup: 'Przedramiona pod barkami, podwiń miednicę pod siebie, zepnij pośladki i uda.',
         steps: [
           'Przyciągaj izometrycznie łokcie do stóp, a stopy do łokci — daje to 2x mocniejsze napięcie.',
           'Oddychaj równo i utrzymuj głowę w linii kręgosłupa.',
           'Zakończ serię, zanim zapadną się lędźwie.'
         ],
-        mistakes: 'Zapadanie bioder w dół i zadzieranie głowy.'
+        cues: ['Łokcie nieco przed linią barków', 'Ściśnij pośladki i uda jak skała', 'Aktywnie ściągaj łokcie w stronę palców stóp', 'Ogon podwinięty pod siebie (zero wygięcia lędźwi)'],
+        warmup: '15-sekundowe wejście w napięcie całego ciała.',
+        mistakes: 'Zapadanie bioder w dół i zadzieranie głowy.',
+        alternatives: ['ab-wheel-rollout', 'pallof-press']
+      },
+      {
+        id: 'pallof-press',
+        name: 'Pallof Press na wyciągu (Anty-rotacja)',
+        tier: 'S-Tier',
+        equip: 'Wyciąg',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Izometria',
+        restSec: 60,
+        trackLift: 'Pallof Press',
+        demo: 'crunch',
+        tempo: '2-2-1-0',
+        reps: '10–14 / strona',
+        target: 'Poprzeczny brzucha, skośne (stabilność przeciw rotacji)',
+        synergists: 'Pośladki, Barki',
+        breathing: 'Pełny wydech przy wypchnięciu uchwytu prosto przed mostek.',
+        setup: 'Stań bokiem do wyciągu ustawionego na wysokości mostka. Przyciągnij uchwyt obiema rękami do klatki.',
+        steps: [
+          'Napnij pośladki i brzuch, wypchnij ręce prosto przed klatkę — wyciąg próbuje skręcić Cię w bok.',
+          'Przytrzymaj wyprostowane ramiona idealnie w linii środka przez 2 sekundy bez żadnego obrotu tułowia.',
+          'Przyciągnij ręce powoli do klatki.'
+        ],
+        cues: ['Rączka cały czas dokładnie przed środkiem klatki', 'Zero skrętu barków ani bioder', 'Kolana miękkie, stopy szeroko', '2s pauza na wyproście'],
+        warmup: '10 lekkich wypchnięć na stronę.',
+        mistakes: 'Poddanie się napięciu linki i skręcenie klatki w stronę stosu.',
+        alternatives: ['cable-woodchopper', 'plank-core']
       }
     ],
     quads: [
@@ -793,95 +1167,162 @@ window.FitAtlas = (function () {
         name: 'Przysiad ze sztangą na plecach',
         tier: 'S-Tier',
         equip: 'Sztanga',
+        difficulty: 'Średni',
+        mechanics: 'Złożone',
+        stimulus: 'Rozciągnięcie',
+        restSec: 180,
         trackLift: 'Przysiad ze sztangą',
         demo: 'squat',
         tempo: '3-1-1-0',
         reps: '5–8 powt.',
         target: 'Czworogłowe uda, pośladki',
         synergists: 'Prostowniki, Core, Przywodziciele',
+        breathing: 'Duży wdech 360° do pasa brzusznego przed zejściem (bracing), wydech po wyjściu z dołu.',
         setup: 'Sztanga na kapturach, stopy na szerokość barków, palce lekko na zewnątrz. Pełny wdech do przepony.',
         steps: [
           'Ugnij jednocześnie kolana i biodra, prowadząc kolana dokładnie nad linię stóp.',
           'Zejdź poniżej linii równoległej z ciężarem na środku stopy.',
           'Wypchnij podłogę mocno nogami w górę przy stałym kącie pleców.'
         ],
-        mistakes: 'Schodzenie kolan do środka, odrywanie pięt oraz zaokrąglanie dołu pleców.'
+        cues: ['Ciężar równo na trójkącie stopy', 'Kolana rozpychane nad 2–3 palec stopy', 'Głębokość minimum do załamania bioder', 'Klatka i biodra wstają w tym samym tempie'],
+        warmup: '20 kg × 10 → 40% × 6 → 65% × 4 → 82% × 2.',
+        mistakes: 'Schodzenie kolan do środka, odrywanie pięt oraz zaokrąglanie dołu pleców.',
+        alternatives: ['front-squat', 'hack-squat']
       },
       {
         id: 'front-squat',
-        name: 'Przysiad przedni / Hack Squat (Maksymalne czworogłowe)',
+        name: 'Przysiad przedni / Front Squat',
         tier: 'S-Tier',
         equip: 'Sztanga',
+        difficulty: 'Zaawansowany',
+        mechanics: 'Złożone',
+        stimulus: 'Rozciągnięcie',
+        restSec: 150,
         trackLift: 'Przysiad przedni',
         demo: 'squat',
         tempo: '3-1-1-0',
         reps: '6–10 powt.',
         target: 'Głównie czworogłowe uda (pionowy tułów)',
         synergists: 'Górne plecy, Core, Pośladki',
+        breathing: 'Mocny wdech z wysokimi łokciami przed każdym zejściem.',
         setup: 'Sztanga spoczywa na przednich barkach, łokcie wysoko w przód, stopy nieco węziej.',
         steps: [
           'Schodź maksymalnie pionowo w dół, pozwalając kolanom wyjść daleko przed palce.',
           'Utrzymuj łokcie wysoko przez cały dół ruchu.',
           'Wypchnij się dynamicznie prostując kolana.'
         ],
-        mistakes: 'Opuszczanie łokci w dół, przez co sztanga spada z barków i plecy się garbią.'
+        cues: ['Łokcie celują w sufit w dolnej fazie', 'Pionowy korpus niemal bez pochylenia', 'Pięty wbite w podłogę (podkładki pomagają)', 'Pełna głębokość ATG'],
+        warmup: '2 serie po 8 powtórzeń z samym gryfem i na 50% ciężaru.',
+        mistakes: 'Opuszczanie łokci w dół, przez co sztanga spada z barków i plecy się garbią.',
+        alternatives: ['hack-squat', 'leg-press']
       },
       {
         id: 'bulgarian-split-squat',
         name: 'Przysiad bułgarski z hantlami',
         tier: 'S-Tier',
         equip: 'Hantle',
+        difficulty: 'Średni',
+        mechanics: 'Złożone',
+        stimulus: 'Rozciągnięcie',
+        restSec: 90,
         trackLift: 'Przysiad bułgarski',
         demo: 'lunge',
         tempo: '3-1-1-0',
         reps: '8–12 / noga',
         target: 'Czworogłowe uda i pośladki (jednonóż)',
         synergists: 'Przywodziciele, Core',
+        breathing: 'Wdech podczas zejścia w dół, wydech przy wyjściu z przedniej stopy.',
         setup: 'Tylna stopa na ławce, rozstaw szeroko na boki jak szyny kolejowe dla stabilności.',
         steps: [
           'Schodź kontrolowanie w dół i lekko w przód na przednią nogę.',
           'Zatrzymaj nisko w pełnym rozciągnięciu uda.',
           'Wypchnij się mocno całą przednią stopą bez pracy z tylnej nogi.'
         ],
-        mistakes: 'Stawianie stóp w jednej linii (brak balansu).'
+        cues: ['Stopy na szerokości bioder, nie na jednej linie', '90% ciężaru spoczywa na przedniej nodze', 'Pionowy tułów bije czworogłowe, pochylony pośladki', 'Tylne kolano schodzi w kierunku podłoża'],
+        warmup: '8 powtórzeń bez ciężaru na nogę dla wyczucia dystansu.',
+        mistakes: 'Stawianie stóp w jednej linii (brak balansu).',
+        alternatives: ['hack-squat', 'leg-press']
       },
       {
         id: 'leg-press',
         name: 'Wypychanie nóg na suwnicy (Leg Press)',
         tier: 'S-Tier',
         equip: 'Maszyna',
+        difficulty: 'Początkujący',
+        mechanics: 'Złożone',
+        stimulus: 'Środek zakresu',
+        restSec: 120,
         trackLift: 'Suwnica na nogi',
         demo: 'squat',
         tempo: '3-1-1-0',
         reps: '10–15 powt.',
         target: 'Izolowane czworogłowe uda',
         synergists: 'Pośladki, Przywodziciele',
+        breathing: 'Wdech na 3-sekundowym opuszczaniu wózka, wydech bez blokowania kolan u góry.',
         setup: 'Stopy nisko na platformie, miednica i dolne plecy przyklejone do oparcia.',
         steps: [
           'Opuszczaj platformę maksymalnie głęboko bez podwijania miednicy.',
           'Krótka pauza na dole.',
           'Wypychaj do prawie pełnego wyprostu bez blokowania kolan.'
         ],
-        mistakes: 'Odrywanie pośladków od siedzenia i przeprost kolan u góry.'
+        cues: ['Pośladki wklejone w fotel przez 100% ruchu', 'Stopy w dolnej 1/3 platformy pod czworogłowe', 'Nie przeprostowuj kolan u góry', 'Trzymaj mocno uchwyty boczne'],
+        warmup: '15 lekkich powtórzeń dla rozgrzania stawów kolanowych i biodrowych.',
+        mistakes: 'Odrywanie pośladków od siedzenia i przeprost kolan u góry.',
+        alternatives: ['hack-squat', 'back-squat']
       },
       {
         id: 'leg-extension',
         name: 'Wyprosty nóg siedząc na maszynie',
         tier: 'A-Tier',
         equip: 'Maszyna',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Szczyt skurczu',
+        restSec: 75,
         trackLift: 'Wyprosty nóg siedząc',
         demo: 'lunge',
         tempo: '2-1-1-1',
         reps: '12–18 powt.',
         target: 'Prosty uda (jedyne ćwiczenie trenujące go w pełni)',
         synergists: 'Obszerny przyśrodkowy i boczny',
+        breathing: 'Wydech przy wyproście kolan, kontrolowany wdech przy zejściu 2–3s.',
         setup: 'Oś obrotu maszyny idealnie w linii kolan, wałek tuż nad kostkami, uchwyty mocno trzymane.',
         steps: [
           'Wyprostuj nogi w pełni do końca zakresu.',
           'Zatrzymaj i mocno dopnij czworogłowe na 1 sekundę u góry.',
           'Opuść powoli do maksymalnego zgięcia kolan pod siedzisko.'
         ],
-        mistakes: 'Odbijanie ciężaru z samego dołu i unoszenie bioder z siedziska.'
+        cues: ['Oś kolana w linii punktu obrotu maszyny', 'Wałek na dole goleni tuż nad stawem skokowym', '1s zatrzymanie na wyproście', 'Pupa wklejona w siedzenie'],
+        warmup: '15 powtórzeń z lekką sztabką.',
+        mistakes: 'Odbijanie ciężaru z samego dołu i unoszenie bioder z siedziska.',
+        alternatives: ['bulgarian-split-squat', 'hack-squat']
+      },
+      {
+        id: 'hack-squat',
+        name: 'Hack Squat na maszynie (Pełne zgięcie kolan)',
+        tier: 'S-Tier',
+        equip: 'Maszyna',
+        difficulty: 'Początkujący',
+        mechanics: 'Złożone',
+        stimulus: 'Rozciągnięcie',
+        restSec: 150,
+        trackLift: 'Hack Squat',
+        demo: 'squat',
+        tempo: '3-1-1-0',
+        reps: '8–12 powt.',
+        target: 'Maksymalny rozwój wszystkich głów czworogłowych uda',
+        synergists: 'Pośladki, Core',
+        breathing: 'Pełny wdech przed zejściem, stabilizacja brzucha i mocny wydech na górze.',
+        setup: 'Plecy i miednica mocno dociśnięte do oparcia wózka, stopy nieco niżej na platformie na szerokość barków.',
+        steps: [
+          'Schodź płynnie w dół przez 3 sekundy aż tylna część uda dotknie łydki (pełne zgięcie kolana).',
+          'Utrzymuj całe stopy płasko na platformie i zrób krótką pauzę na dole.',
+          'Wypchnij platformę aż tuż przed zablokowaniem kolan.'
+        ],
+        cues: ['Całe stopy i pięty stale na platformie', 'Schodź jak najniżej przy pełnym kontakcie lędźwi', 'Mocny chwyt na rączkach barkowych', 'Kontroluj kolana dokładnie nad stopami'],
+        warmup: '12 powtórzeń samym pustym wózkiem maszyny.',
+        mistakes: 'Odrywanie pięt od platformy oraz odrywanie dolnych pleców od oparcia.',
+        alternatives: ['front-squat', 'leg-press']
       }
     ],
     hamstrings: [
@@ -890,95 +1331,162 @@ window.FitAtlas = (function () {
         name: 'Rumuński martwy ciąg (RDL)',
         tier: 'S-Tier',
         equip: 'Sztanga',
+        difficulty: 'Średni',
+        mechanics: 'Złożone',
+        stimulus: 'Rozciągnięcie',
+        restSec: 150,
         trackLift: 'Rumuński martwy ciąg',
         demo: 'rdl',
         tempo: '3-1-1-0',
         reps: '6–10 powt.',
         target: 'Dwugłowe uda i pośladki',
         synergists: 'Prostowniki grzbietu, Chwyt',
+        breathing: 'Wdech u góry i bracing, wydech po powrocie do pełnego wyprostu bioder.',
         setup: 'Kolana lekko ugięte na stałym kącie (~15°), łopatki ściągnięte, gryf przy udach.',
         steps: [
           'Cofaj same biodra jak najdalej do tyłu (zawias biodrowy), ślizgając gryf po nogach.',
           'Zatrzymaj zejście na wysokości połowy piszczeli, gdy biodra kończą ruch w tył.',
           'Wróć do pionu, dopinając pośladki w przód.'
         ],
-        mistakes: 'Zginanie pleców zamiast cofania bioder i odsuwanie sztangi od nóg.'
+        cues: ['Wyobraź sobie zamykanie drzwi auta pośladkami z tyłu', 'Gryf ociera się o uda i piszczele', 'Stały kąt zgięcia kolan ~15°', 'Koniec zejścia gdy biodra przestają iść w tył'],
+        warmup: '20 kg × 12 → 50% × 8 na rozciągnięcie dwugłowych.',
+        mistakes: 'Zginanie pleców zamiast cofania bioder i odsuwanie sztangi od nóg.',
+        alternatives: ['deadlift-classic', 'back-extension']
       },
       {
         id: 'deadlift-classic',
         name: 'Martwy ciąg klasyczny',
         tier: 'S-Tier',
         equip: 'Sztanga',
+        difficulty: 'Zaawansowany',
+        mechanics: 'Złożone',
+        stimulus: 'Środek zakresu',
+        restSec: 180,
         trackLift: 'Martwy ciąg',
         demo: 'deadlift',
         tempo: '1-1-1-0',
         reps: '3–6 powt.',
         target: 'Cały łańcuch tylny, dwugłowe, pośladki, plecy',
         synergists: 'Czworogłowe, Przedramiona, Core',
+        breathing: 'Głęboki wdech w pas, napięcie jak przed ciosem i zdjęcie luzu przed oderwaniem.',
         setup: 'Sztanga nad środkiem stopy. Złap tuż obok kolan, napnij najszerszy i wybierz luz z gryfu.',
         steps: [
           'Wbij nogi w podłogę, wypchnij klatkę i oderwij płynnie sztangę blisko piszczeli.',
           'Przeprowadź gryf po udach i zablokuj biodra pionowo u góry.',
           'Odłóż ciężar z pełną kontrolą po tym samym torze.'
         ],
-        mistakes: 'Szarpanie z zaokrąglonymi plecami i zbyt niskie siadanie biodrami.'
+        cues: ['Sztanga nad sznurówkami buta', 'Włącz najszersze ("pomarańcze pod pachami")', 'Wciśnij nogi w podłogę zamiast rwać lędźwiami', 'Zero odchylania w tył na szczycie'],
+        warmup: '60 kg × 6 → 60% × 4 → 80% × 2.',
+        mistakes: 'Szarpanie z zaokrąglonymi plecami i zbyt niskie siadanie biodrami.',
+        alternatives: ['rdl-barbell', 'hip-thrust']
       },
       {
         id: 'hip-thrust',
         name: 'Hip Thrust ze sztangą',
         tier: 'S-Tier',
         equip: 'Sztanga',
+        difficulty: 'Początkujący',
+        mechanics: 'Złożone',
+        stimulus: 'Szczyt skurczu',
+        restSec: 120,
         trackLift: 'Hip Thrust',
         demo: 'hipthrust',
         tempo: '2-1-1-1',
         reps: '8–12 powt.',
         target: 'Mięsień pośladkowy wielki',
         synergists: 'Dwugłowe uda, Przywodziciel wielki',
+        breathing: 'Wydech i podwinięcie miednicy przy wyjściu w górę.',
         setup: 'Dolny brzeg łopatek na ławce, piszczele w górnej pozycji pod kątem 90°.',
         steps: [
           'Wypchnij biodra do poziomu z jednoczesnym podwinięciem miednicy.',
           'Przytrzymaj 1 sekundę silnego skurczu pośladków u góry.',
           'Opuść biodra razem z tułowiem w jednej linii.'
         ],
-        mistakes: 'Wyginanie dolnych pleców w górze i odchylanie głowy do tyłu.'
+        cues: ['Wzrok skierowany w przód (broda lekko do klatki)', 'Piszczele pionowo w górnej fazie 90°', 'Obracaj się w zawiasie na krawędzi ławki', '1s zatrzymanie spięcia na szczycie'],
+        warmup: '15 mostów biodrowych bez obciążenia.',
+        mistakes: 'Wyginanie dolnych pleców w górze i odchylanie głowy do tyłu.',
+        alternatives: ['back-extension', 'rdl-barbell']
       },
       {
         id: 'seated-leg-curl',
         name: 'Uginanie nóg siedząc / leżąc na maszynie',
         tier: 'S-Tier',
         equip: 'Maszyna',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Rozciągnięcie',
+        restSec: 90,
         trackLift: 'Uginanie nóg (Dwugłowe)',
         demo: 'hipthrust',
         tempo: '3-1-1-1',
         reps: '10–15 powt.',
         target: 'Izolacja dwugłowych ud (głowa krótka i długa)',
         synergists: 'Łydki (brzuchaty)',
+        breathing: 'Wydech podczas pełnego zgięcia kolan pod siedzisko.',
         setup: 'Wersja siedząca zapewnia lepsze rozciągnięcie w stawie biodrowym. Zablokuj mocno wałek nad udami.',
         steps: [
           'Zegnij kolana maksymalnie mocno do końca zakresu ruchu.',
           'Przytrzymaj 1 sekundę skurczu z palcami stóp skierowanymi na siebie.',
           'Wracaj bardzo wolno przez 3 sekundy do pełnego wyprostu kolan.'
         ],
-        mistakes: 'Odrywanie bioder na maszynie leżącej i skracanie wyprostu.'
+        cues: ['Mocno dociśnięty wałek na udach przy siedzącym wariancie', 'Wałek dolny powyżej pięty, nie na ścięgnie Achillesa', 'Pełne rozprostowanie kolana na górze', 'Kontrolowane 3s powrotu'],
+        warmup: '15 lekkich ugięć na maszynie.',
+        mistakes: 'Odrywanie bioder na maszynie leżącej i skracanie wyprostu.',
+        alternatives: ['nordic-hamstring-curl', 'rdl-barbell']
       },
       {
         id: 'back-extension',
         name: 'Wyprosty tułowia na ławce rzymskiej (45°)',
         tier: 'A-Tier',
         equip: 'Ciało',
+        difficulty: 'Początkujący',
+        mechanics: 'Złożone',
+        stimulus: 'Szczyt skurczu',
+        restSec: 75,
         trackLift: 'Ławka rzymska',
         demo: 'rdl',
         tempo: '3-0-1-1',
         reps: '12–15 powt.',
         target: 'Pośladki, dwugłowe, prostowniki grzbietu',
         synergists: 'Łydki',
+        breathing: 'Wdech na zejściu w dół, wydech przy dopięciu pośladków w linii nóg.',
         setup: 'Górna krawędź poduszki tuż poniżej kości biodrowych, stopy lekko na zewnątrz.',
         steps: [
           'Opuść tułów nisko w dół (możesz lekko zaokrąglić górę pleców, żeby wyłączyć lędźwie i skupić się na pośladkach).',
           'Wróć do góry wypychając biodra w poduszkę siłą pośladków i dwugłowych.',
           'Zatrzymaj dokładnie w linii ciała bez wyginania się w tył.'
         ],
-        mistakes: 'Przeprost pleców wysoko w górę ponad linię nóg.'
+        cues: ['Poduszka poniżej kolców biodrowych', 'Lekko zaokrąglona góra pleców zwiększa pracę pośladków', 'Pchaj biodra w poduszkę zamiast wyginać lędźwia', 'Koniec ruchu w linii prostej ciała'],
+        warmup: '12 lekkich wyprostów masą ciała.',
+        mistakes: 'Przeprost pleców wysoko w górę ponad linię nóg.',
+        alternatives: ['hip-thrust', 'rdl-barbell']
+      },
+      {
+        id: 'nordic-hamstring-curl',
+        name: 'Opuszczanie skandynawskie (Nordic Hamstring Curl)',
+        tier: 'S-Tier',
+        equip: 'Ciało',
+        difficulty: 'Zaawansowany',
+        mechanics: 'Izolowane',
+        stimulus: 'Rozciągnięcie',
+        restSec: 120,
+        trackLift: 'Nordic Curl',
+        demo: 'hipthrust',
+        tempo: '4-0-1-0',
+        reps: '5–8 powt.',
+        target: 'Maksymalna siła ekscentryczna dwugłowych i prewencja urazów',
+        synergists: 'Łydki, Pośladki',
+        breathing: 'Stałe ciśnienie w brzuchu, spokojny wydech przy wychodzeniu z dołu.',
+        setup: 'Klęk na miękkiej macie z zablokowanymi kostkami pod wałkiem lub u partnera, biodra wyprostowane w jednej linii.',
+        steps: [
+          'Utrzymując całkowicie proste biodra, opuszczaj tułów powoli w przód hamując wyłącznie siłą tylnych ud (4 sekundy).',
+          'Gdy stracisz siłę w dolnej fazie, zamortyzuj lądowanie dłońmi o podłogę.',
+          'Odepchnij się lekko dłońmi i wciągnij z powrotem dwugłowymi do klęku.'
+        ],
+        cues: ['Biodra stale wyprostowane bez zginania w pasie', 'Najdłuższy kontrolowany czas zejścia 3–5s', 'Łagodna amortyzacja rękami przy ziemi', 'Progresuj od samego zejścia ekscentrycznego'],
+        warmup: '15 powtórzeń na maszynie do uginania nóg.',
+        mistakes: 'Łamanie sylwetki w biodrach w przód i gwałtowne padanie bez kontroli.',
+        alternatives: ['seated-leg-curl', 'rdl-barbell']
       }
     ],
     calves: [
@@ -987,76 +1495,162 @@ window.FitAtlas = (function () {
         name: 'Wspięcia na palce stojąc',
         tier: 'S-Tier',
         equip: 'Maszyna',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Rozciągnięcie',
+        restSec: 60,
         trackLift: 'Wspięcia na łydki',
         demo: 'calf',
         tempo: '3-2-1-1',
         reps: '12–20 powt.',
         target: 'Mięsień brzuchaty łydki',
         synergists: 'Płaszczkowaty',
+        breathing: 'Wdech w 2-sekundowej pauzie na dole, wydech w pełnym wspięciu.',
         setup: 'Przednia część stopy na stopniu, kolana prawie wyprostowane.',
         steps: [
           'Opuść pięty jak najniżej i ZATRZYMAJ na pełne 2 sekundy w rozciągnięciu.',
           'Wypchnij się wysoko na palce i zatrzymaj na 1 sekundę.',
           'Schodź powoli przez 3 sekundy do kolejnej pauzy.'
         ],
-        mistakes: 'Odbijanie się z dołu jak na sprężynie bez pauzy.'
+        cues: ['2 sekundy martwej pauzy na dole niszczą odbicie ze ścięgna', 'Kolana niemal proste bez uginania', 'Nacisk przez poduszkę dużego palca', '1s zatrzymanie na samym szczycie'],
+        warmup: '15 lekkich wspięć na stopniu.',
+        mistakes: 'Odbijanie się z dołu jak na sprężynie bez pauzy.',
+        alternatives: ['leg-press-calf', 'single-leg-calf']
       },
       {
         id: 'seated-calf-raise',
         name: 'Wspięcia na palce siedząc',
         tier: 'A-Tier',
         equip: 'Maszyna',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Środek zakresu',
+        restSec: 60,
         trackLift: 'Łydki siedząc',
         demo: 'calf',
         tempo: '3-2-1-1',
         reps: '15–20 powt.',
         target: 'Mięsień płaszczkowaty łydki',
         synergists: 'Brzuchaty łydki',
+        breathing: 'Spokojny wydech na górze wspięcia.',
         setup: 'Kolana ugięte 90°, ciężar stabilnie tuż nad kolanami.',
         steps: [
           'Zejdź piętami maksymalnie w dół i wytrzymaj 2 sekundy.',
           'Unieś ciężar do pełnego spięcia łydki na 1 sekundę.',
           'Kontroluj każde zejście.'
         ],
-        mistakes: 'Szybkie szarpane ruchy o krótkim zakresie.'
+        cues: ['Ugięte kolano 90° celuje prosto w płaszczkowaty', 'Maksymalna głębia opadu pięt', 'Zero podbijania tułowiem', 'Powolny powrót'],
+        warmup: '15 wspięć z lekkim obciążeniem.',
+        mistakes: 'Szybkie szarpane ruchy o krótkim zakresie.',
+        alternatives: ['standing-calf-raise', 'donkey-calf-raise']
       },
       {
         id: 'leg-press-calf',
         name: 'Wspięcia na palce na suwnicy',
         tier: 'S-Tier',
         equip: 'Maszyna',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Rozciągnięcie',
+        restSec: 60,
         trackLift: 'Łydki na suwnicy',
         demo: 'calf',
         tempo: '3-2-1-1',
         reps: '12–20 powt.',
         target: 'Brzuchaty łydki (brak nacisku na kręgosłup)',
         synergists: 'Płaszczkowaty',
+        breathing: 'Wydech podczas wypychania platformy samymi stopami.',
         setup: 'Nogi niemal wyprostowane (minimalnie odblokowane kolana), palce na samym dole platformy.',
         steps: [
           'Pozwól platformie cofnąć stopy maksymalnie do siebie i wytrzymaj 2 sekundy.',
           'Wypchnij ciężar samymi stawami skokowymi aż do końca zakresu.',
           'Przytrzymaj 1 sekundę i wróć powoli.'
         ],
-        mistakes: 'Pomaganie sobie uginaniem kolan w trakcie wspięć.'
+        cues: ['Bezpieczne śródstopie pewne na dole platformy', 'Kolana zablokowane na lekkim ugięciu (~5°)', 'Pełna 2s pauza w rozciągnięciu', 'Zero wyprostu kolan do tyłu'],
+        warmup: '15 lekkich wspięć na suwnicy przed dołożeniem talerzy.',
+        mistakes: 'Pomaganie sobie uginaniem kolan w trakcie wspięć.',
+        alternatives: ['standing-calf-raise', 'single-leg-calf']
       },
       {
         id: 'single-leg-calf',
         name: 'Wspięcia jednonóż na stopniu z hantlem',
         tier: 'A-Tier',
         equip: 'Hantle',
+        difficulty: 'Początkujący',
+        mechanics: 'Izolowane',
+        stimulus: 'Rozciągnięcie',
+        restSec: 45,
         trackLift: 'Łydki jednonóż',
         demo: 'calf',
         tempo: '3-2-1-1',
         reps: '10–15 / noga',
         target: 'Wyrównanie dysproporcji łydek',
         synergists: 'Stabilizatory kostki',
+        breathing: 'Wdech w dolnej pauzie, wydech w pełnym wspięciu jednonóż.',
         setup: 'Jedna dłoń przytrzymuje się poręczy, w drugiej hantel, jedna noga na stopniu.',
         steps: [
           'Zejdź piętą maksymalnie nisko i zatrzymaj na 2 pełne sekundy.',
           'Wypchnij ciało wysoko w górę przez duży palec stopy.',
           'Wróć wolno w dół pod pełną kontrolą.'
         ],
-        mistakes: 'Przekrzywianie kostki na zewnętrzną krawędź stopy.'
+        cues: ['Hantel po tej samej stronie co pracująca łydka', 'Wolna ręka służy tylko do stabilizacji', 'Pięta schodzi poniżej poziomu stopnia', 'Zero bujania ciałem'],
+        warmup: '10 powtórzeń bez hantla na każdą nogę.',
+        mistakes: 'Przekrzywianie kostki na zewnętrzną krawędź stopy.',
+        alternatives: ['standing-calf-raise', 'tiptoe-farmer-walk']
+      },
+      {
+        id: 'donkey-calf-raise',
+        name: 'Ośle wspięcia na palce w pochyleniu',
+        tier: 'S-Tier',
+        equip: 'Ciało',
+        difficulty: 'Średni',
+        mechanics: 'Izolowane',
+        stimulus: 'Rozciągnięcie',
+        restSec: 60,
+        trackLift: 'Ośle wspięcia',
+        demo: 'calf',
+        tempo: '3-2-1-1',
+        reps: '15–20 powt.',
+        target: 'Maksymalny stretch brzuchatego łydki w pochyleniu bioder',
+        synergists: 'Płaszczkowaty',
+        breathing: 'Wdech przy zejściu pięt, wydech na szczycie wspięcia.',
+        setup: 'Oprzyj przedramiona na oparciu ławki przed sobą z tułowiem w pochyleniu 70–90°, kolana proste, śródstopie na podwyższeniu.',
+        steps: [
+          'Pochylenie w biodrach dodatkowo napina łydkę z góry — zejdź piętami nisko i zatrzymaj na 2 sekundy.',
+          'Wypnij się wysoko na palce, czując bardzo silne rozciągnięcie i skurcz.',
+          'Schodź powoli przez 3 sekundy.'
+        ],
+        cues: ['Kąt 90° w biodrze zwiększa rozciągnięcie', 'Proste kolana bez uciekania w ugięcie', 'Możesz założyć pas z ciężarem na biodra', 'Pełny zakres bez szarpania'],
+        warmup: '15 wspięć własną masą ciała.',
+        mistakes: 'Zbyt wysoki kąt tułowia lub skracanie pauzy na dole.',
+        alternatives: ['standing-calf-raise', 'leg-press-calf']
+      },
+      {
+        id: 'tiptoe-farmer-walk',
+        name: 'Marsz na palcach z hantlami (Tiptoe Walk)',
+        tier: 'A-Tier',
+        equip: 'Hantle',
+        difficulty: 'Początkujący',
+        mechanics: 'Złożone',
+        stimulus: 'Szczyt skurczu',
+        restSec: 75,
+        trackLift: 'Marsz na palcach',
+        demo: 'calf',
+        tempo: 'Izometria',
+        reps: '25–40 m',
+        target: 'Wytrzymałość izometryczna łydek i mięśnia piszczelowego',
+        synergists: 'Przedramiona, Core',
+        breathing: 'Równy, spokojny oddech podczas wysokiego chodu na palcach.',
+        setup: 'Chwyć dwa średnie hantle, wspinij się maksymalnie wysoko na palce obu stóp.',
+        steps: [
+          'Maszeruj równym, kontrolowanym krokiem, utrzymując pięty cały czas wysoko nad ziemią.',
+          'Nie pozwól piętom opadać między krokami.',
+          'Po przejściu dystansu zejdź spokojnie i odłóż ciężar.'
+        ],
+        cues: ['Pięty nigdy nie dotykają podłogi', 'Maksymalna wysokość przez cały dystans', 'Tułów prosty, wzrok przed siebie', 'Krótkie, sprężyste kroki'],
+        warmup: '15 klasycznych wspięć stojąc.',
+        mistakes: 'Chodzenie na pół-gwizdka z piętami tuż nad podłożem.',
+        alternatives: ['standing-calf-raise', 'farmer-walk']
       }
     ]
   };
@@ -1135,13 +1729,25 @@ window.FitAtlas = (function () {
     `;
   }
 
-  const PHOTO_PLATES = {
-    bench: 'assets/img/exercises/bench.jpg',
-    fly: 'assets/img/exercises/fly.jpg',
-    curl: 'assets/img/exercises/curl.jpg',
-    skullcrusher: 'assets/img/exercises/skullcrusher.jpg',
-    squat: 'assets/img/exercises/squat.jpg'
+  const EXERCISE_PLATES = {
+    'bench-press': 'assets/img/exercises/bench.jpg',
+    'incline-db-press': 'assets/img/exercises/incline-db-press.jpg',
+    'cable-fly': 'assets/img/exercises/fly.jpg',
+    'ohp-barbell': 'assets/img/exercises/ohp-barbell.jpg',
+    'barbell-curl': 'assets/img/exercises/curl.jpg',
+    'skull-crusher': 'assets/img/exercises/skullcrusher.jpg',
+    'barbell-row': 'assets/img/exercises/barbell-row.jpg',
+    'lat-pulldown': 'assets/img/exercises/lat-pulldown.jpg',
+    'back-squat': 'assets/img/exercises/squat.jpg',
+    'deadlift-classic': 'assets/img/exercises/deadlift-classic.jpg'
   };
+
+  const PHOTO_PLATES = {};
+
+  function resolvePhotoPlate(demo, exId) {
+    if (exId && EXERCISE_PLATES[exId]) return EXERCISE_PLATES[exId];
+    return PHOTO_PLATES[demo] || null;
+  }
 
   function animAttr(attr, vals, dur = '2.3s') {
     return `<animate attributeName="${attr}" values="${vals}" keyTimes="0;0.44;0.56;1" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1" dur="${dur}" repeatCount="indefinite"/>`;
@@ -1189,7 +1795,7 @@ window.FitAtlas = (function () {
     const anim = d0 !== d1 ? animAttr('d', `${d0};${d1};${d1};${d0}`, dur) : '';
     const isHot = mode === 'hot' || String(mode).includes('fbMuscle');
     const isMuted = mode === '#52525b';
-    const fill = isHot ? 'rgba(255, 46, 66, 0.34)' : isMuted ? 'rgba(255, 255, 255, 0.025)' : 'rgba(255, 255, 255, 0.06)';
+    const fill = isHot ? 'rgba(255, 46, 66, 0.36)' : isMuted ? 'rgba(255, 255, 255, 0.025)' : 'rgba(255, 255, 255, 0.06)';
     const stroke = isHot ? '#ff3b4e' : isMuted ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.36)';
     const sw = isHot ? '1.5' : '1.2';
     return `<path d="${d0}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round">${anim}</path>`;
@@ -1422,6 +2028,8 @@ window.FitAtlas = (function () {
         <svg class="demo-svg" viewBox="0 0 280 184">
           ${studioDefs(uid)}
           ${frontStandingBody(140, uid, 'shoulders', dur)}
+          <path d="M108,98 Q74,84 64,52" fill="none" stroke="rgba(255,59,78,0.28)" stroke-width="1.5" stroke-dasharray="3 4"/>
+          <path d="M172,98 Q206,84 216,52" fill="none" stroke="rgba(255,59,78,0.28)" stroke-width="1.5" stroke-dasharray="3 4"/>
           ${rigMuscle(shL, wrL, 4.8, 5, 3.2, 1, limb, dur)}
           ${rigMuscle(shR, wrR, 4.8, 5, 3.2, -1, limb, dur)}
           ${rigPlate(wrL, 7.5, dur)}
@@ -1534,6 +2142,7 @@ window.FitAtlas = (function () {
         <svg class="demo-svg" viewBox="0 0 280 184">
           ${studioDefs(uid)}
           <line x1="92" y1="14" x2="176" y2="14" stroke="${steel}" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M134,164 Q82,140 68,80" fill="none" stroke="rgba(255,59,78,0.28)" stroke-width="1.5" stroke-dasharray="3 4"/>
           ${rigMuscle([[134, 14], [134, 14]], [[134, 48], [134, 48]], 4, 4.6, 4.2, 1, limb, dur)}
           ${rigHead([[134, 34], [134, 34]], body, -1, dur)}
           ${rigMuscle([[134, 48], [134, 48]], [[134, 96], [134, 96]], 10, 9.5, 8.5, 0, hot, dur)}
@@ -1587,6 +2196,7 @@ window.FitAtlas = (function () {
       return `
         <svg class="demo-svg" viewBox="0 0 280 184">
           ${studioDefs(uid)}
+          <line x1="126" y1="108" x2="108" y2="134" stroke="rgba(255,59,78,0.32)" stroke-width="1.6" stroke-dasharray="3 4"/>
           ${rigMuscle(hp, kn, 8, 8.8, 5.2, -1, hot, dur)}
           ${rigMuscle(kn, an, 5.2, 5.8, 3.8, 1, limb, dur)}
           ${rigShoe(an, -1, dur)}
@@ -1627,6 +2237,7 @@ window.FitAtlas = (function () {
         <svg class="demo-svg" viewBox="0 0 280 184">
           ${studioDefs(uid)}
           <rect x="42" y="98" width="44" height="76" rx="5" fill="${bench}" stroke="#3a3a44" stroke-width="1"/>
+          <line x1="136" y1="142" x2="140" y2="100" stroke="rgba(255,59,78,0.34)" stroke-width="1.6" stroke-dasharray="3 4"/>
           ${rigMuscle(hp, kn, 7.8, 8.4, 5.2, 1, body, dur)}
           ${rigMuscle(kn, an, 5.2, 5.8, 3.8, 1, limb, dur)}
           ${rigShoe(an, 1, dur)}
@@ -1656,12 +2267,16 @@ window.FitAtlas = (function () {
     return renderDemoSvg('incline', opts);
   }
 
-  function hasPhotoPlate(demo) {
-    return Boolean(PHOTO_PLATES[demo]);
+  function hasPhotoPlate(demo, exId) {
+    return Boolean(resolvePhotoPlate(demo, exId));
+  }
+
+  function registerExercisePlate(exId, path) {
+    if (exId && path) EXERCISE_PLATES[exId] = path;
   }
 
   function renderDemoStage(demo, opts = {}) {
-    const photo = PHOTO_PLATES[demo];
+    const photo = resolvePhotoPlate(demo, opts.exId);
     if (photo) {
       const mode = opts.mode || 'play1';
       const dur = opts.dur || '2.3s';
@@ -1688,8 +2303,8 @@ window.FitAtlas = (function () {
     `;
   }
 
-  function renderDemoThumb(demo, muscleId = 'chest') {
-    const photo = PHOTO_PLATES[demo];
+  function renderDemoThumb(demo, muscleId = 'chest', exId = '') {
+    const photo = resolvePhotoPlate(demo, exId);
     if (photo) {
       return `<img class="atlas-thumb-img" src="${photo}" alt="" loading="lazy">`;
     }
@@ -1697,29 +2312,80 @@ window.FitAtlas = (function () {
     return `<div class="atlas-thumb-3d zoom-${muscleId}">${renderMannequin(muscle.side || 'front', muscleId)}</div>`;
   }
 
+  const MUSCLE_MOBILITY = {
+    chest: {
+      warmup: ['Krążenia ramion z gumą oporową (Band Dislocations) × 15', 'Rotacje zewnętrzne przedramienia przy ścianie × 12 / str.', '2 lekkie serie rozgrzewkowe wyciskania z pauzą 2s'],
+      recovery: 'Rozciąganie piersiowego przy futrynie drzwi (łokieć 90° i 120°) przez 45 s na stronę po treningu.'
+    },
+    shoulders: {
+      warmup: ['Face Pull lekką gumą z rotacją zewnętrzną × 18', 'Y-T-W Raises leżąc na ławce skośnej bez obciążenia × 10', 'Unoszenia rąk przy ścianie (Wall Slides) × 12'],
+      recovery: 'Rozciąganie tylnej torebki stawowej (Cross-body stretch) oraz delikatny zwis na drążku przez 30 s.'
+    },
+    biceps: {
+      warmup: ['Lekkie zgięcia ramion chwytem młotkowym × 20', 'Krążenia nadgarstków i łokci × 15', 'Rozciągnięcie przedniej taśmy ramienia z dłonią na ścianie'],
+      recovery: 'Rozciąganie bicepsa przy wyprostowanym łokciu i odwiedzionej dłoni do tyłu po 30 s.'
+    },
+    triceps: {
+      warmup: ['Wyprosty z lekką gumą (Rope Band Pushdown) × 25', 'Rotacje stawów łokciowych bez obciążenia', 'Delikatne zejście w podporze przed dipsami'],
+      recovery: 'Rozciąganie głowy długiej tricepsa za głową z chwytem łokcia drugą ręką po 40 s.'
+    },
+    forearms: {
+      warmup: ['Otwieranie i zamykanie pięści dynamiczne × 30', 'Uginanie i prostowanie nadgarstka lekkim drążkiem × 15', 'Dociskanie dłoni w podporze na kolanach'],
+      recovery: 'Rozciąganie zginaczy i prostowników nadgarstka na wyprostowanej ręce po 30 s na każdą stronę.'
+    },
+    back: {
+      warmup: ['Zwis pasywny na drążku z retrakcją łopatek (Scapular Pull-Ups) × 12', 'Koci grzbiet (Cat-Cow) dla odcinka piersiowego × 10', 'Wiosłowanie gumą w opadzie × 15'],
+      recovery: 'Dead Hang (zwis na drążku 45 s) + Pozycja dziecka z rękami wyciągniętymi na bok po 30 s.'
+    },
+    abs: {
+      warmup: ['Dead Bug z powolnym wydechem × 10 na stronę', 'Koci grzbiet + rotacje kręgosłupa leżąc × 8', 'Aktywacja miednicy w podporze (Hollow Body hold) 20 s'],
+      recovery: 'Rozciąganie mięśnia prostego w pozycji Kobry na łokciach przez 40 s ze spokojnym oddychaniem.'
+    },
+    quads: {
+      warmup: ['90/90 przejścia biodrowe (Hip Switches) × 10', 'Przysiad bez ciężaru z wypchnięciem kolan na boki (Prying Goblet) 30 s', 'Mobilizacja stawu skokowego przy ścianie × 12 na nogę'],
+      recovery: 'Rozciąganie zginaczy bioder i czworogłowego (Couch Stretch przy ścianie) po 45 s na nogę.'
+    },
+    hamstrings: {
+      warmup: ['Ruch zawiasu biodrowego z kijem przy plecach × 12', 'Wymachy nóg przód-tył przy podporze × 12', 'Glute Bridge z dopięciem pośladka u góry × 15'],
+      recovery: 'Pochylenie do prostej nogi opartej o podwyższenie (z prostymi plecami!) po 40 s na stronę.'
+    },
+    calves: {
+      warmup: ['Naprzemienne wspięcia i zejścia piętą w podporze (Calf Pumps) × 20', 'Krążenia stawów skokowych × 15', 'Chód na piętach i palcach 20 metrów'],
+      recovery: 'Zwis pięty ze stopnia ze zgiętym i wyprostowanym kolanem (płaszczkowaty + brzuchaty) po 45 s.'
+    }
+  };
+
+  function getMobility(muscleId) {
+    return MUSCLE_MOBILITY[muscleId] || MUSCLE_MOBILITY.chest;
+  }
+
   function getMuscle(id) {
     return MUSCLE_GROUPS.find((m) => m.id === id) || MUSCLE_GROUPS[0];
   }
 
   function getExercises(muscleId) {
-    return EXERCISES[muscleId] || EXERCISES.chest;
+    return RAW_EXERCISES[muscleId] || RAW_EXERCISES.chest;
   }
 
   function getAllExercises() {
-    return Object.entries(EXERCISES).flatMap(([muscle, list]) => list.map((ex) => ({ ...ex, muscle })));
+    return Object.entries(RAW_EXERCISES).flatMap(([muscle, list]) => list.map((ex) => ({ ...ex, muscle })));
   }
 
   return {
     MUSCLE_GROUPS,
-    EXERCISES,
+    MUSCLE_MOBILITY,
+    EXERCISES: RAW_EXERCISES,
+    EXERCISE_PLATES,
+    PHOTO_PLATES,
+    registerExercisePlate,
     renderMannequin,
     renderDemoSvg,
     renderDemoStage,
     renderDemoThumb,
     hasPhotoPlate,
+    getMobility,
     getMuscle,
     getExercises,
     getAllExercises
   };
 })();
-
